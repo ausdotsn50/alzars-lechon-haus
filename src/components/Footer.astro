@@ -1,6 +1,8 @@
 ---
 import site from '../data/site.json';
 import { messengerFor } from '../lib/messenger';
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
 import iconMessenger from '@tabler/icons/outline/brand-messenger.svg?raw';
 import iconPhone from '@tabler/icons/outline/phone.svg?raw';
 import iconFacebook from '@tabler/icons/outline/brand-facebook.svg?raw';
@@ -27,12 +29,12 @@ const contacts = [
 {/*
   Tablet and desktop: three columns — brand, pages, contact — with the
   brand column taking the spare width so the link columns sit together
-  on the right. Type follows the header: the wordmark at its desktop size,
-  column labels in small tracked caps, links in the nav's Inter Medium
-  with the same gold underline for the current page.
+  on the right. The brand column holds the white stacked logo. Column
+  labels are in small tracked caps, links in the nav's Inter Medium with
+  the same gold underline for the current page.
 
   Phones: one centred, compact stack, like a sign-off rather than a
-  sitemap — the wordmark and one line about us, the pages as a single
+  sitemap — the logo and one line about us, the pages as a single
   row of links, the contacts as three round icon buttons, then the
   copyright on one line. Every link and button is a 44px tap target.
 
@@ -43,7 +45,19 @@ const contacts = [
 <footer class="foot">
   <div class="foot__in">
     <div class="foot__brand">
-      <a class="wordmark foot__mark" href="/">{site.name}<span>{site.location.label}</span></a>
+      {/* PROTOTYPE: the owner's white stacked logo (logo_stacked_white.png)
+          replaces the text wordmark, which was a placeholder for it. */}
+      <a class="foot__mark" href="/">
+        <Image
+          src={img('logo-stacked-white.png')}
+          alt={site.name}
+          width={192}
+          densities={[1, 2]}
+          format="webp"
+          loading="lazy"
+          class="foot__logo"
+        />
+      </a>
       <p class="foot__blurb">{site.shortDescription}</p>
     </div>
 
@@ -87,8 +101,11 @@ const contacts = [
     border-top: 1px solid var(--foot-rule);
   }
 
-  .foot__mark { font-size: var(--text-lg); color: var(--color-text-inverse); white-space: nowrap; }
-  .foot__mark span { color: var(--foot-muted); }
+  .foot__mark { display: inline-block; }
+  .foot :global(.foot__logo) { width: 11rem; height: auto; }
+  @media (min-width: 45em) {
+    .foot :global(.foot__logo) { width: 12rem; }
+  }
   .foot__blurb {
     font-size: var(--text-sm);
     color: var(--foot-muted);
