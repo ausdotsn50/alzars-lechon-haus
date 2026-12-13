@@ -49,7 +49,8 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 ### Banners
 
 - The banderitas (bunting) belong to the home page only. Inner pages do not repeat them.
-- Confetti belongs to the final call to action only.
+- The final call to action ("Handa ka na?") carries the banner's flat gold and cream sparks, not confetti, on every page. The page then opens and closes with the same sparks. (2026-12-13, issue 7)
+- The footer carries the woven bilao in darker reds, on every page. Two neighboring red bands never share a texture: sparks above, weave below, so each keeps a clear edge. (2026-12-13, issue 7)
 - An inner-page banner is red, with one of the two approved backgrounds (2026-12-13, issue 7):
   - Woven bilao: a tone-on-tone basket weave in darker reds over the whole band.
   - Embers: flat flame tongues along the bottom edge (gold behind, deep red in front), with flat diamond sparks kept clear of the title.
