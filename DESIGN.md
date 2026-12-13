@@ -42,6 +42,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 ## 3. Backgrounds and rhythm
 
 - No two neighboring sections share a background. Sections alternate between cream, toasted cream (`.band--sunken`) and red. Because neighbors always differ, sections need no divider lines.
+- Next to a dark band (a red banner, the final call to action), use toasted cream, not plain cream. The page then eases from dark to light and back. Example: the Menu page runs red, toasted, cream, toasted, deep red. (2026-12-13, issue 7)
 - Inside a toasted band the surface pair flips, so cards and buttons stay visible. Components use `--surface` and `--surface-2` for their own fills, not the raw background tokens.
 - Food photos always sit on cream or a white mount (`.photomount`), never directly on red. The red and the photos are close in hue.
 
@@ -53,7 +54,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
   - Woven bilao: a tone-on-tone basket weave in darker reds over the whole band.
   - Embers: flat flame tongues along the bottom edge (gold behind, deep red in front), with flat diamond sparks kept clear of the title.
 - A banner can carry a page photo as a faint backdrop. Turn the photo grey and multiply it into the red at about 40%. It then only darkens the band: cream text keeps its contrast, and the photo's warm colors do not clash with the red. Example: the Menu banner, over `lechon-pit-roasting.jpg`.
-- An ember banner can draw its front flames in the page's cream. The section below then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
+- An ember banner can draw its front flames in the ground of the section below it. That section then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
 - All graphics are flat print shapes, like the flyer. No glows and no gradients.
 
 ## 4. Layout
