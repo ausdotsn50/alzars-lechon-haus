@@ -1,0 +1,113 @@
+# Design principles: Alzar's Lechon Haus
+
+These are the rules every page of the site follows. Read them before you design or change a page. When a new decision becomes a rule, add it here, with the date and the ticket that holds the detail.
+
+The values (colors, sizes, spacing) live in `src/styles/tokens.css`. This file says how to use them.
+
+## 1. Who the site is for
+
+- Most visitors come from the Facebook Page, on a phone. Design for a phone first, then widen.
+- The site has one job: get a visitor to order on Messenger. Every page ends with the final call to action (the `FinalCTA` component).
+- What goes on each page was decided on the "What goes on each page" ticket (issue 4). The home page is the summary. Each inner page (Menu, Gallery, About, Contact) holds its full topic. There is no FAQ page: the FAQ is split between Menu and Contact.
+
+## 2. Brand
+
+### Palette
+
+The palette is Fiesta, locked on 2026-09-20: cream, flyer red and flyer gold. Lechon is occasion food, so the red does real work.
+
+- Never write a hex value in a component. Use a token, or add one to `tokens.css`.
+- Small text on red is cream, or cream at 78% for muted text (4.6:1). Flyer gold is too light for small text on red (3.6:1).
+- Gold as text on cream uses `--color-accent-text`. `--color-accent-strong` is for fills only.
+- The decorative colors (`--color-deco-*`) belong to the banderitas and nothing else.
+
+### Logo
+
+There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only a placeholder for the logo. Pick the logo file by its background (decided 2026-12-13):
+
+| Background | File | Used in |
+|---|---|---|
+| Cream | `logo-mark.png` (red house, cream "A") | Header, favicon, home-screen icon |
+| Red | `logo-stacked-white.png` (white house, stacked name) | Footer |
+
+- The image's alt text is the business name.
+- The stacked logo is tall and nearly square. Center it above its text. Never put it beside text (see section 4).
+
+### Type
+
+- Headings: Fraunces. Body and interface text: Inter.
+- Body text is never smaller than 16 px.
+- Use the type scale tokens (`--text-xs` to `--text-3xl`), not new sizes.
+
+## 3. Backgrounds and rhythm
+
+- No two neighboring sections share a background. Sections alternate between cream, toasted cream (`.band--sunken`) and red. Because neighbors always differ, sections need no divider lines.
+- Inside a toasted band the surface pair flips, so cards and buttons stay visible. Components use `--surface` and `--surface-2` for their own fills, not the raw background tokens.
+- Food photos always sit on cream or a white mount (`.photomount`), never directly on red. The red and the photos are close in hue.
+
+### Banners
+
+- The banderitas (bunting) belong to the home page only. Inner pages do not repeat them.
+- Confetti belongs to the final call to action only.
+- An inner-page banner is red, with one of the two approved backgrounds (2026-12-13, issue 7):
+  - Woven bilao: a tone-on-tone basket weave in darker reds over the whole band.
+  - Embers: flat flame tongues along the bottom edge (gold behind, deep red in front), with flat diamond sparks kept clear of the title.
+- All graphics are flat print shapes, like the flyer. No glows and no gradients.
+
+## 4. Layout
+
+### Spacing and size
+
+- Use the spacing tokens (`--space-*`, `--section-y`, `--gutter`) only. Do not invent in-between values.
+- Content is at most `--content-max` (68rem) wide. Running text is at most `--prose-max` (38rem) wide.
+- Grids use a fixed number of columns at each breakpoint, for example 2, then 3, then 5. Do not use auto-fill. Fixed counts keep rows even, with no tile alone on a row.
+- If the site header shows, a sticky bar sits below it, never under it.
+
+### Corner radius by role
+
+| Token | Role |
+|---|---|
+| `--radius-sm` (4 px) | Focus outline, small badges, header controls |
+| `--radius-md` (10 px) | Size buttons and selectable tiles |
+| `--radius-lg` (18 px) | Cards and photo mounts |
+| `--radius-pill` | Buttons and chips |
+
+### Images beside text
+
+- A photo beside text is exactly as tall as the text column. Take the photo out of the flow and crop it (`object-fit: cover`), so the text alone sets the row height. When the columns stack on phones, the photo uses a fixed shape, such as 16:9. (2026-12-13)
+- A logo is never put beside text, because matching heights makes it too small to read. Center it above the text instead.
+- Do not add or pad text to make an image fit.
+
+### Alignment
+
+- Groups that sit side by side are anchored to the top, level with the neighboring columns. Do not center them vertically.
+
+## 5. Components
+
+- A new element takes the same form as its siblings. Before you add a widget or a call to action, look at the neighboring elements and reuse their row, card or tile pattern. Example: "Not sure what size? Ask us on Messenger" is the last row of the FAQ list, not a separate card. (2026-12-13)
+- No in-page navigation that only scrolls (jump chips). If a control does not filter or change what the visitor sees, leave it out. (2026-12-13)
+- Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons: do not use `.btn--sm` (38 px) for them.
+- Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.
+
+### Footer
+
+The footer is one centered stack at every width (approved 2026-12-13): the stacked logo, the short description, the pages in one row, the contacts in one row, then the copyright. On phones the contacts are round icon buttons. From tablet width up they show the icon and the label.
+
+## 6. Text
+
+- Never use the middot (·) as a separator. Separate rows of links by space alone. Inside a line, use a comma ("Whole Lechon, 20 kg"), parentheses ("Size (live weight)") or a period. (2026-12-13)
+- During layout work, keep approved copy word for word. Copywriting is a separate, later step.
+- Prices, sizes and contact details come from `src/data/*.json`, never typed into a component.
+
+## 7. Accessibility checklist
+
+- Never remove the focus outline. It is 3 px of non-brand blue (`--color-focus`), so it shows on red and on cream.
+- Text contrast is at least 4.5:1 against its background.
+- Every tap target is at least 44 px.
+- A button that shows only an icon keeps its label for screen readers.
+- Decorative lettering that repeats visible text is hidden from screen readers.
+- Under reduced motion, transitions are off and animations do not run.
+
+## 8. Where the decisions are recorded
+
+The map "Finish the Alzar's Lechon Haus site" (issue 2) lists every decision, with a link to the ticket that holds its detail. The Menu prototype and its review are on "Prototype the Menu page" (issue 7).
