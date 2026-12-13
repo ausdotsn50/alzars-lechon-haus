@@ -6,7 +6,7 @@
  * B (headcount first) and C (one ladder); those live in this branch's
  * history. The banner uses the ember background, chosen on 2026-12-13
  * over the woven bilao (also approved, for other banners).
- * Open question: which share image does the page use?
+ * Share image: lechon-pit-roasting.jpg, chosen on 2026-12-13.
  */
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
@@ -20,8 +20,8 @@ import { peso, startingPrice, product } from '../lib/format';
 /* Share image: a plain 1200 × 630 crop of a photo this page shows. */
 const crop = (file: string, position = 'center') =>
   getImage({ src: img(file), width: 1200, height: 630, fit: 'cover', position, format: 'jpg' });
-const og = await crop('whole-lechon-finished-on-foil.jpg');
-const ogAlt = await crop('lechon-pit-roasting.jpg');
+const og = await crop('lechon-pit-roasting.jpg');
+const ogAlt = await crop('whole-lechon-finished-on-foil.jpg');
 
 const whole = product('whole-lechon');
 const belly = product('lechon-belly');
@@ -37,8 +37,8 @@ const description = `Prices for whole lechon (from ${peso(startingPrice(whole.si
       { key: 'A', name: 'Price list, embers' },
     ]}
     shareImages={[
-      { src: og.src, label: 'whole-lechon-finished-on-foil.jpg', chosen: true },
-      { src: ogAlt.src, label: 'lechon-pit-roasting.jpg' },
+      { src: og.src, label: 'lechon-pit-roasting.jpg', chosen: true },
+      { src: ogAlt.src, label: 'whole-lechon-finished-on-foil.jpg' },
     ]}
   />
 </Base>
