@@ -1,4 +1,24 @@
 ---
+/*
+ * PROTOTYPE (prototype/home, never merged).
+ * The home page with the inner-page textures, so it matches Menu (issue 7)
+ * and About (issue 8): the woven bilao, tone-on-tone in each section's own
+ * cream, and the banner's flat sparks, fewer in each section further down.
+ * The footer (woven red) and the final call to action (sparks) are already
+ * the shared ones. Three variants, switchable via ?variant=, on the
+ * existing / route; they differ in how much of the page carries texture:
+ *   A  Every section: weave and drifting sparks on each cream and toasted
+ *      section, as on Menu and About; the red Occasions band woven in
+ *      darker reds, as the footer.
+ *   B  Weave only: the same weave everywhere, no sparks until the final
+ *      call to action.
+ *   C  Bands only: texture on the toasted bands (Why us, Reviews) and the
+ *      red Occasions band; the cream sections stay plain, so plain and
+ *      textured alternate down the page.
+ * The hero stays as it is in every variant: its ground follows the photo's
+ * light falloff, so a weave behind it would show the photo as a box, and
+ * it already carries the banderitas.
+ */
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import SizePicker from '../components/SizePicker.astro';
@@ -8,6 +28,8 @@ import Occasions from '../components/Occasions.astro';
 import HowToOrder from '../components/HowToOrder.astro';
 import Testimonials from '../components/Testimonials.astro';
 import FinalCTA from '../components/FinalCTA.astro';
+import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
+import Tex from '../components/home-prototype/Tex.astro';
 import { localBusinessSchema } from '../lib/schema';
 import site from '../data/site.json';
 import { peso, startingPrice, product } from '../lib/format';
@@ -25,12 +47,74 @@ ${site.ordering.leadTimeShort} ahead.`;
   description={description}
   schema={[localBusinessSchema()]}
 >
-  <Hero />
-  <SizePicker />
-  <WhyUs />
-  <RoastBand />
-  <Occasions />
-  <HowToOrder />
-  <Testimonials />
+  <div class="homeProto" data-tex="A">
+    <Hero />
+    <SizePicker>
+      <Fragment slot="tex">
+        <Tex in="A B" kind="weave" id="pick-w" fadeTop />
+        <Tex in="A" kind="sparks" id="pick-s" count={14} seed={13} />
+      </Fragment>
+    </SizePicker>
+    <WhyUs>
+      <Fragment slot="tex">
+        <Tex in="A B C" kind="weave" id="why-w" />
+        <Tex in="A" kind="sparks" id="why-s" count={11} seed={30} />
+        <Tex in="C" kind="sparks" id="why-sc" count={12} seed={41} />
+      </Fragment>
+    </WhyUs>
+    <RoastBand>
+      <Fragment slot="tex">
+        <Tex in="A B" kind="weave" id="roast-w" />
+        <Tex in="A" kind="sparks" id="roast-s" count={8} seed={52} />
+      </Fragment>
+    </RoastBand>
+    <Occasions>
+      <Fragment slot="tex">
+        <Tex in="A B C" kind="weave" id="occ-w" tone="red" />
+      </Fragment>
+    </Occasions>
+    <HowToOrder>
+      <Fragment slot="tex">
+        <Tex in="A B" kind="weave" id="how-w" />
+        <Tex in="A" kind="sparks" id="how-s" count={5} seed={71} />
+      </Fragment>
+    </HowToOrder>
+    <Testimonials>
+      <Fragment slot="tex">
+        <Tex in="A B C" kind="weave" id="tst-w" />
+        <Tex in="A" kind="sparks" id="tst-s" count={3} seed={88} />
+        <Tex in="C" kind="sparks" id="tst-sc" count={5} seed={97} />
+      </Fragment>
+    </Testimonials>
+  </div>
   <FinalCTA />
+  <PrototypeSwitcher
+    variants={[
+      { key: 'A', name: 'Every section' },
+      { key: 'B', name: 'Weave only' },
+      { key: 'C', name: 'Bands only' },
+    ]}
+  />
 </Base>
+
+<style>
+  /* A textured section paints its texture behind its content and above its
+     own background. The wrapper clips the full-width layer sideways so it
+     never makes the page scroll. */
+  .homeProto { overflow-x: clip; }
+  .homeProto :global(section:has(> .texSlot)) { position: relative; isolation: isolate; }
+  /* Show only the layers that name the current variant. */
+  .homeProto[data-tex='A'] :global(.texSlot:not([data-tex-in~='A'])),
+  .homeProto[data-tex='B'] :global(.texSlot:not([data-tex-in~='B'])),
+  .homeProto[data-tex='C'] :global(.texSlot:not([data-tex-in~='C'])) { display: none; }
+</style>
+
+<script>
+  /* The switcher names the variant; this page shows its texture layers. */
+  const root = document.querySelector<HTMLElement>('.homeProto');
+  const apply = (key: string | null) => {
+    if (root && key && ['A', 'B', 'C'].includes(key)) root.dataset.tex = key;
+  };
+  apply(new URL(location.href).searchParams.get('variant'));
+  document.addEventListener('proto:variant', (e) => apply((e as CustomEvent<string>).detail));
+</script>

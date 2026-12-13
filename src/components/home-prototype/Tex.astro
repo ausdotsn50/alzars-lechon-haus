@@ -1,0 +1,35 @@
+---
+/*
+ * PROTOTYPE (prototype/home, never merged). One texture layer that shows
+ * only in the variants it names. The home page renders once (its size
+ * picker, gallery and reviews run scripts by id, so it cannot be copied
+ * per variant); the variants differ only in which layers show. The page
+ * hides the layers that do not name its current variant.
+ */
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+
+interface Props {
+  /** Variant keys that show this layer, e.g. "A B". */
+  in: string;
+  kind: 'weave' | 'sparks';
+  id: string;
+  count?: number;
+  seed?: number;
+  tone?: 'cream' | 'red';
+  /** Fade the weave in from the top edge (below the plain hero). */
+  fadeTop?: boolean;
+}
+const { in: keys, fadeTop = false, ...layer } = Astro.props as Props;
+---
+
+<div class:list={['texSlot', fadeTop && 'texSlot--fade']} data-tex-in={keys}><TextureLayer {...layer} /></div>
+
+<style>
+  .texSlot { display: contents; }
+  /* The hero's ground is plain; a weave that starts at full strength draws
+     a hard line under it. */
+  .texSlot--fade :global(.tex__weave) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 10rem);
+    mask-image: linear-gradient(to bottom, transparent, black 10rem);
+  }
+</style>

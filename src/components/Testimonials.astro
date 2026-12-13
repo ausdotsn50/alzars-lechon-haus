@@ -39,6 +39,8 @@ const set = Array.from({ length: Math.max(1, Math.ceil(MIN_CARDS / items.length)
 
 {items.length > 0 && (
   <section class="section band--sunken tst" aria-labelledby="tst-h">
+    {/* PROTOTYPE (prototype/home): the page passes a texture layer here. */}
+    <slot name="tex" />
     <header class="shead wrap">
       <p class="eyebrow">Sabi ng mga customer</p>
       <h2 class="h2" id="tst-h">What people tell us</h2>

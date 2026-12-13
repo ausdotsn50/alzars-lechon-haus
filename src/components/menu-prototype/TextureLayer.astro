@@ -15,8 +15,11 @@ interface Props {
   /** For sparks: how many, and the seed for their places. */
   count?: number;
   seed?: number;
+  /** The ground it sits on. red (prototype/home): the weave in darker
+      reds, as in the footer, and cream sparks in place of red ones. */
+  tone?: 'cream' | 'red';
 }
-const { kind, id, count = 10, seed: start = 11 } = Astro.props as Props;
+const { kind, id, count = 10, seed: start = 11, tone = 'cream' } = Astro.props as Props;
 
 let seed = start;
 const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -35,7 +38,7 @@ const sparks = Array.from({ length: count }, (_, i) => {
 });
 ---
 
-<div class:list={['tex', `tex--${kind}`]} aria-hidden="true">
+<div class:list={['tex', `tex--${kind}`, tone === 'red' && 'tex--red']} aria-hidden="true">
   {kind === 'weave' && (
     <svg class="tex__weave" focusable="false">
       <defs>
@@ -94,6 +97,11 @@ const sparks = Array.from({ length: count }, (_, i) => {
     opacity: 0.55;
   }
   .tex__spark--gold { background: var(--color-accent); opacity: 0.8; }
+  /* On red: the footer's weave colours; red sparks would vanish, so cream. */
+  .tex--red .tex__h { fill: var(--color-bg-inverse-deep); opacity: 0.45; }
+  .tex--red .tex__v { fill: var(--color-bg-inverse-deep); opacity: 0.22; }
+  .tex--red .tex__spark { background: var(--color-text-inverse); opacity: 0.6; }
+  .tex--red .tex__spark--gold { background: var(--color-accent); opacity: 0.85; }
   /* Margin sparks only where there is a margin. */
   @media (max-width: 79.999em) { .tex__spark--side { display: none; } }
 </style>

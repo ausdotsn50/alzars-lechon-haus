@@ -38,6 +38,8 @@ const StepH = headingLevel === 'h2' ? 'h3' : 'h4';
 ---
 
 <section class:list={['section wrap', band && 'band--sunken']} id="order">
+  {/* PROTOTYPE (prototype/home): the page passes a texture layer here. */}
+  <slot name="tex" />
   <header class="shead">
     <p class="eyebrow">How to order</p>
     <H class="h2">Four steps, all on Messenger</H>
