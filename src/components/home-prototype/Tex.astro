@@ -11,10 +11,8 @@ import TextureLayer from '../menu-prototype/TextureLayer.astro';
 interface Props {
   /** Variant keys that show this layer, e.g. "A B". */
   in: string;
-  kind: 'weave' | 'sparks';
+  kind: 'weave';
   id: string;
-  count?: number;
-  seed?: number;
   tone?: 'cream' | 'red';
   /** Fade the weave in from the top edge (below the plain hero). */
   fadeTop?: boolean;

@@ -32,31 +32,11 @@ interface Props {
       page seems to rise into the band. */
   flames?: 'deep' | 'page';
   /** PROTOTYPE: texture on the sections below the banner. */
-  texture?: 'none' | 'weave' | 'sparks' | 'both';
+  texture?: 'none' | 'weave';
 }
 const { band = 'bunting', k = 'a', backdrop = false, tone = 'red', flames = 'deep', texture = 'none' } = Astro.props as Props;
-const weave = texture === 'weave' || texture === 'both';
-const sparksOn = texture === 'sparks' || texture === 'both';
-/* Sparks thin out down the page, as if drifting down from the banner. */
-const sparkCount = [14, 9, 5];
+const weave = texture === 'weave';
 
-/* Embers: fixed pseudo-random sparks, the same on every build. */
-let seed = 7;
-const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-/* Sparks stay clear of the title: "side" ones in the outer quarters (desktop
-   only), "low" ones in the strip just above the flames (every width). */
-const sparks = Array.from({ length: 26 }, (_, i) => {
-  const low = i % 2 === 0;
-  const left = rand() > 0.5;
-  return {
-    low,
-    x: (low ? 2 + rand() * 96 : left ? 3 + rand() * 22 : 75 + rand() * 22).toFixed(1),
-    y: (low ? 76 + rand() * 10 : 22 + rand() * 50).toFixed(1),
-    r: (5 + rand() * 5).toFixed(1),
-    d: (rand() * 1.2).toFixed(2),
-    gold: rand() > 0.4,
-  };
-});
 /* Flame tongues for the bottom edge: one 120-wide tile, repeated. */
 const tongue = (h: number) =>
   `M0 40 C10 40 12 ${40 - h * 0.55} 20 ${40 - h} C22 ${40 - h * 0.6} 26 ${40 - h * 0.45} 30 ${40 - h * 0.7} ` +
@@ -125,12 +105,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 
   {band === 'ember' && (
     <div class="aEmber" aria-hidden="true">
-      {sparks.map((sp) => (
-        <span
-          class:list={['aEmber__spark', sp.gold && 'aEmber__spark--gold', !sp.low && 'aEmber__spark--side']}
-          style={`left:${sp.x}%;top:${sp.y}%;width:${sp.r}px;height:${sp.r}px;animation-delay:${sp.d}s`}
-        />
-      ))}
       <svg class="aEmber__flames" preserveAspectRatio="none" focusable="false">
         <defs>
           <pattern id={`${k}-flame-back`} width="120" height="40" patternUnits="userSpaceOnUse">
@@ -175,7 +149,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 {products.map((p, i) => (
   <section class:list={['section wrap aProd', i % 2 === 0 && 'band--sunken', i % 2 === 1 && 'aProd--flip', texture !== 'none' && 'aTex']} id={`${k}-${p.id}`} aria-labelledby={`${k}-${p.id}-h`}>
     {weave && <TextureLayer kind="weave" id={`${k}-${p.id}-w`} />}
-    {sparksOn && <TextureLayer kind="sparks" id={`${k}-${p.id}-s`} count={sparkCount[i]} seed={13 + i * 17} />}
     <figure class="photomount aProd__photo">
       <Image
         src={img(photoFor[p.id]?.image ?? p.image)}
@@ -228,7 +201,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 
 <section class:list={['section wrap aFaq band--sunken', texture !== 'none' && 'aTex']} id={`${k}-faq`} aria-labelledby={`${k}-faq-h`}>
   {weave && <TextureLayer kind="weave" id={`${k}-faq-w`} />}
-  {sparksOn && <TextureLayer kind="sparks" id={`${k}-faq-s`} count={sparkCount[2]} seed={71} />}
   <h2 class="h2 aFaq__h" id={`${k}-faq-h`}>Questions about the food</h2>
   <div class="aFaq__list">
     {foodFaq.map((f, i) => (
@@ -275,13 +247,11 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 
   /* PROTOTYPE A4: a light band on toasted cream, as light as the page.
      The photo is warmed (sepia) and kept faint so the red heading and
-     muted text keep their contrast. Sparks and flames turn red and gold. */
+     muted text keep their contrast. Flames turn red and gold. */
   .aHead[data-tone='light'] { background: var(--color-bg-sunken); color: var(--color-text); }
   .aHead[data-tone='light'] .aHead__h { color: var(--color-brand); }
   .aHead[data-tone='light'] .aHead__p { color: var(--color-text-muted); opacity: 1; }
   .aHead[data-tone='light'] :global(.aHead__backdrop) { filter: grayscale(1) sepia(0.5) contrast(1.1); opacity: 0.16; }
-  .aHead[data-tone='light'] .aEmber__spark { background: var(--color-bg-inverse); }
-  .aHead[data-tone='light'] .aEmber__spark--gold { background: var(--color-accent); }
   .aHead[data-tone='light'] .aEmber__front { fill: var(--color-bg-inverse); }
   .aHead__copy { display: grid; justify-items: center; }
 
@@ -293,27 +263,13 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   .aWeave__v { fill: var(--color-bg-inverse-deep); opacity: 0.22; }
 
   /* Embers, drawn flat like the flyer graphics: a row of flame tongues on
-     the bottom edge (gold behind, deep red in front) and flat diamond
-     sparks in the side thirds, rising once on load. */
+     the bottom edge (gold behind, deep red in front). No sparks: removed
+     site-wide on 2026-12-13. */
   .aHead[data-band='ember'] { padding-bottom: calc(var(--section-y) + 2.5rem); }
   .aEmber { position: absolute; inset: 0; pointer-events: none; }
   .aEmber__flames { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; }
   .aEmber__back { fill: var(--color-accent); }
   .aEmber__front { fill: var(--color-bg-inverse-deep); }
-  @media (max-width: 55.999em) { .aEmber__spark--side { display: none; } }
-  .aEmber__spark {
-    position: absolute;
-    background: var(--color-text-inverse);
-    transform: rotate(45deg);
-    animation: a-rise 2.4s ease-out both;
-  }
-  .aEmber__spark--gold { background: var(--color-accent); }
-  @keyframes a-rise {
-    from { transform: translateY(18px) rotate(45deg); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .aEmber__spark { animation: none; }
-  }
 
   /* Photo: no ornament; the title left, a mounted photo right. */
   .aHead__photo { margin-top: var(--space-8); width: min(100%, 24rem); transform: rotate(-2deg); }

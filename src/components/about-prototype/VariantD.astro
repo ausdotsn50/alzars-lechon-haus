@@ -32,7 +32,6 @@ const crew = consent ? crewD : crewD.filter((p) => p.image);
 
 <section class="section wrap band--sunken abTex dStory" aria-labelledby={`${k}-story-h`}>
   <TextureLayer kind="weave" id={`${k}-story-w`} />
-  <TextureLayer kind="sparks" id={`${k}-story-s`} count={14} seed={13} />
   <h2 class="h2 dStory__h" id={`${k}-story-h`}>{story.heading}</h2>
   <figure class="photomount dStory__photo">
     <Image src={img(story.owner.image)} alt={story.owner.alt} widths={[320, 480]} width={480} sizes="(min-width: 56em) 18rem, 70vw" format="webp" />
@@ -48,7 +47,6 @@ const crew = consent ? crewD : crewD.filter((p) => p.image);
 
 <section class="section wrap abTex dCrew" aria-labelledby={`${k}-crew-h`}>
   <TextureLayer kind="weave" id={`${k}-crew-w`} />
-  <TextureLayer kind="sparks" id={`${k}-crew-s`} count={9} seed={30} />
   <h2 class="h2 dHead" id={`${k}-crew-h`}>The crew</h2>
   <div class:list={['dCrew__grid', crew.length === 2 && 'dCrew__grid--two']}>
     {crew.map((p) => (
@@ -77,7 +75,6 @@ const crew = consent ? crewD : crewD.filter((p) => p.image);
 
 <section class="section wrap band--sunken abTex dRoast" aria-labelledby={`${k}-roast-h`}>
   <TextureLayer kind="weave" id={`${k}-roast-w`} />
-  <TextureLayer kind="sparks" id={`${k}-roast-s`} count={5} seed={71} />
   <h2 class="h2 dHead" id={`${k}-roast-h`}>How we roast</h2>
   <ol class="dLine">
     {stepsD.map((s, i) => (
