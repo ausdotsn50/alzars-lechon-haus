@@ -1,0 +1,214 @@
+---
+/* PROTOTYPE (wayfinder ticket "Test Messenger Links on real phones").
+   A test page, never merged. It holds one Messenger Link for each Order
+   Message shape that the site sends. Every link uses the real builders in
+   src/lib/messenger.ts and the real Base layout, so the same-tab script
+   for touch screens runs exactly as it does on the live site. */
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import menu from '../data/menu.json';
+import type { Product } from '../lib/types';
+import { messengerFor, messengerForSize, messengerUrl } from '../lib/messenger';
+
+const whole = (menu.products as Product[])[0];
+const firstSize = whole.sizes[0];
+
+const textOf = (href: string) => new URL(href).searchParams.get('text');
+
+const links = [
+  {
+    n: 1,
+    name: 'No Order Message',
+    why: 'The control. Does the right chat open at all?',
+    href: messengerUrl(),
+  },
+  {
+    n: 2,
+    name: 'One line',
+    why: 'The product buttons on the home page send this shape.',
+    href: messengerFor(whole.prefillKey),
+  },
+  {
+    n: 3,
+    name: 'Several lines with brackets',
+    why: 'The main order button sends this shape.',
+    href: messengerFor('generic'),
+  },
+  {
+    n: 4,
+    name: 'Size order',
+    why: 'A size row on the Menu page sends this shape. Look at the bullet, the dash in the guest count, and the empty lines.',
+    href: messengerForSize(whole, firstSize),
+  },
+].map((l) => ({ ...l, text: textOf(l.href) }));
+---
+
+<Base
+  title={`Messenger Link test | ${site.name}`}
+  description="A test page for Messenger Links. Not part of the site."
+>
+  <div class="op wrap">
+    <h1 class="op__title">Messenger Link test</h1>
+
+    <p class="op__warn" role="note">
+      Do not send any message. Tap a link, look at what opens, then come back to this page.
+    </p>
+
+    <section class="op__device" aria-labelledby="op-device">
+      <h2 id="op-device" class="op__h2">This browser</h2>
+      <dl class="op__facts">
+        <div><dt>Browser</dt><dd data-fact="browser">Needs JavaScript</dd></div>
+        <div><dt>Touch screen</dt><dd data-fact="touch">Needs JavaScript</dd></div>
+        <div><dt>Links open in</dt><dd data-fact="tab">A new tab (JavaScript is off)</dd></div>
+      </dl>
+      <details class="op__ua">
+        <summary>Full browser details</summary>
+        <p data-fact="ua"></p>
+      </details>
+    </section>
+
+    <section aria-labelledby="op-links">
+      <h2 id="op-links" class="op__h2">The links</h2>
+      <ol class="op__links">
+        {links.map((l) => (
+          <li class="op__link">
+            <a class="btn btn--primary op__btn" href={l.href} target="_blank" rel="noopener">
+              Link {l.n}: {l.name}
+            </a>
+            <p class="op__why">{l.why}</p>
+            {l.text ? (
+              <details class="op__msg">
+                <summary>The Order Message it carries</summary>
+                <pre>{l.text}</pre>
+              </details>
+            ) : (
+              <p class="op__why">It carries no Order Message.</p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="op__report" aria-labelledby="op-report">
+      <h2 id="op-report" class="op__h2">What to report for each tap</h2>
+      <ol>
+        <li>The browser line from the top of this page.</li>
+        <li>The link number.</li>
+        <li>What opened: the Messenger app, the Facebook app, Facebook Lite, a Meta web page, or messenger.com.</li>
+        <li>What happened to the text: an editable draft, sent by itself, or not shown.</li>
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const ua = navigator.userAgent;
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+
+  function browserName(): string {
+    const os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+      ? 'iOS'
+      : /Android/.test(ua)
+        ? 'Android'
+        : /Windows/.test(ua)
+          ? 'Windows'
+          : /Macintosh/.test(ua)
+            ? 'Mac'
+            : 'Other';
+    let app = 'Unknown browser';
+    if (/MessengerForiOS|Orca-Android|MESSENGER/i.test(ua)) app = 'Messenger in-app browser';
+    else if (/FBAN\/EMA|FBLC/.test(ua)) app = 'Facebook Lite in-app browser';
+    else if (/FBAN|FBAV|FB_IAB/.test(ua)) app = 'Facebook in-app browser';
+    else if (/Instagram/.test(ua)) app = 'Instagram in-app browser';
+    else if (/CriOS/.test(ua)) app = 'Chrome';
+    else if (/FxiOS|Firefox/.test(ua)) app = 'Firefox';
+    else if (/EdgiOS|EdgA|Edg\//.test(ua)) app = 'Edge';
+    else if (/SamsungBrowser/.test(ua)) app = 'Samsung Internet';
+    else if (/Chrome\//.test(ua)) app = 'Chrome';
+    else if (/Safari\//.test(ua)) app = 'Safari';
+    return `${os}, ${app}`;
+  }
+
+  const set = (key: string, value: string) => {
+    const el = document.querySelector(`[data-fact="${key}"]`);
+    if (el) el.textContent = value;
+  };
+  set('browser', browserName());
+  set('touch', coarse ? 'Yes' : 'No');
+  set('tab', coarse ? 'The same tab' : 'A new tab');
+  set('ua', ua);
+</script>
+
+<style>
+  .op {
+    max-width: 40rem;
+    padding-block: var(--space-12);
+    display: grid;
+    gap: var(--space-8);
+  }
+  .op__title {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    margin: 0;
+  }
+  .op__h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    margin: 0 0 0.75rem;
+  }
+  .op__warn {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    background: var(--color-accent-soft);
+    border-left: 4px solid var(--color-accent-strong);
+    font-weight: 600;
+  }
+  .op__device {
+    padding: 1rem;
+    background: var(--color-bg-sunken);
+    border-radius: 0.75rem;
+  }
+  .op__facts {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .op__facts div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 0.75rem;
+  }
+  .op__facts dt { color: var(--color-text-muted); }
+  .op__facts dd { margin: 0; font-weight: 600; }
+  .op__ua { margin-top: 0.75rem; font-size: var(--text-xs); }
+  .op__ua p { word-break: break-all; color: var(--color-text-muted); }
+  .op__links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .op__link {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .op__btn { justify-self: stretch; text-align: center; }
+  .op__why {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .op__msg summary { cursor: pointer; font-size: var(--text-sm); }
+  .op__msg pre {
+    white-space: pre-wrap;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    margin: 0.5rem 0 0;
+  }
+  .op__report ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
+</style>
