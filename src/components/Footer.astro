@@ -59,7 +59,13 @@ const contacts = [
           class="foot__logo"
         />
       </a>
-      <p class="foot__blurb">{site.shortDescription}</p>
+      {/* PROTOTYPE: existing site.json text standing in for the final copy,
+          so the text column is tall enough for a readable logo. */}
+      <div class="foot__text">
+        <p class="foot__tagline">{site.tagline}</p>
+        <p class="foot__blurb">{site.shortDescription}</p>
+        <p class="foot__place">{site.location.label}</p>
+      </div>
     </div>
 
     <nav class="foot__col" aria-labelledby="foot-pages">
@@ -104,33 +110,49 @@ const contacts = [
 
   .foot__mark { display: inline-block; }
   .foot :global(.foot__logo) { width: 11rem; height: auto; }
-  /* Tablet and desktop: [logo] [blurb], two columns of the same height.
+  /* Tablet: logo above the text, left-aligned, 9rem wide.
+     Desktop from 64em: [logo] [text], two columns of the same height,
+     anchored to the top like the link columns. From that width the blurb
+     always fits on two lines, so the six-line height below holds.
      Phones keep the centred stack. */
   @media (min-width: 45em) {
+    .foot :global(.foot__logo) { width: 9rem; height: auto; }
+  }
+  @media (min-width: 64em) {
     .foot__brand {
       display: grid;
-      grid-template-columns: auto minmax(0, 30ch);
+      grid-template-columns: auto 32ch;
       justify-content: start;
-      align-items: center;
+      align-items: start;
       column-gap: var(--space-6);
     }
-    /* The logo is exactly as tall as the blurb beside it: two lines of
-       the blurb's type (lh = one line at the blurb's size and leading).
-       If the final copy runs to a different number of lines, change 2lh. */
+    /* The logo is exactly as tall as the text beside it: six lines
+       (tagline, blank, two lines of blurb, blank, place). The text keeps
+       one line height throughout, so lh is one of its lines. If the final
+       copy has a different number of lines, change 6lh to match. */
     .foot :global(.foot__logo) {
       font-size: var(--text-sm);
       line-height: var(--leading-normal);
       width: auto;
-      height: 2lh;
+      height: 6lh;
     }
     .foot__mark { display: block; }
-    .foot__brand .foot__blurb { margin-top: 0; }
+    .foot__brand .foot__text { margin-top: 0; }
+    .foot__brand .foot__text > * + * { margin-top: 1lh; }
+    .foot__tagline { white-space: nowrap; }
   }
-  .foot__blurb {
+  .foot__text {
     font-size: var(--text-sm);
+    line-height: var(--leading-normal);
     color: var(--foot-muted);
-    max-width: 30ch;
+    max-width: 32ch;
     margin-top: var(--space-3);
+  }
+  .foot__text > * + * { margin-top: var(--space-2); }
+  .foot__tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-text-inverse);
   }
 
   .foot__h {
@@ -178,7 +200,7 @@ const contacts = [
       gap: var(--space-6);
       text-align: center;
     }
-    .foot__blurb { margin-inline: auto; }
+    .foot__text { margin-inline: auto; }
     .foot__h {
       position: absolute;
       width: 1px;
@@ -238,6 +260,7 @@ const contacts = [
       padding: var(--space-12) var(--gutter) var(--space-8);
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: start;
       column-gap: clamp(2.5rem, 7vw, 6rem);
     }
     .foot__list { display: grid; }
