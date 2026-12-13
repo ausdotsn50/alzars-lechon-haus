@@ -23,8 +23,10 @@ interface Props {
   band?: 'bunting' | 'weave' | 'ember' | 'photo';
   /** id prefix, unique per copy on the page. */
   k?: string;
+  /** PROTOTYPE: the roasting-pit photo as a faint backdrop behind the band. */
+  backdrop?: boolean;
 }
-const { band = 'bunting', k = 'a' } = Astro.props as Props;
+const { band = 'bunting', k = 'a', backdrop = false } = Astro.props as Props;
 
 /* Embers: fixed pseudo-random sparks, the same on every build. */
 let seed = 7;
@@ -53,6 +55,21 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 ---
 
 <section class="section aHead" data-band={band} aria-labelledby={`${k}-h`}>
+  {/* The photo is a texture here, not a food photo on show: it is turned
+      grey and multiplied into the red, so it only darkens the band. Cream
+      text keeps its contrast (it can only rise), and the photo's own warm
+      colours never sit on the red, which they clash with. */}
+  {backdrop && (
+    <Image
+      src={img('lechon-pit-roasting.jpg')}
+      alt=""
+      widths={[640, 1280, 1920]}
+      sizes="100vw"
+      format="webp"
+      loading="eager"
+      class="aHead__backdrop"
+    />
+  )}
   {band === 'bunting' && <Banderitas variant="canopy" tone="dark" />}
 
   {band === 'weave' && (
@@ -204,6 +221,18 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     text-align: center;
   }
   .aHead[data-band='bunting'] { padding-bottom: var(--space-12); }
+  .aHead :global(.aHead__backdrop) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+    filter: grayscale(1) contrast(1.15);
+    mix-blend-mode: multiply;
+    opacity: 0.4;
+    pointer-events: none;
+  }
   .aHead__in { position: relative; z-index: 1; display: grid; justify-items: center; }
   .aHead__copy { display: grid; justify-items: center; }
 

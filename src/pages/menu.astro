@@ -31,10 +31,12 @@ const description = `Prices for whole lechon (from ${peso(startingPrice(whole.si
 
 <Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
   <div data-variant="A"><VariantA band="ember" k="a" /></div>
+  <div data-variant="A2" hidden><VariantA band="ember" k="a2" backdrop /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
       { key: 'A', name: 'Price list, embers' },
+      { key: 'A2', name: 'Embers over the roasting pit' },
     ]}
     shareImages={[
       { src: og.src, label: 'lechon-pit-roasting.jpg', chosen: true },
