@@ -13,6 +13,8 @@
  *   C  Clips first: the clips play in their tiles, then a photo mosaic like
  *                   the home page's.
  * Every variant opens a tile in the same full-screen viewer (Lightbox).
+ * A (Filter) was chosen on 2026-12-13: it looks cleaner. B and C stay in
+ * this folder and in the branch history; the preview shows only A.
  * All text is placeholder.
  */
 import { getImage } from 'astro:assets';
@@ -20,8 +22,6 @@ import Base from '../layouts/Base.astro';
 import FinalCTA from '../components/FinalCTA.astro';
 import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
 import VariantA from '../components/gallery-prototype/VariantA.astro';
-import VariantB from '../components/gallery-prototype/VariantB.astro';
-import VariantC from '../components/gallery-prototype/VariantC.astro';
 import Lightbox from '../components/gallery-prototype/Lightbox.astro';
 import site from '../data/site.json';
 import { img } from '../lib/images';
@@ -39,15 +39,11 @@ const description = `Photos and clips of our wood-fired whole lechon, lechon bel
 
 <Base title={`Gallery — ${site.name}`} description={description} ogImage={og.src}>
   <div data-variant="A"><VariantA k="a" /></div>
-  <div data-variant="B" hidden><VariantB k="b" /></div>
-  <div data-variant="C" hidden><VariantC k="c" /></div>
   <FinalCTA />
   <Lightbox />
   <PrototypeSwitcher
     variants={[
-      { key: 'A', name: 'Filter' },
-      { key: 'B', name: 'By dish' },
-      { key: 'C', name: 'Clips first' },
+      { key: 'A', name: 'Gallery, final' },
     ]}
     shareImages={[
       { src: og.src, label: 'whole-lechon-on-table.jpg', chosen: true },
