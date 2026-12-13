@@ -6,7 +6,8 @@
  * B (headcount first) and C (one ladder); those live in this branch's
  * history. The banner: embers over a faint roasting-pit photo, with the
  * front flames in the page's cream (chosen 2026-12-13, option A3). The
- * other banner options are in this branch's history.
+ * other banner options are in this branch's history. The sections below
+ * carry the woven texture and drifting sparks (chosen 2026-12-13, A4).
  * Share image: lechon-pit-roasting.jpg, chosen on 2026-12-13.
  */
 import { getImage } from 'astro:assets';
@@ -31,17 +32,11 @@ const description = `Prices for whole lechon (from ${peso(startingPrice(whole.si
 ---
 
 <Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
-  <div data-variant="A"><VariantA band="ember" k="a" backdrop flames="page" /></div>
-  <div data-variant="A2" hidden><VariantA band="ember" k="a2" backdrop flames="page" texture="weave" /></div>
-  <div data-variant="A3" hidden><VariantA band="ember" k="a3" backdrop flames="page" texture="sparks" /></div>
-  <div data-variant="A4" hidden><VariantA band="ember" k="a4" backdrop flames="page" texture="both" /></div>
+  <div data-variant="A"><VariantA band="ember" k="a" backdrop flames="page" texture="both" /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
-      { key: 'A', name: 'Sections plain' },
-      { key: 'A2', name: 'Sections woven' },
-      { key: 'A3', name: 'Sparks drift down' },
-      { key: 'A4', name: 'Woven and sparks' },
+      { key: 'A', name: 'Menu, final' },
     ]}
     shareImages={[
       { src: og.src, label: 'lechon-pit-roasting.jpg', chosen: true },
