@@ -64,7 +64,7 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
       <div>
         <h2 class="cCard__h"><span class="cDot" aria-hidden="true"></span>{p.name}</h2>
         <p class="cCard__desc">{p.description}</p>
-        <p class="cCard__meta">{p.weightBasisLabel}{p.freebie && <> · <strong>{p.freebie}</strong></>}</p>
+        <p class="cCard__meta">{p.weightBasisLabel}{p.freebie && <>. <strong>{p.freebie}</strong></>}</p>
       </div>
     </article>
   ))}
@@ -89,7 +89,7 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
     {rows.map(({ p, s }) => (
       <li class="cRow" data-product={p.id}>
         <span class="cRow__pax">{s.servesLabel}</span>
-        <span class="cRow__what"><span class="cDot" aria-hidden="true"></span>{p.name} · {s.weightLabel}</span>
+        <span class="cRow__what"><span class="cDot" aria-hidden="true"></span>{p.name}, {s.weightLabel}</span>
         <span class="cRow__bar" aria-hidden="true">
           <span style={`left:${pct(s.servesMin)};width:calc(${pct(s.servesMax)} - ${pct(s.servesMin)})`}></span>
         </span>

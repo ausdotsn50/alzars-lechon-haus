@@ -116,7 +116,7 @@ const show = import.meta.env.DEV || branch.startsWith('prototype/');
         el.hidden = el.dataset.variant !== key;
       });
       const v = variants.find((x) => x.key === key)!;
-      label.textContent = `${v.key} · ${v.name}`;
+      label.textContent = `${v.key}: ${v.name}`;
       const url = new URL(location.href);
       url.searchParams.set('variant', key);
       history.replaceState(null, '', url);

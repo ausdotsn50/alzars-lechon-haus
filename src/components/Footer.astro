@@ -91,7 +91,7 @@ const contacts = [
   </div>
 
   <p class="foot__legal">
-    <span>© {year} {site.name}<span class="foot__sep" aria-hidden="true"> ·</span></span> <span>{site.location.label}</span>
+    <span>© {year} {site.name},</span> <span>{site.location.label}</span>
   </p>
 </footer>
 
@@ -153,13 +153,10 @@ const contacts = [
   }
   .foot__list a[href^='tel:'] { white-space: nowrap; }
 
-  /* Pages: one row, dot-separated. */
+  /* Pages: one row, separated by space alone (no dots: the site uses no
+     middots in its text). */
+  .foot__pages { column-gap: var(--space-2); }
   .foot__pages a { padding-inline: var(--space-3); }
-  .foot__pages li + li::before {
-    content: '·';
-    color: var(--foot-muted);
-    speak: never;
-  }
   .foot__pages a:hover,
   .foot__pages a[aria-current='page'] { text-decoration-line: underline; }
 
@@ -177,7 +174,7 @@ const contacts = [
   .foot__ico :global(svg) { width: 1.375rem; height: 1.375rem; stroke-width: 1.75; }
 
   /* Copyright: one centred line; if it must wrap, it breaks after the
-     dot, never before it. */
+     comma, never inside the name or the place. */
   .foot__legal {
     border-top: 1px solid var(--foot-rule);
     padding: var(--space-4) var(--gutter);
@@ -192,10 +189,10 @@ const contacts = [
   .foot__legal > span { white-space: nowrap; }
 
   /* Tablet and desktop: contacts show the icon, then the label, in one
-     dot-separated row like the pages. The icon is muted cream so the
-     label stays the thing you read. */
+     row spaced like the pages. The icon is muted cream so the label stays
+     the thing you read. */
   @media (min-width: 45em) {
-    .foot__contact { gap: 0; }
+    .foot__contact { gap: var(--space-2); }
     .foot__contact a {
       width: auto;
       height: auto;
@@ -205,13 +202,6 @@ const contacts = [
       border-radius: 0;
     }
     .foot__contact a:hover { background: none; }
-    .foot__contact li + li::before {
-      content: '·';
-      color: var(--foot-muted);
-      speak: never;
-      align-self: center;
-    }
-    .foot__contact li { display: flex; }
     .foot__ico { color: var(--foot-muted); }
     .foot__ico :global(svg) { width: 1.125rem; height: 1.125rem; }
     .foot__label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }

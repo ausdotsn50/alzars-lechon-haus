@@ -75,7 +75,7 @@ const products = menu.products as Product[];
           <p class="pcard__blurb">{p.blurb}</p>
 
           <fieldset class="sizes" style={`--n:${p.sizes.length}`}>
-            <legend class="sizes__legend">Size · {p.weightBasis}</legend>
+            <legend class="sizes__legend">Size ({p.weightBasis})</legend>
             {p.sizes.map((s, i) => {
               const id = `size-${p.id}-${s.weightKg}`;
               return (
@@ -111,7 +111,7 @@ const products = menu.products as Product[];
   </div>
 
   <p class="picker__note">
-    {site.ordering.leadTime} · {site.delivery.short} ·{' '}
+    {site.ordering.leadTime}. {site.delivery.short}.{' '}
     <a href="/menu">Full price list</a>
   </p>
 </section>
@@ -180,7 +180,7 @@ const products = menu.products as Product[];
        1. name       28px Fraunces      — leads the card
        2. price      24px Fraunces ink  — the answer, beside its pax
        3. body       16px muted         — blurb, pax
-       4. labels     12px caps muted    — "Size · live weight"
+       4. labels     12px caps muted    — "Size (live weight)"
      The selected size is an ink fill, so the Order button is the one red
      thing on the card. Spacing on an 8px rhythm: tight inside a group,
      24px between groups. */
