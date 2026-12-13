@@ -2,16 +2,16 @@
 /*
  * PROTOTYPE (prototype/menu branch, never merged).
  * Variants of the Menu page, switchable via ?variant=, on the new /menu
- * route. A, A2, A3 and A0 are variant A with different header ornaments. Question: what layout does the Menu page have, and
- * which page header band do the inner pages share?
+ * route. Layout A (price list per product) was chosen on 2026-12-13 over
+ * B (headcount first) and C (one ladder); those live in this branch's
+ * history. A and A2 are layout A with the two approved banner
+ * backgrounds. Open question: which one does the Menu page use?
  */
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import FinalCTA from '../components/FinalCTA.astro';
 import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
 import VariantA from '../components/menu-prototype/VariantA.astro';
-import VariantB from '../components/menu-prototype/VariantB.astro';
-import VariantC from '../components/menu-prototype/VariantC.astro';
 import site from '../data/site.json';
 import { img } from '../lib/images';
 import { peso, startingPrice, product } from '../lib/format';
@@ -31,19 +31,11 @@ const description = `Prices for whole lechon (from ${peso(startingPrice(whole.si
 <Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
   <div data-variant="A"><VariantA band="weave" k="a" /></div>
   <div data-variant="A2" hidden><VariantA band="ember" k="a2" /></div>
-  <div data-variant="A3" hidden><VariantA band="photo" k="a3" /></div>
-  <div data-variant="A0" hidden><VariantA band="bunting" k="a0" /></div>
-  <div data-variant="B" hidden><VariantB /></div>
-  <div data-variant="C" hidden><VariantC /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
       { key: 'A', name: 'Price list, woven bilao' },
       { key: 'A2', name: 'Price list, embers' },
-      { key: 'A3', name: 'Price list, photo' },
-      { key: 'A0', name: 'Price list, banderitas (reference)' },
-      { key: 'B', name: 'Headcount first' },
-      { key: 'C', name: 'One ladder' },
     ]}
     shareImages={[
       { src: og.src, label: 'whole-lechon-finished-on-foil.jpg', chosen: true },
