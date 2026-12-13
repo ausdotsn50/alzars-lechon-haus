@@ -13,9 +13,10 @@ const {
 ---
 
 {/*
-  The page's send-off: a full-bleed deep-red band scattered with confetti.
-  The hero owns the banderitas; this end of the page gets its own ornament
-  so the two don't repeat each other.
+  The page's send-off: a full-bleed deep-red band scattered with the
+  banner's flat gold and cream sparks (2026-12-13; it had fiesta confetti
+  before). The page opens with the ember banner and closes with its
+  sparks; the woven footer below keeps a clear edge against it.
 
   Beside the pitch, a Messenger-style chat card previews the message the
   button opens with (the "order" prefill from site.json), so tapping it
@@ -27,7 +28,7 @@ const {
   button right, with the lead time right under the button (CLAUDE.md).
 */}
 <section class="section final" aria-labelledby="final-h">
-  <Confetti clear />
+  <Confetti clear kind="sparks" count={44} />
   <div class="wrap final__in">
     <div class="final__copy">
       <h2 class="final__h" id="final-h">{heading}</h2>
