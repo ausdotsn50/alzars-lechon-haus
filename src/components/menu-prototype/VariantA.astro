@@ -10,6 +10,7 @@
  */
 import { Image } from 'astro:assets';
 import Banderitas from '../Banderitas.astro';
+import TextureLayer from './TextureLayer.astro';
 import menu from '../../data/menu.json';
 import faq from '../../data/faq.json';
 import site from '../../data/site.json';
@@ -30,8 +31,14 @@ interface Props {
   /** PROTOTYPE: front flames in deep red, or in the page's cream so the
       page seems to rise into the band. */
   flames?: 'deep' | 'page';
+  /** PROTOTYPE: texture on the sections below the banner. */
+  texture?: 'none' | 'weave' | 'sparks' | 'both';
 }
-const { band = 'bunting', k = 'a', backdrop = false, tone = 'red', flames = 'deep' } = Astro.props as Props;
+const { band = 'bunting', k = 'a', backdrop = false, tone = 'red', flames = 'deep', texture = 'none' } = Astro.props as Props;
+const weave = texture === 'weave' || texture === 'both';
+const sparksOn = texture === 'sparks' || texture === 'both';
+/* Sparks thin out down the page, as if drifting down from the banner. */
+const sparkCount = [14, 9, 5];
 
 /* Embers: fixed pseudo-random sparks, the same on every build. */
 let seed = 7;
@@ -166,7 +173,9 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     red final CTA. Toasted sits next to each dark band, so the page eases
     from dark to light and back (the user's suggestion, 2026-12-13). */}
 {products.map((p, i) => (
-  <section class:list={['section wrap aProd', i % 2 === 0 && 'band--sunken', i % 2 === 1 && 'aProd--flip']} id={`${k}-${p.id}`} aria-labelledby={`${k}-${p.id}-h`}>
+  <section class:list={['section wrap aProd', i % 2 === 0 && 'band--sunken', i % 2 === 1 && 'aProd--flip', texture !== 'none' && 'aTex']} id={`${k}-${p.id}`} aria-labelledby={`${k}-${p.id}-h`}>
+    {weave && <TextureLayer kind="weave" id={`${k}-${p.id}-w`} />}
+    {sparksOn && <TextureLayer kind="sparks" id={`${k}-${p.id}-s`} count={sparkCount[i]} seed={13 + i * 17} />}
     <figure class="photomount aProd__photo">
       <Image
         src={img(photoFor[p.id]?.image ?? p.image)}
@@ -217,7 +226,9 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   </section>
 ))}
 
-<section class="section wrap aFaq band--sunken" id={`${k}-faq`} aria-labelledby={`${k}-faq-h`}>
+<section class:list={['section wrap aFaq band--sunken', texture !== 'none' && 'aTex']} id={`${k}-faq`} aria-labelledby={`${k}-faq-h`}>
+  {weave && <TextureLayer kind="weave" id={`${k}-faq-w`} />}
+  {sparksOn && <TextureLayer kind="sparks" id={`${k}-faq-s`} count={sparkCount[2]} seed={71} />}
   <h2 class="h2 aFaq__h" id={`${k}-faq-h`}>Questions about the food</h2>
   <div class="aFaq__list">
     {foodFaq.map((f, i) => (
@@ -369,6 +380,11 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 
   /* ---- Unsure + FAQ ---- */
   .aFaq { display: grid; justify-items: center; }
+  /* A textured section paints its texture behind its content and above its
+     own background. The wrapper clips the full-width layer sideways so it
+     never makes the page scroll. */
+  .aTex { position: relative; isolation: isolate; }
+  :global([data-variant]) { overflow-x: clip; }
   .aFaq > * { width: 100%; max-width: var(--prose-max); }
   .aFaq__h { margin-bottom: var(--space-8); text-align: center; }
   .aFaq__list { border-top: 1px solid var(--color-border); }

@@ -1,0 +1,99 @@
+---
+/*
+ * PROTOTYPE (prototype/menu). A flat texture behind a section, so the
+ * sections below the Menu banner share its look. Spans the full viewport
+ * width, behind the content (the host section sets isolation: isolate).
+ *
+ * weave:  the woven bilao, tone-on-tone in the section's own cream.
+ * sparks: the banner's flat diamond sparks, in the outer margins, fewer
+ *         on each section further down, as if drifting from the banner.
+ */
+interface Props {
+  kind: 'weave' | 'sparks';
+  /** id prefix, unique on the page. */
+  id: string;
+  /** For sparks: how many, and the seed for their places. */
+  count?: number;
+  seed?: number;
+}
+const { kind, id, count = 10, seed: start = 11 } = Astro.props as Props;
+
+let seed = start;
+const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+/* Desktop: the outer margins (content is 68rem wide, centred). Phones have
+   no margin, so there the sparks keep to the strip above the content. */
+const sparks = Array.from({ length: count }, (_, i) => {
+  const left = i % 2 === 0;
+  const top = i % 3 === 0;
+  return {
+    top,
+    x: (top ? 4 + rand() * 92 : left ? 1.5 + rand() * 5 : 93.5 + rand() * 5).toFixed(1),
+    y: top ? (0.6 + rand() * 1.6).toFixed(2) : (8 + rand() * 84).toFixed(1),
+    r: (4 + rand() * 4).toFixed(1),
+    gold: rand() > 0.45,
+  };
+});
+---
+
+<div class:list={['tex', `tex--${kind}`]} aria-hidden="true">
+  {kind === 'weave' && (
+    <svg class="tex__weave" focusable="false">
+      <defs>
+        <pattern id={`${id}-weave`} width="36" height="36" patternUnits="userSpaceOnUse">
+          <g class="tex__h">
+            <rect x="1" y="1" width="16" height="4" rx="1" />
+            <rect x="1" y="7" width="16" height="4" rx="1" />
+            <rect x="1" y="13" width="16" height="4" rx="1" />
+            <rect x="19" y="19" width="16" height="4" rx="1" />
+            <rect x="19" y="25" width="16" height="4" rx="1" />
+            <rect x="19" y="31" width="16" height="4" rx="1" />
+          </g>
+          <g class="tex__v">
+            <rect x="19" y="1" width="4" height="16" rx="1" />
+            <rect x="25" y="1" width="4" height="16" rx="1" />
+            <rect x="31" y="1" width="4" height="16" rx="1" />
+            <rect x="1" y="19" width="4" height="16" rx="1" />
+            <rect x="7" y="19" width="4" height="16" rx="1" />
+            <rect x="13" y="19" width="4" height="16" rx="1" />
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id}-weave)`} />
+    </svg>
+  )}
+  {kind === 'sparks' && sparks.map((sp) => (
+    <span
+      class:list={['tex__spark', sp.gold && 'tex__spark--gold', sp.top ? 'tex__spark--top' : 'tex__spark--side']}
+      style={sp.top
+        ? `left:${sp.x}%;top:${sp.y}rem;width:${sp.r}px;height:${sp.r}px`
+        : `left:${sp.x}%;top:${sp.y}%;width:${sp.r}px;height:${sp.r}px`}
+    />
+  ))}
+</div>
+
+<style>
+  .tex {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .tex__weave { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Darker cream on the cream: reads as texture, never competes with text. */
+  .tex__h { fill: var(--color-border-strong); opacity: 0.16; }
+  .tex__v { fill: var(--color-border-strong); opacity: 0.08; }
+
+  .tex__spark {
+    position: absolute;
+    background: var(--color-bg-inverse);
+    transform: rotate(45deg);
+    opacity: 0.55;
+  }
+  .tex__spark--gold { background: var(--color-accent); opacity: 0.8; }
+  /* Margin sparks only where there is a margin. */
+  @media (max-width: 79.999em) { .tex__spark--side { display: none; } }
+</style>
