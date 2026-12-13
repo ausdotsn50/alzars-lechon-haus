@@ -1,0 +1,160 @@
+---
+/*
+ * PROTOTYPE variant A, "Rows". Three sections on toasted, cream, toasted:
+ *   Order and ask: one list of rows, each an icon, a label, its detail and
+ *     (where there is one) its action: Messenger, Call, Facebook page, Lead
+ *     time, Delivery. Every row has the same form.
+ *   Paying by GCash: three numbered steps, the QR card inside step 2.
+ *   Questions about ordering: the Menu page's accordion, several open.
+ */
+import AboutBanner from '../about-prototype/AboutBanner.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import QrCard from './QrCard.astro';
+import Faq from './Faq.astro';
+import { banner, contact, delivery, messenger, ordering, payment } from './content';
+import site from '../../data/site.json';
+import iconMessenger from '@tabler/icons/outline/brand-messenger.svg?raw';
+import iconPhone from '@tabler/icons/outline/phone.svg?raw';
+import iconFacebook from '@tabler/icons/outline/brand-facebook.svg?raw';
+import iconCalendar from '@tabler/icons/outline/calendar-event.svg?raw';
+import iconTruck from '@tabler/icons/outline/truck-delivery.svg?raw';
+
+interface Props { k: string }
+const { k } = Astro.props as Props;
+
+const rows = [
+  { icon: iconMessenger, label: 'Messenger', detail: 'The fastest way to order or ask.', href: messenger, action: 'Order via Messenger', primary: true, ext: true },
+  { icon: iconPhone, label: 'Call', detail: contact.phone, href: contact.phoneHref, action: 'Call us' },
+  { icon: iconFacebook, label: 'Facebook page', detail: site.name, href: contact.facebookUrl, action: 'Open page', ext: true },
+  { icon: iconCalendar, label: 'Lead time', detail: ordering.leadTimeLong },
+  { icon: iconTruck, label: 'Delivery', detail: `${delivery.short}. ${delivery.outsideNote}` },
+];
+---
+
+<AboutBanner k={k} {...banner} backdrop="whole-lechon-wrapped-night.jpg" backdropPosition="center 45%" />
+
+<section class="section wrap band--sunken cTex" aria-labelledby={`${k}-ask-h`}>
+  <TextureLayer kind="weave" id={`${k}-ask-w`} />
+  <h2 class="h2 aHead" id={`${k}-ask-h`}>Order and ask</h2>
+  <ul class="aRows" role="list">
+    {rows.map((r) => (
+      <li class="aRow">
+        <span class="aRow__icon" aria-hidden="true" set:html={r.icon} />
+        <div class="aRow__text">
+          <h3 class="aRow__label">{r.label}</h3>
+          <p class="aRow__detail">{r.detail}</p>
+        </div>
+        {r.href && (
+          <a
+            class:list={['btn', r.primary ? 'btn--primary' : 'btn--ghost', 'aRow__btn']}
+            href={r.href}
+            target={r.ext ? '_blank' : undefined}
+            rel={r.ext ? 'noopener' : undefined}
+          >{r.action}</a>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class="section wrap cTex" aria-labelledby={`${k}-pay-h`}>
+  <TextureLayer kind="weave" id={`${k}-pay-w`} />
+  <h2 class="h2 aHead" id={`${k}-pay-h`}>Paying by GCash</h2>
+  <ol class="aSteps">
+    <li>
+      <h3 class="aSteps__h">Wait for our confirmation</h3>
+      <p>{payment.confirmFirst}</p>
+    </li>
+    <li>
+      <h3 class="aSteps__h">Save the QR code</h3>
+      <p>{payment.scanNote}</p>
+      <QrCard k={k} />
+    </li>
+    <li>
+      <h3 class="aSteps__h">Check the name, then send</h3>
+      <p>The account name shows as <strong>{payment.qrAccountNameMasked}</strong> {payment.feesNote}</p>
+    </li>
+  </ol>
+</section>
+
+<section class="section wrap band--sunken cTex" aria-labelledby={`${k}-faq-h`}>
+  <TextureLayer kind="weave" id={`${k}-faq-w`} />
+  <h2 class="h2 aHead" id={`${k}-faq-h`}>Questions about ordering</h2>
+  <Faq mode="accordion" />
+</section>
+
+<style>
+  .aHead { text-align: center; margin-bottom: var(--space-8); }
+
+  /* ---- Rows: icon, text, action; the action drops under the text on phones ---- */
+  .aRows {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 44rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .aRow {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    column-gap: var(--space-4);
+    row-gap: var(--space-3);
+    align-items: start;
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .aRow__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--color-brand);
+  }
+  .aRow__icon :global(svg) { width: 1.4rem; height: 1.4rem; }
+  .aRow__label { font-family: var(--font-body); font-size: var(--text-base); font-weight: var(--weight-bold); }
+  .aRow__detail { color: var(--color-text-muted); }
+  .aRow__btn { grid-column: 2; justify-self: start; min-height: var(--tap-min); }
+  @media (min-width: 40em) {
+    .aRow { grid-template-columns: 2.75rem 1fr auto; align-items: center; }
+    .aRow__btn { grid-column: 3; }
+  }
+
+  /* ---- GCash steps: numbered, one column ---- */
+  .aSteps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0 auto;
+    padding: 0;
+    max-width: var(--prose-max);
+    display: grid;
+    gap: var(--space-8);
+  }
+  .aSteps li {
+    counter-increment: step;
+    display: grid;
+    gap: var(--space-3);
+    padding-left: 3.5rem;
+    position: relative;
+  }
+  .aSteps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-cta);
+    color: var(--color-cta-text);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+  }
+  .aSteps__h { font-size: var(--text-xl); font-weight: var(--weight-bold); min-height: 2.75rem; display: flex; align-items: center; }
+  .aSteps p { color: var(--color-text-muted); }
+  .aSteps :global(.qr) { margin-top: var(--space-2); justify-items: start; text-align: left; }
+  .aSteps :global(.qr__acts) { justify-content: start; }
+</style>

@@ -1,0 +1,77 @@
+---
+/*
+ * PROTOTYPE (prototype/contact). The GCash QR on a white mount, with the
+ * masked account name under it and two actions: open it full size, and
+ * save it to the phone (scanNote: scanning off the same screen may fail, so
+ * the visitor saves it and picks it from the gallery in GCash).
+ *
+ * viewer: a tap on the code opens it full screen on white, in place
+ * (variant C). Otherwise the code links to the file.
+ */
+import { payment, qr } from './content';
+
+interface Props { k: string; viewer?: boolean }
+const { k, viewer = false } = Astro.props as Props;
+---
+
+<div class="qr">
+  <a class="photomount qr__code" href={qr.src} target="_blank" rel="noopener" data-qr-open={viewer ? k : undefined}>
+    <img src={qr.src} width={qr.width} height={qr.height} alt={`GCash QR code for ${payment.qrAccountNameMasked}`} />
+  </a>
+  <p class="qr__name">
+    <span class="qr__label">Account name</span>
+    <strong>{payment.qrAccountNameMasked}</strong>
+  </p>
+  <div class="qr__acts">
+    <a class="btn btn--ghost qr__btn" href={qr.src} target="_blank" rel="noopener" data-qr-open={viewer ? k : undefined}>Open full size</a>
+    <a class="btn btn--ghost qr__btn" href={qr.src} download="alzars-gcash-qr">Save QR</a>
+  </div>
+</div>
+
+{viewer && (
+  <dialog class="qrView" id={`${k}-qr-view`} aria-label="GCash QR code">
+    <img src={qr.src} width={qr.width} height={qr.height} alt={`GCash QR code for ${payment.qrAccountNameMasked}`} />
+    <p>Account name <strong>{payment.qrAccountNameMasked}</strong></p>
+    <div class="qr__acts">
+      <a class="btn btn--primary qr__btn" href={qr.src} download="alzars-gcash-qr">Save QR</a>
+      <button type="button" class="btn btn--ghost qr__btn" data-qr-close>Close</button>
+    </div>
+  </dialog>
+)}
+
+<style>
+  .qr { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+  .qr__code { display: block; width: min(100%, 16rem); }
+  .qr__code img { display: block; width: 100%; height: auto; }
+  .qr__name { display: grid; }
+  .qr__label { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .qr__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+  .qr__btn { min-height: var(--tap-min); }
+
+  .qrView {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: var(--space-8) var(--gutter);
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+  }
+  .qrView[open] { display: grid; place-content: center; justify-items: center; gap: var(--space-4); text-align: center; }
+  .qrView img { width: min(86vw, 26rem); height: auto; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-qr-open]').forEach((a) => {
+    const dlg = document.getElementById(`${a.dataset.qrOpen}-qr-view`) as HTMLDialogElement | null;
+    if (!dlg) return;
+    a.removeAttribute('target');
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      dlg.showModal();
+    });
+    dlg.querySelector('[data-qr-close]')?.addEventListener('click', () => dlg.close());
+  });
+</script>

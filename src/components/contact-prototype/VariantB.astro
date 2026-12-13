@@ -1,0 +1,142 @@
+---
+/*
+ * PROTOTYPE variant B, "Confirm first". Three sections on toasted, cream,
+ * toasted:
+ *   Message us: one large Messenger button, then Call and Facebook page
+ *     as two outline buttons; under them two fact tiles, Lead time and
+ *     Delivery (1 column on phones, 2 from 40em).
+ *   Paying by GCash: the confirm-first rule leads. The QR stays folded
+ *     until the visitor ticks "Alzar's confirmed my order and date"; with
+ *     no script it shows. Then the name check and the fee note.
+ *   Questions about ordering: every answer open, no control.
+ */
+import AboutBanner from '../about-prototype/AboutBanner.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import QrCard from './QrCard.astro';
+import Faq from './Faq.astro';
+import { banner, contact, delivery, messenger, ordering, payment } from './content';
+import iconMessenger from '@tabler/icons/outline/brand-messenger.svg?raw';
+import iconCalendar from '@tabler/icons/outline/calendar-event.svg?raw';
+import iconTruck from '@tabler/icons/outline/truck-delivery.svg?raw';
+
+interface Props { k: string }
+const { k } = Astro.props as Props;
+---
+
+<AboutBanner k={k} {...banner} backdrop="whole-lechon-wrapped-night.jpg" backdropPosition="center 45%" />
+
+<section class="section wrap band--sunken cTex bMsg" aria-labelledby={`${k}-msg-h`}>
+  <TextureLayer kind="weave" id={`${k}-msg-w`} />
+  <h2 class="h2 bHead" id={`${k}-msg-h`}>Message us</h2>
+  <div class="bActs">
+    <a class="btn btn--primary bBig" href={messenger} target="_blank" rel="noopener">
+      <span aria-hidden="true" set:html={iconMessenger} />Order via Messenger
+    </a>
+    <div class="bActs__row">
+      <a class="btn btn--ghost bAct" href={contact.phoneHref}>Call {contact.phone}</a>
+      <a class="btn btn--ghost bAct" href={contact.facebookUrl} target="_blank" rel="noopener">Facebook page</a>
+    </div>
+  </div>
+  <ul class="bFacts" role="list">
+    <li class="bFact">
+      <span class="bFact__icon" aria-hidden="true" set:html={iconCalendar} />
+      <h3 class="bFact__h">Lead time</h3>
+      <p>{ordering.leadTimeLong}</p>
+    </li>
+    <li class="bFact">
+      <span class="bFact__icon" aria-hidden="true" set:html={iconTruck} />
+      <h3 class="bFact__h">Delivery</h3>
+      <p>{delivery.short}. {delivery.outsideNote}</p>
+    </li>
+  </ul>
+</section>
+
+<section class="section wrap cTex bPay" aria-labelledby={`${k}-pay-h`} data-gate>
+  <TextureLayer kind="weave" id={`${k}-pay-w`} />
+  <h2 class="h2 bHead" id={`${k}-pay-h`}>Paying by GCash</h2>
+  <div class="bPay__in">
+    <p class="bPay__lead">{payment.confirmFirst}</p>
+    <label class="bGate" hidden data-gate-box>
+      <input type="checkbox" />
+      <span>Alzar's confirmed my order and date in Messenger</span>
+    </label>
+    <div class="bPay__qr" data-gate-body>
+      <QrCard k={k} />
+      <p>{payment.scanNote}</p>
+      <p>{payment.feesNote}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap band--sunken cTex" aria-labelledby={`${k}-faq-h`}>
+  <TextureLayer kind="weave" id={`${k}-faq-w`} />
+  <h2 class="h2 bHead" id={`${k}-faq-h`}>Questions about ordering</h2>
+  <Faq mode="open" />
+</section>
+
+<style>
+  .bHead { text-align: center; margin-bottom: var(--space-8); }
+
+  .bActs { display: grid; gap: var(--space-3); max-width: 28rem; margin-inline: auto; }
+  .bBig { min-height: 3.5rem; font-size: var(--text-lg); gap: var(--space-2); }
+  .bBig :global(svg) { width: 1.4em; height: 1.4em; }
+  .bActs__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .bAct { min-height: var(--tap-min); padding-inline: var(--space-3); }
+
+  .bFacts {
+    list-style: none;
+    margin: var(--space-12) auto 0;
+    padding: 0;
+    max-width: 52rem;
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 40em) { .bFacts { grid-template-columns: 1fr 1fr; } }
+  .bFact {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .bFact__icon { color: var(--color-brand); }
+  .bFact__icon :global(svg) { width: 1.75rem; height: 1.75rem; }
+  .bFact__h { font-size: var(--text-xl); font-weight: var(--weight-bold); }
+  .bFact p { color: var(--color-text-muted); }
+
+  .bPay__in { max-width: var(--prose-max); margin-inline: auto; display: grid; gap: var(--space-6); text-align: center; }
+  .bPay__lead { font-size: var(--text-lg); font-weight: 600; }
+  .bGate {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    justify-self: center;
+    min-height: var(--tap-min);
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    text-align: left;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .bGate[hidden] { display: none; }
+  .bGate input { width: 1.5rem; height: 1.5rem; accent-color: var(--color-cta); flex: none; }
+  .bPay__qr { display: grid; gap: var(--space-4); }
+  .bPay__qr[hidden] { display: none; }
+  .bPay__qr > p { color: var(--color-text-muted); }
+</style>
+
+<script>
+  /* With script, the QR waits behind the confirmation tick. */
+  document.querySelectorAll<HTMLElement>('[data-gate]').forEach((root) => {
+    const box = root.querySelector<HTMLElement>('[data-gate-box]')!;
+    const input = box.querySelector('input')!;
+    const body = root.querySelector<HTMLElement>('[data-gate-body]')!;
+    box.hidden = false;
+    body.hidden = true;
+    input.addEventListener('change', () => (body.hidden = !input.checked));
+  });
+</script>

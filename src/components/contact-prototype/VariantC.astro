@@ -1,0 +1,82 @@
+---
+/*
+ * PROTOTYPE variant C, "Questions". The page is the ordering questions,
+ * each answered in place with what the visitor needs to act. No separate
+ * FAQ: the three approved entries become the sections' text. Three sections
+ * on toasted, cream, toasted:
+ *   How do I order?  Messenger, Call and Facebook page as one button row.
+ *   When and where?  Lead time and Delivery, side by side from 40em.
+ *   How do I pay?    The payment answer, then the QR; a tap opens it full
+ *                    screen on white, with Save.
+ */
+import AboutBanner from '../about-prototype/AboutBanner.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import QrCard from './QrCard.astro';
+import { banner, contact, delivery, messenger, ordering, orderingFaq, payment } from './content';
+
+interface Props { k: string }
+const { k } = Astro.props as Props;
+const a = (id: string) => orderingFaq.find((f) => f.id === id)!;
+---
+
+<AboutBanner k={k} {...banner} backdrop="whole-lechon-wrapped-night.jpg" backdropPosition="center 45%" />
+
+<section class="section wrap band--sunken cTex qSec" aria-labelledby={`${k}-how-h`}>
+  <TextureLayer kind="weave" id={`${k}-how-w`} />
+  <h2 class="h2" id={`${k}-how-h`}>How do I order?</h2>
+  <p class="qSec__p">Placeholder: send us your date and headcount on Messenger, and we reply to confirm.</p>
+  <div class="qBtns">
+    <a class="btn btn--primary qBtn" href={messenger} target="_blank" rel="noopener">Order via Messenger</a>
+    <a class="btn btn--ghost qBtn" href={contact.phoneHref}>Call {contact.phone}</a>
+    <a class="btn btn--ghost qBtn" href={contact.facebookUrl} target="_blank" rel="noopener">Facebook page</a>
+  </div>
+</section>
+
+<section class="section wrap cTex qSec" aria-labelledby={`${k}-when-h`}>
+  <TextureLayer kind="weave" id={`${k}-when-w`} />
+  <h2 class="h2" id={`${k}-when-h`}>When and where?</h2>
+  <div class="qPair">
+    <div>
+      <h3 class="qSub">{a('lead-time').q}</h3>
+      <p class="qFact">{ordering.leadTime}</p>
+      <p>{a('lead-time').a}</p>
+    </div>
+    <div>
+      <h3 class="qSub">{a('delivery-area').q}</h3>
+      <p class="qFact">{delivery.short}</p>
+      <p>{a('delivery-area').a}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap band--sunken cTex qSec" aria-labelledby={`${k}-pay-h`}>
+  <TextureLayer kind="weave" id={`${k}-pay-w`} />
+  <h2 class="h2" id={`${k}-pay-h`}>{a('payment').q}</h2>
+  <p class="qSec__p">{a('payment').a}</p>
+  <QrCard k={k} viewer />
+  <p class="qSec__note">{payment.scanNote} {payment.feesNote}</p>
+</section>
+
+<style>
+  .qSec { display: grid; justify-items: center; text-align: center; gap: var(--space-6); }
+  .qSec__p { max-width: var(--prose-max); color: var(--color-text-muted); }
+  .qSec__note { max-width: var(--prose-max); color: var(--color-text-muted); }
+
+  .qBtns { display: grid; gap: var(--space-3); width: min(100%, 22rem); }
+  .qBtn { min-height: var(--tap-min); }
+  @media (min-width: 40em) {
+    .qBtns { display: flex; flex-wrap: wrap; justify-content: center; width: auto; }
+  }
+
+  .qPair {
+    display: grid;
+    gap: var(--space-8);
+    max-width: 52rem;
+    text-align: left;
+  }
+  @media (min-width: 40em) { .qPair { grid-template-columns: 1fr 1fr; gap: var(--space-12); } }
+  .qPair > div { display: grid; align-content: start; gap: var(--space-2); }
+  .qPair p:last-child { color: var(--color-text-muted); }
+  .qSub { font-size: var(--text-xl); font-weight: var(--weight-bold); }
+  .qFact { font-weight: var(--weight-bold); color: var(--color-brand); }
+</style>

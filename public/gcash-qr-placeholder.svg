@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <!-- PROTOTYPE placeholder for the owner's GCash QR. Deliberately not a QR pattern. -->
+  <rect width="600" height="600" fill="#FBF6EE"/>
+  <rect x="20" y="20" width="560" height="560" rx="24" fill="none" stroke="#C4AE90" stroke-width="6" stroke-dasharray="24 16"/>
+  <text x="300" y="285" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="700" fill="#2B1A16">GCash QR</text>
+  <text x="300" y="340" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="30" fill="#6B564F">placeholder until the</text>
+  <text x="300" y="380" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="30" fill="#6B564F">owner sends the code</text>
+</svg>

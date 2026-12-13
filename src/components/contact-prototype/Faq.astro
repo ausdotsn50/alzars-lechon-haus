@@ -1,0 +1,51 @@
+---
+/*
+ * PROTOTYPE (prototype/contact). The ordering questions, in the Menu
+ * page's FAQ rows (same dividers, height and type).
+ * accordion: each row opens and closes; several stay open (variant A).
+ * open: every answer shows, with no control (variant B).
+ */
+import { orderingFaq } from './content';
+
+interface Props { mode: 'accordion' | 'open' }
+const { mode } = Astro.props as Props;
+---
+
+<div class="cFaq">
+  {orderingFaq.map((f, i) =>
+    mode === 'accordion' ? (
+      <details class="cFaq__item" open={i === 0}>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ) : (
+      <div class="cFaq__item cFaq__item--open">
+        <h3 class="cFaq__q">{f.q}</h3>
+        <p>{f.a}</p>
+      </div>
+    )
+  )}
+</div>
+
+<style>
+  .cFaq { width: 100%; max-width: var(--prose-max); margin-inline: auto; border-top: 1px solid var(--color-border); }
+  .cFaq__item { border-bottom: 1px solid var(--color-border); }
+  .cFaq__item summary,
+  .cFaq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--tap-min);
+    padding-block: var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .cFaq__item summary { cursor: pointer; list-style: none; }
+  .cFaq__item summary::-webkit-details-marker { display: none; }
+  .cFaq__item summary::after { content: '+'; font-size: 1.4em; color: var(--color-accent-text); }
+  .cFaq__item[open] summary::after { content: '−'; }
+  .cFaq__item p { padding-bottom: var(--space-4); color: var(--color-text-muted); }
+  .cFaq__item--open .cFaq__q { padding-bottom: var(--space-1); }
+</style>

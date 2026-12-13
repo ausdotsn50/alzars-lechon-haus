@@ -1,0 +1,52 @@
+---
+/*
+ * PROTOTYPE (prototype/contact branch, never merged). Issue 9.
+ * Three variants of the Contact page, switchable via ?variant=, on the new
+ * /contact route. Each keeps the inner-page pattern from Menu (issue 7) and
+ * About (issue 8): the ember banner over a faint photo, front flames in
+ * toasted cream, woven sections on toasted, cream, toasted, then the plain
+ * final call to action. No sparks. The variants differ in how the contact
+ * ways, the GCash block and the ordering questions are laid out:
+ *   A  Rows:          one list of contact rows; GCash as three numbered
+ *                     steps; the questions as the Menu accordion.
+ *   B  Confirm first: one large Messenger button and two fact tiles; the
+ *                     QR waits behind a "they confirmed my order" tick;
+ *                     every answer open.
+ *   C  Questions:     the page is the questions, each answered with its
+ *                     buttons or facts; the QR opens full screen.
+ * The GCash QR is a placeholder until the owner sends it. Contact keeps the
+ * default share image (lechon-belly-bilao-top-down.jpg), as issue 6 allows.
+ */
+import Base from '../layouts/Base.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
+import VariantA from '../components/contact-prototype/VariantA.astro';
+import VariantB from '../components/contact-prototype/VariantB.astro';
+import VariantC from '../components/contact-prototype/VariantC.astro';
+import site from '../data/site.json';
+
+const description = `Order lechon in ${site.location.label} on ${site.ordering.channel}, by phone or on Facebook. \
+${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}.`;
+---
+
+<Base title={`Contact — ${site.name}`} description={description}>
+  <div data-variant="A"><VariantA k="a" /></div>
+  <div data-variant="B" hidden><VariantB k="b" /></div>
+  <div data-variant="C" hidden><VariantC k="c" /></div>
+  <FinalCTA />
+  <PrototypeSwitcher
+    variants={[
+      { key: 'A', name: 'Rows' },
+      { key: 'B', name: 'Confirm first' },
+      { key: 'C', name: 'Questions' },
+    ]}
+  />
+</Base>
+
+<style>
+  /* A textured section paints its texture behind its content and above its
+     own background. The wrapper clips the full-width layer sideways so it
+     never makes the page scroll. */
+  :global(.cTex) { position: relative; isolation: isolate; }
+  :global([data-variant]) { overflow-x: clip; }
+</style>
