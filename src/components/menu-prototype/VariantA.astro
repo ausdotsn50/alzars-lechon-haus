@@ -26,10 +26,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     <p class="eyebrow eyebrow--on-dark">Menu</p>
     <h1 class="aHead__h" id="a-h">Whole lechon and lechon belly</h1>
     <p class="aHead__p">{site.shortDescription}</p>
-    <p class="badgerow aHead__badges">
-      <span class="leadtime leadtime--onDark">{site.ordering.leadTime}</span>
-      <span class="leadtime leadtime--onDark">{site.delivery.short}</span>
-    </p>
   </div>
 </section>
 
@@ -79,7 +75,7 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
               <td>{s.servesLabel}</td>
               <td class="aTable__price">{peso(s.price)}</td>
               <td class="aTable__act">
-                <a class="btn btn--primary btn--sm" target="_blank" rel="noopener" href={messengerForSize(p, s)}>
+                <a class="btn btn--primary btn--sm aTap" target="_blank" rel="noopener" href={messengerForSize(p, s)}>
                   Order<span class="visually-hidden"> {s.weightLabel} {p.name.toLowerCase()}</span>
                 </a>
               </td>
@@ -95,7 +91,7 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   <div class="callout aUnsure">
     <strong>Not sure what size?</strong>
     <span>Tell us your headcount and we'll suggest one.</span>
-    <a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href={messengerFor('sizing')}>Ask us on Messenger</a>
+    <a class="btn btn--ghost btn--sm aTap" target="_blank" rel="noopener" href={messengerFor('sizing')}>Ask us on Messenger</a>
   </div>
 
   <h2 class="h2 aFaq__h" id="a-faq-h">Questions about the food</h2>
@@ -121,7 +117,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   .aHead__in { position: relative; z-index: 1; display: grid; justify-items: center; }
   .aHead__h { font-size: var(--text-3xl); font-weight: var(--weight-black); max-width: 18ch; }
   .aHead__p { margin-top: var(--space-4); max-width: 40ch; opacity: 0.9; font-size: var(--text-lg); }
-  .aHead__badges { justify-content: center; margin-top: var(--space-6); }
 
   /* ---- Jump chips ---- */
   .aJump {
@@ -152,7 +147,14 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     white-space: nowrap;
   }
   .aJump a:hover { border-color: var(--color-text); }
-  [id^='a-'] { scroll-margin-top: 4.5rem; }
+  [id^='a-'] { scroll-margin-top: calc(var(--header-h) + var(--tap-min) + var(--space-8)); }
+  .aTap { min-height: var(--tap-min); }
+  /* Sticky bar: under the site header while the header shows, at the top
+     while it hides. */
+  :global(body:has(.siteheader[data-hidden='false'])) .aJump { top: var(--header-h); }
+  .aJump { transition: top 220ms ease; }
+  @media (prefers-reduced-motion: reduce) { .aJump { transition: none; } }
+
 
   /* ---- Product section: photo | table ---- */
   .aProd { display: grid; gap: var(--space-8); align-items: start; }
@@ -160,7 +162,8 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     .aProd { grid-template-columns: 5fr 6fr; gap: var(--space-12); }
     .aProd--flip .aProd__photo { order: 2; }
   }
-  .aProd__photo :global(img) { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .aProd__photo :global(img) { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  @media (min-width: 56em) { .aProd__photo :global(img) { aspect-ratio: 4 / 3; } }
   .aProd__desc { margin-top: var(--space-3); color: var(--color-text-muted); max-width: var(--prose-max); }
   .aProd .badgerow { margin-top: var(--space-4); }
   .aProd__basis {
@@ -194,9 +197,11 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   .aTable__act { text-align: right; padding-right: 0 !important; }
 
   /* ---- Unsure + FAQ ---- */
-  .aUnsure { display: grid; gap: var(--space-2); justify-items: start; max-width: var(--prose-max); margin-bottom: var(--space-12); }
-  .aFaq__h { margin-bottom: var(--space-6); }
-  .aFaq__list { max-width: var(--prose-max); border-top: 1px solid var(--color-border); }
+  .aFaq { display: grid; justify-items: center; }
+  .aFaq > * { width: 100%; max-width: var(--prose-max); }
+  .aUnsure { display: grid; gap: var(--space-2); justify-items: start; margin-bottom: var(--space-12); }
+  .aFaq__h { margin-bottom: var(--space-8); text-align: center; }
+  .aFaq__list { border-top: 1px solid var(--color-border); }
   .aFaq__item { border-bottom: 1px solid var(--color-border); }
   .aFaq__item summary {
     display: flex;

@@ -70,9 +70,8 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
   ))}
 </section>
 
-<section class="section section--ruled wrap cLadder" aria-labelledby="c-ladder-h">
+<section class="section wrap band--sunken cLadder" aria-labelledby="c-ladder-h">
   <h2 class="h2" id="c-ladder-h">Every size, by headcount</h2>
-  <p class="cLadder__lede">{site.ordering.leadTime} · {site.delivery.short}</p>
 
   <fieldset class="cChips">
     <legend class="visually-hidden">Show</legend>
@@ -108,7 +107,7 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
   </ol>
 </section>
 
-<section class="section wrap band--sunken cFaq" aria-labelledby="c-faq-h">
+<section class="section wrap cFaq" aria-labelledby="c-faq-h">
   <h2 class="h2 cFaq__h" id="c-faq-h">Questions about the food</h2>
   <div class="cTabs">
     {foodFaq.map((f, i) => (
@@ -166,8 +165,15 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
   .cCard__meta { margin-top: var(--space-2); font-size: var(--text-sm); }
 
   /* ---- Ladder ---- */
-  .cLadder__lede { margin-top: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
-  .cChips { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; padding: 0; margin: var(--space-6) 0 var(--space-4); }
+  .cChips {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 0;
+    padding: 0;
+    margin: var(--space-8) 0 var(--space-6);
+  }
   .cChips label {
     display: inline-flex;
     align-items: center;
@@ -177,6 +183,7 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
     border-radius: var(--radius-pill);
     font-size: var(--text-sm);
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
   }
   .cChips input:checked + label { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
@@ -191,7 +198,7 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
     grid-template-areas: 'pax price order' 'what what what' 'bar bar bar';
     align-items: center;
     gap: var(--space-1) var(--space-3);
-    padding-block: var(--space-3);
+    padding: var(--space-3);
     border-bottom: 1px solid var(--color-border);
     font-variant-numeric: tabular-nums;
   }
@@ -211,10 +218,11 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
     position: relative;
     height: 0.5rem;
     border-radius: var(--radius-pill);
-    background: var(--color-bg-sunken);
+    background: var(--surface-2);
   }
   .cRow__bar span { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: var(--key); }
-  .cRow--ask { background: var(--color-accent-soft); padding-inline: var(--space-3); border-radius: var(--radius-md); border-bottom: 0; margin-top: var(--space-3); }
+  .cRow--ask { background: var(--color-accent-soft); border-radius: var(--radius-md); border-bottom: 0; margin-top: var(--space-4); }
+  .cRow__order { min-height: var(--tap-min); }
   @media (min-width: 56em) {
     .cRow--ask { grid-template-areas: 'pax what what what order'; }
   }
@@ -225,7 +233,7 @@ const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
   /* ---- FAQ tabs ----
      Phones: the questions as a stacked list, the chosen answer under it.
      Desktop: questions left, answer right. */
-  .cFaq__h { margin-bottom: var(--space-6); }
+  .cFaq__h { margin-bottom: var(--space-8); }
   .cTabs { display: grid; gap: var(--space-2); }
   @media (min-width: 56em) {
     .cTabs { grid-template-columns: minmax(0, 22rem) 1fr; column-gap: var(--space-8); }

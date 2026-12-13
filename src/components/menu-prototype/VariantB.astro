@@ -21,7 +21,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 const all = products.flatMap((p) => p.sizes);
 const min = Math.min(...all.map((s) => s.servesMin));
 const max = Math.max(...all.map((s) => s.servesMax));
-const start = 25;
 ---
 
 <section class="section wrap bHead" aria-labelledby="b-h">
@@ -29,10 +28,6 @@ const start = 25;
     <p class="eyebrow">Menu</p>
     <h1 class="bHead__h" id="b-h">Whole lechon and lechon belly</h1>
     <p class="bHead__p">{site.shortDescription}</p>
-    <p class="badgerow bHead__badges">
-      <span class="leadtime">{site.ordering.leadTime}</span>
-      <span class="leadtime">{site.delivery.short}</span>
-    </p>
   </div>
   <figure class="photomount photomount--raised bHead__photo">
     <Image
@@ -51,17 +46,17 @@ const start = 25;
     <label class="bCount__label" for="b-guests">How many guests?</label>
     <div class="bCount__ctl">
       <button type="button" class="bCount__step" data-delta="-5" aria-label="5 fewer guests">−</button>
-      <input class="bCount__num" id="b-guests" type="number" inputmode="numeric" min={min} max={max} value={start} />
+      <input class="bCount__num" id="b-guests" type="number" inputmode="numeric" min={min} max={max} placeholder="–" />
       <button type="button" class="bCount__step" data-delta="5" aria-label="5 more guests">+</button>
     </div>
-    <input class="bCount__range" type="range" min={min} max={max} value={start} aria-label="Guests" />
+    <input class="bCount__range" type="range" min={min} max={max} value={min} aria-label="Guests" />
     <p class="bCount__out" aria-live="polite" data-out></p>
     <a class="bCount__ask" target="_blank" rel="noopener" href={messengerFor('sizing')}>Not sure? Ask us</a>
   </div>
 </div>
 
-{products.map((p) => (
-  <section class="section wrap bProd" aria-labelledby={`b-${p.id}-h`}>
+{products.map((p, i) => (
+  <section class:list={['section wrap bProd', i % 2 === 1 && 'band--sunken']} aria-labelledby={`b-${p.id}-h`}>
     <figure class="photomount bProd__photo">
       <Image
         src={img(p.image)}
@@ -88,7 +83,7 @@ const start = 25;
           <span class="bTile__kg">{s.weightLabel}</span>
           <span class="bTile__pax">{s.servesLabel}</span>
           <span class="bTile__price">{peso(s.price)}</span>
-          <a class="btn btn--primary btn--sm bTile__order" target="_blank" rel="noopener" href={messengerForSize(p, s)}>
+          <a class="btn btn--primary bTile__order" target="_blank" rel="noopener" href={messengerForSize(p, s)}>
             Order<span class="visually-hidden"> {s.weightLabel} {p.name.toLowerCase()}</span>
           </a>
         </li>
@@ -97,7 +92,7 @@ const start = 25;
   </section>
 ))}
 
-<section class="section wrap band--sunken bFaq" aria-labelledby="b-faq-h">
+<section class="section wrap bFaq" aria-labelledby="b-faq-h">
   <h2 class="h2 bFaq__h" id="b-faq-h">Questions about the food</h2>
   <dl class="bFaq__list">
     {foodFaq.map((f) => (
@@ -112,10 +107,9 @@ const start = 25;
 <style>
   /* ---- Page header band: cream, split ---- */
   .bHead { display: grid; gap: var(--space-8); align-items: center; }
-  @media (min-width: 56em) { .bHead { grid-template-columns: 1fr 1fr; gap: var(--space-12); } }
+  @media (min-width: 56em) { .bHead { grid-template-columns: 6fr 5fr; gap: var(--space-12); } }
   .bHead__h { font-size: var(--text-3xl); font-weight: var(--weight-black); color: var(--color-brand); }
   .bHead__p { margin-top: var(--space-4); color: var(--color-text-muted); font-size: var(--text-lg); max-width: 40ch; }
-  .bHead__badges { margin-top: var(--space-6); }
   .bHead__photo :global(img) { height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 60%; }
 
   /* ---- Guest count: sticks under the (hiding) site header ---- */
@@ -140,6 +134,12 @@ const start = 25;
   }
   .bCount__label { grid-area: label; font-weight: var(--weight-bold); }
   .bCount__ctl { grid-area: ctl; display: flex; align-items: center; gap: var(--space-1); }
+
+  /* Sticky bar: under the site header while the header shows, at the top
+     while it hides. */
+  :global(body:has(.siteheader[data-hidden='false'])) .bCount { top: var(--header-h); }
+  .bCount { transition: top 220ms ease; }
+  @media (prefers-reduced-motion: reduce) { .bCount { transition: none; } }
   .bCount__step {
     width: var(--tap-min);
     height: var(--tap-min);
@@ -182,10 +182,12 @@ const start = 25;
   .bTiles {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
     margin-top: var(--space-6);
   }
+  @media (min-width: 34em) { .bTiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 56em) { .bTiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   .bTile {
     position: relative;
     display: grid;
@@ -214,11 +216,10 @@ const start = 25;
   }
   .bTile[data-fit='yes'] { border-color: var(--color-accent); box-shadow: var(--shadow-card); }
   .bTile[data-fit='yes'] .bTile__fit { display: block; }
-  .bTile[data-fit='no'] { opacity: 0.55; }
   .bTile__kg { font-family: var(--font-display); font-weight: var(--weight-black); font-size: var(--text-xl); }
   .bTile__pax { color: var(--color-text-muted); font-size: var(--text-sm); }
   .bTile__price { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); }
-  .bTile__order { margin-top: var(--space-2); width: 100%; }
+  .bTile__order { margin-top: var(--space-2); width: 100%; font-size: var(--text-sm); }
 
   /* ---- FAQ: open list ---- */
   .bFaq__h { margin-bottom: var(--space-8); }
@@ -238,6 +239,8 @@ const start = 25;
     const lo = Number(num.min);
     const hi = Number(num.max);
 
+    out.textContent = 'Set your headcount to see which sizes fit.';
+
     const set = (raw: number) => {
       const n = Math.max(lo, Math.min(hi, Math.round(raw) || lo));
       num.value = range.value = String(n);
@@ -253,8 +256,7 @@ const start = 25;
     num.addEventListener('change', () => set(Number(num.value)));
     range.addEventListener('input', () => set(Number(range.value)));
     box.querySelectorAll<HTMLButtonElement>('[data-delta]').forEach((b) =>
-      b.addEventListener('click', () => set(Number(num.value) + Number(b.dataset.delta)))
+      b.addEventListener('click', () => set((Number(num.value) || lo - 5) + Number(b.dataset.delta)))
     );
-    set(Number(num.value));
   }
 </script>
