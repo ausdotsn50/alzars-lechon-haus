@@ -13,36 +13,36 @@ const isCurrent = (href: string) =>
 ---
 
 {/*
-  Restaurant-style header on the page cream: links left, wordmark centred,
-  Order right. The centred wordmark echoes the centred dish in the home
-  hero; red is kept for the wordmark and the CTA. The hairline underneath
+  Restaurant-style header on the page cream: links left, logo centred,
+  Order right. The centred logo echoes the centred dish in the home
+  hero; red is kept for the logo and the CTA. The hairline underneath
   is what the banderitas hang from.
 
   No lead-time caption under the button (owner's call, 2026-09-27), and
   no sticky order bar on phones either (removed 2026-09-28): this Order
   button is the one persistent CTA at every width.
 
-  Phones: menu toggle left, wordmark centred, compact Order right.
+  Phones: menu toggle left, logo centred, compact Order right.
 
   Hides while scrolling down, returns on any scroll up (script below).
-  DOM order is wordmark, toggle, links, Order, so keyboard focus runs in
+  DOM order is logo, toggle, links, Order, so keyboard focus runs in
   the conventional order whatever the visual layout.
 */}
 <header class="siteheader">
   <div class="siteheader__in">
-    {/* PROTOTYPE: the owner's mark (icon_primary.png) beside the name. The
-        link's text names it, so the image itself is decorative. */}
+    {/* PROTOTYPE: the owner's mark (icon_primary.png) replaces the text
+        wordmark, which was a placeholder for it. The alt text names the
+        business, so the home link keeps its name. */}
     <a class="siteheader__brand" href="/">
       <Image
         src={img('logo-mark.png')}
-        alt=""
+        alt={site.name}
         height={48}
         densities={[1, 2]}
         format="webp"
         loading="eager"
         class="siteheader__logo"
       />
-      <span class="wordmark siteheader__mark">{site.name}<span>{site.location.label}</span></span>
     </a>
 
     <button
@@ -94,7 +94,7 @@ const isCurrent = (href: string) =>
     .siteheader { transition: none; }
   }
 
-  /* ---- Phones: toggle | wordmark | Order ---- */
+  /* ---- Phones: toggle | logo | Order ---- */
   .siteheader__in {
     max-width: var(--content-max);
     margin-inline: auto;
@@ -115,38 +115,10 @@ const isCurrent = (href: string) =>
     gap: var(--space-2);
     text-decoration: none;
   }
-  .siteheader :global(.siteheader__logo) { width: auto; height: 2.5rem; flex: none; }
-  /* Phones: the mark and the full name do not both fit between the toggle
-     and Order, so the mark stands alone. The name stays for screen readers. */
-  @media (max-width: 55.999em) {
-    .siteheader__brand .siteheader__mark {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-  }
+  .siteheader :global(.siteheader__logo) { width: auto; height: 2.75rem; flex: none; }
   @media (min-width: 56em) {
-    .siteheader :global(.siteheader__logo) { height: 2.75rem; }
+    .siteheader :global(.siteheader__logo) { height: 3rem; }
   }
-  .siteheader__mark {
-    text-align: left;
-    color: var(--color-brand);
-    /* One line between the toggle and Order down to 360px wide. */
-    font-size: clamp(0.8125rem, 3.6vw, 1rem);
-    white-space: nowrap;
-  }
-  /* Narrower than that, the name tightens a step so it still fits on one
-     line instead of pushing Order off the screen. */
-  @media (max-width: 359px) {
-    .siteheader__in { gap: var(--space-1); }
-    .siteheader__mark { font-size: 0.75rem; letter-spacing: 0.02em; }
-    .siteheader__mark span { letter-spacing: 0.12em; }
-  }
-  /* Muted brown, not gold: gold on cream is 2.8:1, this is 6.0:1. */
-  .siteheader__mark span { color: var(--color-text-muted); }
 
   .navtoggle {
     grid-area: toggle;
@@ -225,7 +197,7 @@ const isCurrent = (href: string) =>
   .siteheader__cta .btn { text-decoration: none; }
   .cta__long { display: none; }
 
-  /* ---- Desktop: links | wordmark | Order ---- */
+  /* ---- Desktop: links | logo | Order ---- */
   @media (min-width: 56em) {
     .siteheader__in {
       grid-template-areas: 'nav mark cta';
@@ -233,7 +205,6 @@ const isCurrent = (href: string) =>
       gap: var(--space-4);
     }
     .navtoggle { display: none; }
-    .siteheader__mark { font-size: var(--text-lg); }
 
     .nav {
       grid-area: nav;
