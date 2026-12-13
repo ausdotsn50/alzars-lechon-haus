@@ -1,0 +1,126 @@
+---
+/*
+ * PROTOTYPE (prototype/about). The inner-page banner that the Menu page set
+ * (issue 7): red, embers along the bottom edge, a page photo turned grey and
+ * multiplied into the red at 40%, and front flames in the toasted cream of
+ * the section below. Copied from menu-prototype/VariantA, so this branch can
+ * change it without touching Menu.
+ */
+import { Image } from 'astro:assets';
+import { img } from '../../lib/images';
+
+interface Props {
+  k: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  /** Faint backdrop photo, a file in src/assets/images. */
+  backdrop: string;
+  backdropPosition?: string;
+}
+const { k, eyebrow, title, text, backdrop, backdropPosition = 'center 50%' } = Astro.props as Props;
+
+let seed = 23;
+const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const sparks = Array.from({ length: 26 }, (_, i) => {
+  const low = i % 2 === 0;
+  const left = rand() > 0.5;
+  return {
+    low,
+    x: (low ? 2 + rand() * 96 : left ? 3 + rand() * 22 : 75 + rand() * 22).toFixed(1),
+    y: (low ? 76 + rand() * 10 : 22 + rand() * 50).toFixed(1),
+    r: (5 + rand() * 5).toFixed(1),
+    d: (rand() * 1.2).toFixed(2),
+    gold: rand() > 0.4,
+  };
+});
+const tongue = (h: number) =>
+  `M0 40 C10 40 12 ${40 - h * 0.55} 20 ${40 - h} C22 ${40 - h * 0.6} 26 ${40 - h * 0.45} 30 ${40 - h * 0.7} ` +
+  `C36 ${40 - h * 0.3} 40 40 60 40 Z`;
+---
+
+<section class="section pBand" aria-labelledby={`${k}-h`}>
+  <Image
+    src={img(backdrop)}
+    alt=""
+    widths={[640, 1280, 1920]}
+    sizes="100vw"
+    format="webp"
+    loading="eager"
+    class="pBand__backdrop"
+    style={`object-position: ${backdropPosition}`}
+  />
+  <div class="pEmber" aria-hidden="true">
+    {sparks.map((sp) => (
+      <span
+        class:list={['pEmber__spark', sp.gold && 'pEmber__spark--gold', !sp.low && 'pEmber__spark--side']}
+        style={`left:${sp.x}%;top:${sp.y}%;width:${sp.r}px;height:${sp.r}px;animation-delay:${sp.d}s`}
+      />
+    ))}
+    <svg class="pEmber__flames" preserveAspectRatio="none" focusable="false">
+      <defs>
+        <pattern id={`${k}-flame-back`} width="120" height="40" patternUnits="userSpaceOnUse">
+          <path class="pEmber__back" d={tongue(34)} />
+          <path class="pEmber__back" d={tongue(26)} transform="translate(60 0)" />
+        </pattern>
+        <pattern id={`${k}-flame-front`} width="120" height="40" patternUnits="userSpaceOnUse" x="30">
+          <path class="pEmber__front" d={tongue(22)} />
+          <path class="pEmber__front" d={tongue(16)} transform="translate(60 0)" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${k}-flame-back)`} />
+      <rect width="100%" height="100%" fill={`url(#${k}-flame-front)`} />
+    </svg>
+  </div>
+
+  <div class="wrap pBand__in">
+    <p class="eyebrow eyebrow--on-dark">{eyebrow}</p>
+    <h1 class="pBand__h" id={`${k}-h`}>{title}</h1>
+    <p class="pBand__p">{text}</p>
+  </div>
+</section>
+
+<style>
+  .pBand {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    text-align: center;
+    padding-bottom: calc(var(--section-y) + 2.5rem);
+  }
+  .pBand :global(.pBand__backdrop) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.15);
+    mix-blend-mode: multiply;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .pBand__in { position: relative; z-index: 1; display: grid; justify-items: center; }
+  .pBand__h { font-size: var(--text-3xl); font-weight: var(--weight-black); max-width: 18ch; }
+  .pBand__p { margin-top: var(--space-4); max-width: 40ch; opacity: 0.9; font-size: var(--text-lg); }
+
+  .pEmber { position: absolute; inset: 0; pointer-events: none; }
+  .pEmber__flames { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; }
+  .pEmber__back { fill: var(--color-accent); }
+  /* Front flames in the toasted cream of the section below. */
+  .pEmber__front { fill: var(--color-bg-sunken); }
+  @media (max-width: 55.999em) { .pEmber__spark--side { display: none; } }
+  .pEmber__spark {
+    position: absolute;
+    background: var(--color-text-inverse);
+    transform: rotate(45deg);
+    animation: p-rise 2.4s ease-out both;
+  }
+  .pEmber__spark--gold { background: var(--color-accent); }
+  @keyframes p-rise {
+    from { transform: translateY(18px) rotate(45deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pEmber__spark { animation: none; }
+  }
+</style>

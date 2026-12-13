@@ -1,0 +1,61 @@
+---
+/*
+ * PROTOTYPE (prototype/about branch, never merged). Issue 8.
+ * Three variants of the About page, switchable via ?variant=, on the new
+ * /about route. Each keeps the inner-page pattern from the Menu page
+ * (issue 7): the ember banner over a faint photo, sections on toasted,
+ * cream, toasted with the woven texture and drifting sparks, then the final
+ * call to action. The variants differ in how the story and the roast are
+ * laid out:
+ *   A  Tabs:        portrait above the story; the roast as four tabs.
+ *   B  Swipe strip: a byline above the story; the roast as a card strip.
+ *   C  Timeline:    photo beside the story; the roast as a numbered timeline.
+ * All text is placeholder (no About copy exists yet).
+ */
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
+import VariantA from '../components/about-prototype/VariantA.astro';
+import VariantB from '../components/about-prototype/VariantB.astro';
+import VariantC from '../components/about-prototype/VariantC.astro';
+import site from '../data/site.json';
+import { img } from '../lib/images';
+
+/* Share image: a plain 1200 × 630 crop of a photo this page shows. The
+   Menu page already uses the roasting pit, so About uses its own. */
+const crop = (file: string, position = 'center') =>
+  getImage({ src: img(file), width: 1200, height: 630, fit: 'cover', position, format: 'jpg' });
+const og = await crop('lechon-belly-rolls-on-cardboard.jpg');
+const ogAlt1 = await crop('whole-lechon-at-night-event.jpg');
+const ogAlt2 = await crop('lechon-belly-raw-marinated.jpg');
+
+const description = `Who roasts your lechon in ${site.location.label}, and how we roast it over wood and charcoal.`;
+---
+
+<Base title={`About — ${site.name}`} description={description} ogImage={og.src}>
+  <div data-variant="A"><VariantA /></div>
+  <div data-variant="B" hidden><VariantB /></div>
+  <div data-variant="C" hidden><VariantC /></div>
+  <FinalCTA />
+  <PrototypeSwitcher
+    variants={[
+      { key: 'A', name: 'Tabs' },
+      { key: 'B', name: 'Swipe strip' },
+      { key: 'C', name: 'Timeline' },
+    ]}
+    shareImages={[
+      { src: og.src, label: 'lechon-belly-rolls-on-cardboard.jpg', chosen: true },
+      { src: ogAlt1.src, label: 'whole-lechon-at-night-event.jpg' },
+      { src: ogAlt2.src, label: 'lechon-belly-raw-marinated.jpg' },
+    ]}
+  />
+</Base>
+
+<style>
+  /* A textured section paints its texture behind its content and above its
+     own background. The wrapper clips the full-width layer sideways so it
+     never makes the page scroll. */
+  :global(.abTex) { position: relative; isolation: isolate; }
+  :global([data-variant]) { overflow-x: clip; }
+</style>

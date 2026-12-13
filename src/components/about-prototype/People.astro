@@ -1,0 +1,76 @@
+---
+/*
+ * PROTOTYPE (prototype/about). The people photos. Three tiles: on phones one
+ * wide tile above two, from tablet width three in a row, so no tile sits
+ * alone on a row. A photo with faces waits for the owner's consent; until
+ * then its tile is a marked placeholder with the file's name.
+ */
+import { Image } from 'astro:assets';
+import { img } from '../../lib/images';
+import { people } from './content';
+
+interface Props { k: string }
+const { k } = Astro.props as Props;
+---
+
+<div class="crew" id={`${k}-crew`}>
+  {people.map((p) => (
+    <figure class="photomount crew__tile">
+      {p.image ? (
+        <Image
+          src={img(p.image)}
+          alt={p.alt}
+          widths={[480, 720, 960]}
+          width={960}
+          sizes="(min-width: 40em) 22rem, 92vw"
+          format="webp"
+          loading="lazy"
+          style={p.position && `object-position: ${p.position}`}
+        />
+      ) : (
+        <div class="crew__wait" role="img" aria-label={`${p.alt} (photo to come)`}>
+          <span class="crew__waitTag">Waits for consent</span>
+          <span class="crew__waitFile">{p.waitsFor}</span>
+        </div>
+      )}
+    </figure>
+  ))}
+</div>
+
+<style>
+  .crew {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+  .crew__tile:first-child { grid-column: 1 / -1; }
+  @media (min-width: 40em) {
+    .crew { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+    .crew__tile:first-child { grid-column: auto; }
+  }
+  .crew__tile :global(img),
+  .crew__wait {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  @media (max-width: 39.999em) {
+    .crew__tile:not(:first-child) :global(img),
+    .crew__tile:not(:first-child) .crew__wait { aspect-ratio: 1; }
+  }
+  /* PROTOTYPE marker: a dashed placeholder, plainly not a photo. */
+  .crew__wait {
+    display: grid;
+    place-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    text-align: center;
+    border: 2px dashed var(--color-border-strong);
+    border-radius: calc(var(--radius-lg) - 6px);
+    background: var(--surface-2);
+  }
+  .crew__waitTag { font-weight: var(--weight-bold); font-size: var(--text-sm); }
+  .crew__waitFile { font-size: var(--text-xs); color: var(--color-text-muted); word-break: break-all; }
+</style>

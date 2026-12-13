@@ -1,0 +1,180 @@
+---
+/*
+ * PROTOTYPE variant A, "Tabs".
+ * Story: the owner's portrait, small and round, centered above the story
+ * (like the stacked logo, never beside text).
+ * How we roast: four tabs (Prep, Roast, Ready, Pack). The open tab shows
+ * its photo beside its text; on desktop the photo takes the text's height.
+ * The crew: three photo tiles.
+ */
+import { Image } from 'astro:assets';
+import AboutBanner from './AboutBanner.astro';
+import People from './People.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import { img } from '../../lib/images';
+import { banner, story, steps } from './content';
+
+const k = 'a';
+---
+
+<AboutBanner k={k} {...banner} backdrop="lechon-belly-raw-marinated.jpg" backdropPosition="center 40%" />
+
+<section class="section wrap band--sunken abTex aStory" aria-labelledby={`${k}-story-h`}>
+  <TextureLayer kind="weave" id={`${k}-story-w`} />
+  <TextureLayer kind="sparks" id={`${k}-story-s`} count={14} seed={13} />
+  <figure class="aStory__owner">
+    <Image src={img(story.owner.image)} alt={story.owner.alt} width={240} height={240} densities={[1, 2]} format="webp" class="aStory__portrait" />
+    <figcaption>
+      <span class="aStory__name">{story.owner.name}</span>
+      <span class="aStory__role">{story.owner.role}</span>
+    </figcaption>
+  </figure>
+  <h2 class="h2 aStory__h" id={`${k}-story-h`}>{story.heading}</h2>
+  <div class="aStory__body">
+    {story.paragraphs.map((t) => <p>{t}</p>)}
+  </div>
+</section>
+
+<section class="section wrap abTex aRoast" aria-labelledby={`${k}-roast-h`}>
+  <TextureLayer kind="weave" id={`${k}-roast-w`} />
+  <TextureLayer kind="sparks" id={`${k}-roast-s`} count={9} seed={30} />
+  <h2 class="h2 aRoast__h" id={`${k}-roast-h`}>How we roast</h2>
+  <div class="aTabs" role="tablist" aria-label="Steps of the roast" data-tabs>
+    {steps.map((s, i) => (
+      <button
+        type="button"
+        role="tab"
+        class="aTabs__tab"
+        id={`${k}-tab-${s.id}`}
+        aria-controls={`${k}-panel-${s.id}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+      >
+        <span class="aTabs__n" aria-hidden="true">{i + 1}</span>{s.label}
+      </button>
+    ))}
+  </div>
+  {steps.map((s, i) => (
+    <div class="aPanel" role="tabpanel" id={`${k}-panel-${s.id}`} aria-labelledby={`${k}-tab-${s.id}`} hidden={i !== 0}>
+      <figure class="photomount aPanel__photo">
+        <Image
+          src={img(s.image)}
+          alt={s.alt}
+          widths={[480, 720, 960]}
+          width={960}
+          sizes="(min-width: 56em) 30rem, 92vw"
+          format="webp"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          style={s.position && `object-position: ${s.position}`}
+        />
+      </figure>
+      <div class="aPanel__body">
+        <p class="eyebrow">Step {i + 1} of {steps.length}</p>
+        <h3 class="aPanel__h">{s.title}</h3>
+        <p class="aPanel__p">{s.text}</p>
+      </div>
+    </div>
+  ))}
+</section>
+
+<section class="section wrap band--sunken abTex aCrew" aria-labelledby={`${k}-crew-h`}>
+  <TextureLayer kind="weave" id={`${k}-crew-w`} />
+  <TextureLayer kind="sparks" id={`${k}-crew-s`} count={5} seed={71} />
+  <h2 class="h2 aCrew__h" id={`${k}-crew-h`}>The crew</h2>
+  <People k={k} />
+</section>
+
+<style>
+  /* ---- Story: portrait centered above the text ---- */
+  .aStory { display: grid; justify-items: center; text-align: center; }
+  .aStory__owner { display: grid; justify-items: center; gap: var(--space-3); margin-bottom: var(--space-6); }
+  .aStory :global(.aStory__portrait) {
+    width: 9rem;
+    height: 9rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--color-bg-alt);
+    box-shadow: var(--shadow-lg);
+  }
+  .aStory__owner figcaption { display: grid; }
+  .aStory__name { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); }
+  .aStory__role { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .aStory__body { max-width: var(--prose-max); text-align: left; display: grid; gap: var(--space-4); margin-top: var(--space-6); }
+
+  /* ---- How we roast: tabs ---- */
+  .aRoast__h, .aCrew__h { text-align: center; margin-bottom: var(--space-8); }
+  .aTabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-2);
+    max-width: 40rem;
+    margin: 0 auto var(--space-8);
+  }
+  .aTabs__tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding-inline: var(--space-2);
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--surface);
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  .aTabs__tab[aria-selected='true'] {
+    background: var(--color-cta);
+    border-color: var(--color-cta);
+    color: var(--color-cta-text);
+  }
+  .aTabs__n { font-size: var(--text-xs); opacity: 0.75; }
+  @media (max-width: 23.999em) { .aTabs__n { display: none; } }
+
+  .aPanel { display: grid; gap: var(--space-6); }
+  .aPanel[hidden] { display: none; }
+  .aPanel__photo :global(img) { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  @media (min-width: 56em) {
+    .aPanel { grid-template-columns: 6fr 5fr; gap: var(--space-12); }
+    .aPanel__body { align-self: start; padding-block: var(--space-8); }
+    /* The photo takes the text column's height (rule: images beside text). */
+    .aPanel__photo { position: relative; min-height: 18rem; }
+    .aPanel__photo :global(img) {
+      position: absolute;
+      inset: 0.6rem;
+      width: calc(100% - 1.2rem);
+      height: calc(100% - 1.2rem);
+      aspect-ratio: auto;
+    }
+  }
+  .aPanel__h { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-bold); margin-top: var(--space-2); }
+  .aPanel__p { margin-top: var(--space-3); color: var(--color-text-muted); max-width: var(--prose-max); }
+</style>
+
+<script>
+  /* Tabs: click or ←/→ inside the tab row. The keys stop here, so the
+     prototype bar does not also change variant. */
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((list) => {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (t: HTMLButtonElement) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => select(t)));
+    list.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.stopPropagation();
+      e.preventDefault();
+      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus();
+      select(next);
+    });
+  });
+</script>

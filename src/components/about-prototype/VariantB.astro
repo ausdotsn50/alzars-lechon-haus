@@ -1,0 +1,192 @@
+---
+/*
+ * PROTOTYPE variant B, "Swipe strip".
+ * Story: read like a letter. The owner is a byline (a small round photo,
+ * name and role) above the text, not a portrait.
+ * How we roast: the four steps as cards in a sideways strip. Swipe on
+ * phones; the arrow buttons and the "1 of 4" count work at every width.
+ * The crew: three photo tiles.
+ */
+import { Image } from 'astro:assets';
+import AboutBanner from './AboutBanner.astro';
+import People from './People.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import { img } from '../../lib/images';
+import { banner, story, steps } from './content';
+
+const k = 'b';
+---
+
+<AboutBanner k={k} {...banner} backdrop="lechon-belly-raw-marinated.jpg" backdropPosition="center 40%" />
+
+<section class="section wrap band--sunken abTex bStory" aria-labelledby={`${k}-story-h`}>
+  <TextureLayer kind="weave" id={`${k}-story-w`} />
+  <TextureLayer kind="sparks" id={`${k}-story-s`} count={14} seed={13} />
+  <div class="bStory__in">
+    <h2 class="h2" id={`${k}-story-h`}>{story.heading}</h2>
+    <div class="bByline">
+      <Image src={img(story.owner.image)} alt={story.owner.alt} width={112} height={112} densities={[1, 2]} format="webp" class="bByline__img" />
+      <p>
+        <span class="bByline__name">{story.owner.name}</span>
+        <span class="bByline__role">{story.owner.role}</span>
+      </p>
+    </div>
+    <div class="bStory__body">
+      {story.paragraphs.map((t) => <p>{t}</p>)}
+    </div>
+  </div>
+</section>
+
+<section class="section abTex bRoast" aria-labelledby={`${k}-roast-h`} data-strip>
+  <TextureLayer kind="weave" id={`${k}-roast-w`} />
+  <TextureLayer kind="sparks" id={`${k}-roast-s`} count={9} seed={30} />
+  <div class="wrap bRoast__head">
+    <h2 class="h2" id={`${k}-roast-h`}>How we roast</h2>
+    <div class="bCtrl">
+      <button type="button" class="bCtrl__btn" data-dir="-1" aria-label="Previous step" aria-controls={`${k}-strip`}>‹</button>
+      <span class="bCtrl__count" aria-live="polite" data-count>1 of {steps.length}</span>
+      <button type="button" class="bCtrl__btn" data-dir="1" aria-label="Next step" aria-controls={`${k}-strip`}>›</button>
+    </div>
+  </div>
+  <ol class="bStrip" id={`${k}-strip`} tabindex="0" aria-label="Steps of the roast">
+    {steps.map((s, i) => (
+      <li class="bCard">
+        <figure class="photomount bCard__photo">
+          <Image
+            src={img(s.image)}
+            alt={s.alt}
+            widths={[480, 720]}
+            width={720}
+            sizes="(min-width: 56em) 26rem, 82vw"
+            format="webp"
+            loading="lazy"
+            style={s.position && `object-position: ${s.position}`}
+          />
+        </figure>
+        <p class="eyebrow bCard__step">Step {i + 1}: {s.label}</p>
+        <h3 class="bCard__h">{s.title}</h3>
+        <p class="bCard__p">{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="section wrap band--sunken abTex bCrew" aria-labelledby={`${k}-crew-h`}>
+  <TextureLayer kind="weave" id={`${k}-crew-w`} />
+  <TextureLayer kind="sparks" id={`${k}-crew-s`} count={5} seed={71} />
+  <h2 class="h2 bCrew__h" id={`${k}-crew-h`}>The crew</h2>
+  <People k={k} />
+</section>
+
+<style>
+  /* ---- Story: a letter with a byline ---- */
+  .bStory__in { max-width: var(--prose-max); margin-inline: auto; }
+  .bByline { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+  .bStory :global(.bByline__img) {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--color-bg-alt);
+  }
+  .bByline p { display: grid; }
+  .bByline__name { font-weight: var(--weight-bold); }
+  .bByline__role { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .bStory__body {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* ---- How we roast: sideways strip ---- */
+  .bRoast__head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .bCtrl { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+  .bCtrl__btn {
+    width: var(--tap-min);
+    height: var(--tap-min);
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--color-text);
+    background: var(--surface);
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  .bCtrl__btn:disabled { opacity: 0.4; cursor: default; }
+  .bCtrl__count { min-width: 3.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* The strip lines up with the page's content edge, and runs out past the
+     right edge so the next card shows. */
+  .bStrip {
+    --edge: max(var(--gutter), calc((100vw - var(--content-max)) / 2 + var(--gutter)));
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--edge) var(--space-2);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82vw, 26rem);
+    gap: var(--space-6);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: none;
+  }
+  .bStrip::-webkit-scrollbar { display: none; }
+  .bCard { scroll-snap-align: start; }
+  .bCard__photo :global(img) { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .bCard__step { margin-top: var(--space-4); }
+  .bCard__h { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-bold); margin-top: var(--space-1); }
+  .bCard__p { margin-top: var(--space-2); color: var(--color-text-muted); }
+
+  .bCrew__h { text-align: center; margin-bottom: var(--space-8); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-strip]').forEach((root) => {
+    const strip = root.querySelector<HTMLElement>('ol')!;
+    const cards = [...strip.children] as HTMLElement[];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const [prev, next] = [...root.querySelectorAll<HTMLButtonElement>('[data-dir]')];
+    let current = 0;
+
+    const update = () => {
+      /* The current card is the one nearest the strip's left edge. */
+      const left = strip.getBoundingClientRect().left + parseFloat(getComputedStyle(strip).scrollPaddingLeft || '0');
+      let best = 0;
+      cards.forEach((c, i) => {
+        if (Math.abs(c.getBoundingClientRect().left - left) < Math.abs(cards[best].getBoundingClientRect().left - left)) best = i;
+      });
+      const atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+      current = atEnd ? cards.length - 1 : best;
+      count.textContent = `${current + 1} of ${cards.length}`;
+      prev.disabled = strip.scrollLeft <= 4;
+      next.disabled = atEnd;
+    };
+    const go = (i: number) => {
+      const c = cards[Math.max(0, Math.min(cards.length - 1, i))];
+      strip.scrollTo({ left: c.offsetLeft - strip.offsetLeft - parseFloat(getComputedStyle(strip).scrollPaddingLeft || '0'), behavior: 'smooth' });
+    };
+    prev.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+    strip.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    strip.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.stopPropagation();
+      e.preventDefault();
+      go(current + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    addEventListener('resize', update);
+    /* The variant starts hidden on other keys; measure when it shows. */
+    document.addEventListener('proto:variant', () => requestAnimationFrame(update));
+    update();
+  });
+</script>
