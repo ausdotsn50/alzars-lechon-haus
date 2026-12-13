@@ -29,7 +29,8 @@ const contacts = [
 {/*
   Tablet and desktop: three columns — brand, pages, contact — with the
   brand column taking the spare width so the link columns sit together
-  on the right. The brand column holds the white stacked logo. Column
+  on the right. The brand column holds the white stacked logo beside the
+  blurb, as two columns. Column
   labels are in small tracked caps, links in the nav's Inter Medium with
   the same gold underline for the current page.
 
@@ -103,8 +104,18 @@ const contacts = [
 
   .foot__mark { display: inline-block; }
   .foot :global(.foot__logo) { width: 11rem; height: auto; }
+  /* Tablet and desktop: [logo] [blurb], two columns, the blurb centred
+     against the logo. Phones keep the centred stack. */
   @media (min-width: 45em) {
-    .foot :global(.foot__logo) { width: 12rem; }
+    .foot__brand {
+      display: grid;
+      grid-template-columns: auto minmax(0, 30ch);
+      justify-content: start;
+      align-items: center;
+      column-gap: var(--space-6);
+    }
+    .foot :global(.foot__logo) { width: 9rem; }
+    .foot__brand .foot__blurb { margin-top: 0; }
   }
   .foot__blurb {
     font-size: var(--text-sm);
