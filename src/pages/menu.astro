@@ -1,0 +1,47 @@
+---
+/*
+ * PROTOTYPE (prototype/menu branch, never merged).
+ * Three variants of the Menu page, switchable via ?variant=A|B|C, on the
+ * new /menu route. Question: what layout does the Menu page have, and
+ * which page header band do the inner pages share?
+ */
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
+import VariantA from '../components/menu-prototype/VariantA.astro';
+import VariantB from '../components/menu-prototype/VariantB.astro';
+import VariantC from '../components/menu-prototype/VariantC.astro';
+import site from '../data/site.json';
+import { img } from '../lib/images';
+import { peso, startingPrice, product } from '../lib/format';
+
+/* Share image: a plain 1200 × 630 crop of a photo this page shows. */
+const crop = (file: string, position = 'center') =>
+  getImage({ src: img(file), width: 1200, height: 630, fit: 'cover', position, format: 'jpg' });
+const og = await crop('whole-lechon-finished-on-foil.jpg');
+const ogAlt = await crop('lechon-pit-roasting.jpg');
+
+const whole = product('whole-lechon');
+const belly = product('lechon-belly');
+const description = `Prices for whole lechon (from ${peso(startingPrice(whole.sizes))}) and lechon belly \
+(from ${peso(startingPrice(belly.sizes))}) in ${site.location.label}. Order on Messenger.`;
+---
+
+<Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
+  <div data-variant="A"><VariantA /></div>
+  <div data-variant="B" hidden><VariantB /></div>
+  <div data-variant="C" hidden><VariantC /></div>
+  <FinalCTA />
+  <PrototypeSwitcher
+    variants={[
+      { key: 'A', name: 'Price list' },
+      { key: 'B', name: 'Headcount first' },
+      { key: 'C', name: 'One ladder' },
+    ]}
+    shareImages={[
+      { src: og.src, label: 'whole-lechon-finished-on-foil.jpg', chosen: true },
+      { src: ogAlt.src, label: 'lechon-pit-roasting.jpg' },
+    ]}
+  />
+</Base>

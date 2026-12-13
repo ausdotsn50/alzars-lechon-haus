@@ -42,6 +42,10 @@
   "nav": [
     {
       "label": "Menu",
+      "href": "/menu"
+    },
+    {
+      "label": "Gallery",
       "href": "/order"
     },
     {

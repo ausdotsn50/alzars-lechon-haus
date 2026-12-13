@@ -1,0 +1,253 @@
+---
+/*
+ * PROTOTYPE variant C, "One ladder".
+ * Header band: compact cream title with a breadcrumb, then a wide photo
+ * strip.
+ * Body: two short product cards, then ONE list of all eight sizes ordered
+ * by headcount, each row with a bar on a shared pax scale. Filter chips
+ * narrow it to one product. The "not sure" link is the ladder's last row.
+ * FAQ: question tabs.
+ * No script: the chips and tabs are native radios.
+ */
+import { Image } from 'astro:assets';
+import menu from '../../data/menu.json';
+import faq from '../../data/faq.json';
+import site from '../../data/site.json';
+import { peso } from '../../lib/format';
+import { messengerFor, messengerForSize } from '../../lib/messenger';
+import { img } from '../../lib/images';
+import type { Product } from '../../lib/types';
+
+const products = menu.products as Product[];
+const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.items.find((f) => f.id === id)!);
+const rows = products
+  .flatMap((p) => p.sizes.map((s) => ({ p, s })))
+  .sort((a, b) => a.s.servesMin - b.s.servesMin);
+const scaleMax = Math.max(...rows.map((r) => r.s.servesMax));
+const pct = (n: number) => `${((n / scaleMax) * 100).toFixed(2)}%`;
+---
+
+<section class="wrap cHead" aria-labelledby="c-h">
+  <nav class="cCrumb" aria-label="Breadcrumb">
+    <ol role="list">
+      <li><a href="/">Home</a></li>
+      <li><span aria-current="page">Menu</span></li>
+    </ol>
+  </nav>
+  <h1 class="cHead__h" id="c-h">Menu</h1>
+  <p class="cHead__p">{site.shortDescription}</p>
+  <figure class="photomount cHead__strip">
+    <Image
+      src={img('whole-lechon-finished-on-foil.jpg')}
+      alt="A whole lechon, roasted a deep glossy mahogany, laid on foil on a wooden table."
+      widths={[640, 1024, 1400]}
+      width={1400}
+      sizes="(min-width: 68rem) 64rem, 92vw"
+      format="webp"
+    />
+  </figure>
+</section>
+
+<section class="section wrap cIntro" aria-label="Products">
+  {products.map((p) => (
+    <article class="cCard" data-product={p.id}>
+      <Image
+        src={img(p.image)}
+        alt={p.imageAlt}
+        widths={[240, 480]}
+        width={480}
+        sizes="8rem"
+        format="webp"
+        loading="lazy"
+        class="cCard__img"
+      />
+      <div>
+        <h2 class="cCard__h"><span class="cDot" aria-hidden="true"></span>{p.name}</h2>
+        <p class="cCard__desc">{p.description}</p>
+        <p class="cCard__meta">{p.weightBasisLabel}{p.freebie && <> · <strong>{p.freebie}</strong></>}</p>
+      </div>
+    </article>
+  ))}
+</section>
+
+<section class="section section--ruled wrap cLadder" aria-labelledby="c-ladder-h">
+  <h2 class="h2" id="c-ladder-h">Every size, by headcount</h2>
+  <p class="cLadder__lede">{site.ordering.leadTime} · {site.delivery.short}</p>
+
+  <fieldset class="cChips">
+    <legend class="visually-hidden">Show</legend>
+    <input class="visually-hidden" type="radio" name="c-filter" id="c-all" checked />
+    <label for="c-all">All</label>
+    {products.map((p) => (
+      <>
+        <input class="visually-hidden" type="radio" name="c-filter" id={`c-only-${p.id}`} />
+        <label for={`c-only-${p.id}`}><span class="cDot" data-product={p.id} aria-hidden="true"></span>{p.name}</label>
+      </>
+    ))}
+  </fieldset>
+
+  <ol class="cRows" role="list">
+    {rows.map(({ p, s }) => (
+      <li class="cRow" data-product={p.id}>
+        <span class="cRow__pax">{s.servesLabel}</span>
+        <span class="cRow__what"><span class="cDot" aria-hidden="true"></span>{p.name} · {s.weightLabel}</span>
+        <span class="cRow__bar" aria-hidden="true">
+          <span style={`left:${pct(s.servesMin)};width:calc(${pct(s.servesMax)} - ${pct(s.servesMin)})`}></span>
+        </span>
+        <span class="cRow__price">{peso(s.price)}</span>
+        <a class="btn btn--primary btn--sm cRow__order" target="_blank" rel="noopener" href={messengerForSize(p, s)}>
+          Order<span class="visually-hidden"> {s.weightLabel} {p.name.toLowerCase()}</span>
+        </a>
+      </li>
+    ))}
+    <li class="cRow cRow--ask">
+      <span class="cRow__pax">Not sure?</span>
+      <span class="cRow__what">Tell us your headcount and we'll suggest a size.</span>
+      <a class="btn btn--ghost btn--sm cRow__order" target="_blank" rel="noopener" href={messengerFor('sizing')}>Ask us</a>
+    </li>
+  </ol>
+</section>
+
+<section class="section wrap band--sunken cFaq" aria-labelledby="c-faq-h">
+  <h2 class="h2 cFaq__h" id="c-faq-h">Questions about the food</h2>
+  <div class="cTabs">
+    {foodFaq.map((f, i) => (
+      <>
+        <input class="visually-hidden" type="radio" name="c-faq" id={`c-faq-${f.id}`} checked={i === 0} />
+        <label class="cTabs__q" for={`c-faq-${f.id}`}>{f.q}</label>
+        <div class="cTabs__a"><p>{f.a}</p></div>
+      </>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* Product colour key, used by the dots and bars. */
+  .cDot, .cRow { --key: var(--color-cta); }
+  [data-product='lechon-belly'] .cDot,
+  .cDot[data-product='lechon-belly'],
+  .cRow[data-product='lechon-belly'] { --key: var(--color-accent-strong); }
+  .cDot {
+    display: inline-block;
+    width: 0.65em;
+    height: 0.65em;
+    margin-right: 0.45em;
+    border-radius: 50%;
+    background: var(--key);
+    vertical-align: 0.05em;
+  }
+
+  /* ---- Page header band: compact, breadcrumb, photo strip ---- */
+  .cHead { padding-top: var(--space-6); }
+  .cCrumb ol { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .cCrumb li + li::before { content: '›'; margin-right: var(--space-2); }
+  .cCrumb a { color: inherit; }
+  .cHead__h { margin-top: var(--space-4); font-size: var(--text-3xl); font-weight: var(--weight-black); }
+  .cHead__p { margin-top: var(--space-2); color: var(--color-text-muted); max-width: 46ch; }
+  .cHead__strip { margin-top: var(--space-6); }
+  .cHead__strip :global(img) { height: auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: center 60%; }
+  @media (max-width: 40em) { .cHead__strip :global(img) { height: auto; aspect-ratio: 2 / 1; } }
+
+  /* ---- Product cards ---- */
+  .cIntro { display: grid; gap: var(--space-4); padding-block: var(--space-8); }
+  @media (min-width: 56em) { .cIntro { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
+  .cCard {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-4);
+    padding: var(--space-3);
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .cCard :global(.cCard__img) { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }
+  .cCard__h { font-size: var(--text-xl); }
+  .cCard__desc { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .cCard__meta { margin-top: var(--space-2); font-size: var(--text-sm); }
+
+  /* ---- Ladder ---- */
+  .cLadder__lede { margin-top: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
+  .cChips { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; padding: 0; margin: var(--space-6) 0 var(--space-4); }
+  .cChips label {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cChips input:checked + label { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
+  .cChips input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .cLadder:has(#c-only-whole-lechon:checked) .cRow[data-product='lechon-belly'],
+  .cLadder:has(#c-only-lechon-belly:checked) .cRow[data-product='whole-lechon'] { display: none; }
+
+  .cRows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-border); }
+  .cRow {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: 'pax price order' 'what what what' 'bar bar bar';
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 56em) {
+    .cRow {
+      grid-template-columns: 7rem 14rem 1fr 6rem auto;
+      grid-template-areas: 'pax what bar price order';
+      gap: var(--space-4);
+    }
+  }
+  .cRow__pax { grid-area: pax; font-family: var(--font-display); font-weight: var(--weight-black); font-size: var(--text-lg); }
+  .cRow__what { grid-area: what; font-size: var(--text-sm); color: var(--color-text-muted); }
+  .cRow__price { grid-area: price; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); text-align: right; }
+  .cRow__order { grid-area: order; }
+  .cRow__bar {
+    grid-area: bar;
+    position: relative;
+    height: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-sunken);
+  }
+  .cRow__bar span { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: var(--key); }
+  .cRow--ask { background: var(--color-accent-soft); padding-inline: var(--space-3); border-radius: var(--radius-md); border-bottom: 0; margin-top: var(--space-3); }
+  @media (min-width: 56em) {
+    .cRow--ask { grid-template-areas: 'pax what what what order'; }
+  }
+  @media (max-width: 55.999em) {
+    .cRow--ask { grid-template-areas: 'pax pax order' 'what what what'; }
+  }
+
+  /* ---- FAQ tabs ----
+     Phones: the questions as a stacked list, the chosen answer under it.
+     Desktop: questions left, answer right. */
+  .cFaq__h { margin-bottom: var(--space-6); }
+  .cTabs { display: grid; gap: var(--space-2); }
+  @media (min-width: 56em) {
+    .cTabs { grid-template-columns: minmax(0, 22rem) 1fr; column-gap: var(--space-8); }
+    .cTabs__q { grid-column: 1; }
+    .cTabs__a { grid-column: 2; grid-row: 1 / span 3; }
+  }
+  .cTabs__q {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cTabs input:checked + .cTabs__q { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
+  .cTabs input:focus-visible + .cTabs__q { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .cTabs__a { display: none; padding: var(--space-4); background: var(--color-bg-alt); border-radius: var(--radius-md); align-self: start; }
+  .cTabs input:checked + .cTabs__q + .cTabs__a { display: block; }
+  @media (max-width: 55.999em) {
+    .cTabs__a { order: 10; }
+  }
+</style>

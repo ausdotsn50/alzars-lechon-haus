@@ -1,0 +1,151 @@
+---
+/**
+ * PROTOTYPE ONLY. Floating variant switcher for throwaway layout
+ * prototypes. Lives on prototype/* branches, which are never merged.
+ *
+ * The site is static, so every variant is in the HTML. Each variant root
+ * carries data-variant="<key>"; this bar shows the one named by
+ * ?variant= and hides the rest. ← and → also cycle.
+ *
+ * Shown only in dev and on Vercel builds of a prototype/* branch, so a
+ * stray merge to main cannot ship it.
+ *
+ * The optional review panel shows the page's share image candidates.
+ */
+interface Variant { key: string; name: string }
+interface Shot { src: string; label: string; chosen?: boolean }
+interface Props { variants: Variant[]; shareImages?: Shot[] }
+
+const { variants, shareImages = [] } = Astro.props as Props;
+const branch = process.env.VERCEL_GIT_COMMIT_REF ?? '';
+const show = import.meta.env.DEV || branch.startsWith('prototype/');
+---
+
+{show && (
+  <div class="proto" data-proto>
+    {shareImages.length > 0 && (
+      <div class="proto__panel" id="proto-share" hidden>
+        <p class="proto__title">Share image (1200 × 630)</p>
+        {shareImages.map((s) => (
+          <figure class="proto__shot">
+            <img src={s.src} alt="" width="1200" height="630" loading="lazy" />
+            <figcaption>{s.chosen ? 'In og:image: ' : 'Alternative: '}{s.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+    <div class="proto__bar" role="group" aria-label="Prototype variants">
+      <button type="button" class="proto__arrow" data-step="-1" aria-label="Previous variant">‹</button>
+      <span class="proto__label" aria-live="polite" data-label></span>
+      <button type="button" class="proto__arrow" data-step="1" aria-label="Next variant">›</button>
+      {shareImages.length > 0 && (
+        <button type="button" class="proto__share" aria-expanded="false" aria-controls="proto-share">Share image</button>
+      )}
+    </div>
+    <script type="application/json" data-variants set:html={JSON.stringify(variants)} />
+  </div>
+)}
+
+<style>
+  .proto {
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 999;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    font: 600 14px/1.2 system-ui, -apple-system, sans-serif;
+    color: #fff;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+  }
+  .proto__bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: #111;
+    border: 2px solid #ff00aa;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+  .proto button {
+    font: inherit;
+    color: inherit;
+    background: #333;
+    border: 0;
+    border-radius: 999px;
+    min-width: 40px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  .proto__arrow { font-size: 22px; line-height: 1; }
+  .proto__label { padding-inline: 8px; white-space: nowrap; }
+  .proto__share { padding-inline: 12px; background: #ff00aa !important; }
+  .proto__panel {
+    width: min(92vw, 420px);
+    max-height: 60vh;
+    overflow: auto;
+    padding: 12px;
+    background: #111;
+    border: 2px solid #ff00aa;
+    border-radius: 12px;
+    display: grid;
+    gap: 12px;
+  }
+  .proto__panel[hidden] { display: none; }
+  .proto__title { margin: 0; }
+  .proto__shot { margin: 0; display: grid; gap: 4px; font-weight: 400; font-size: 13px; }
+  .proto__shot img { width: 100%; height: auto; border-radius: 6px; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-proto]');
+  if (root) {
+    const variants: { key: string; name: string }[] = JSON.parse(
+      root.querySelector('[data-variants]')!.textContent!
+    );
+    const label = root.querySelector<HTMLElement>('[data-label]')!;
+    const keys = variants.map((v) => v.key);
+
+    const show = (key: string) => {
+      if (!keys.includes(key)) key = keys[0];
+      document.querySelectorAll<HTMLElement>('[data-variant]').forEach((el) => {
+        el.hidden = el.dataset.variant !== key;
+      });
+      const v = variants.find((x) => x.key === key)!;
+      label.textContent = `${v.key} · ${v.name}`;
+      const url = new URL(location.href);
+      url.searchParams.set('variant', key);
+      history.replaceState(null, '', url);
+      document.dispatchEvent(new CustomEvent('proto:variant', { detail: key }));
+    };
+    const current = () => new URL(location.href).searchParams.get('variant') ?? keys[0];
+    const step = (n: number) => {
+      const i = keys.indexOf(current());
+      show(keys[(i + n + keys.length) % keys.length]);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => step(Number(b.dataset.step)))
+    );
+    document.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [contenteditable]')) return;
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+
+    const shareBtn = root.querySelector<HTMLButtonElement>('.proto__share');
+    const panel = root.querySelector<HTMLElement>('#proto-share');
+    shareBtn?.addEventListener('click', () => {
+      const open = shareBtn.getAttribute('aria-expanded') !== 'true';
+      shareBtn.setAttribute('aria-expanded', String(open));
+      panel!.hidden = !open;
+    });
+
+    show(current());
+  }
+</script>

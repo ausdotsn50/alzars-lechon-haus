@@ -1,0 +1,216 @@
+---
+/*
+ * PROTOTYPE variant A, "Price list".
+ * Header band: red, with the banderitas, like the home hero.
+ * Body: one section per product, the photo beside a full price table.
+ * Interactive: sticky jump chips (Whole Lechon, Lechon Belly, Questions)
+ * and the food FAQ as an accordion.
+ */
+import { Image } from 'astro:assets';
+import Banderitas from '../Banderitas.astro';
+import menu from '../../data/menu.json';
+import faq from '../../data/faq.json';
+import site from '../../data/site.json';
+import { peso } from '../../lib/format';
+import { messengerFor, messengerForSize } from '../../lib/messenger';
+import { img } from '../../lib/images';
+import type { Product } from '../../lib/types';
+
+const products = menu.products as Product[];
+const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.items.find((f) => f.id === id)!);
+---
+
+<section class="section aHead" aria-labelledby="a-h">
+  <Banderitas variant="canopy" tone="dark" />
+  <div class="wrap aHead__in">
+    <p class="eyebrow eyebrow--on-dark">Menu</p>
+    <h1 class="aHead__h" id="a-h">Whole lechon and lechon belly</h1>
+    <p class="aHead__p">{site.shortDescription}</p>
+    <p class="badgerow aHead__badges">
+      <span class="leadtime leadtime--onDark">{site.ordering.leadTime}</span>
+      <span class="leadtime leadtime--onDark">{site.delivery.short}</span>
+    </p>
+  </div>
+</section>
+
+<nav class="aJump" aria-label="On this page">
+  <ul class="wrap aJump__list">
+    {products.map((p) => <li><a href={`#a-${p.id}`}>{p.name}</a></li>)}
+    <li><a href="#a-faq">Questions</a></li>
+  </ul>
+</nav>
+
+{products.map((p, i) => (
+  <section class:list={['section wrap aProd', i % 2 === 1 && 'band--sunken aProd--flip']} id={`a-${p.id}`} aria-labelledby={`a-${p.id}-h`}>
+    <figure class="photomount aProd__photo">
+      <Image
+        src={img(p.image)}
+        alt={p.imageAlt}
+        widths={[480, 720, 960]}
+        width={960}
+        sizes="(min-width: 56em) 30rem, 92vw"
+        format="webp"
+        loading="lazy"
+      />
+    </figure>
+
+    <div class="aProd__body">
+      <h2 class="h2" id={`a-${p.id}-h`}>{p.name}</h2>
+      <p class="aProd__desc">{p.description}</p>
+      <p class="badgerow">
+        <span class="aProd__basis">{p.weightBasisLabel}</span>
+        {p.freebie && <span class="freebie">{p.freebie}</span>}
+      </p>
+
+      <table class="aTable">
+        <caption class="visually-hidden">{p.name} sizes and prices</caption>
+        <thead>
+          <tr>
+            <th scope="col">Size</th>
+            <th scope="col">Serves</th>
+            <th scope="col">Price</th>
+            <th scope="col"><span class="visually-hidden">Order</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {p.sizes.map((s) => (
+            <tr>
+              <th scope="row">{s.weightLabel}</th>
+              <td>{s.servesLabel}</td>
+              <td class="aTable__price">{peso(s.price)}</td>
+              <td class="aTable__act">
+                <a class="btn btn--primary btn--sm" target="_blank" rel="noopener" href={messengerForSize(p, s)}>
+                  Order<span class="visually-hidden"> {s.weightLabel} {p.name.toLowerCase()}</span>
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+))}
+
+<section class="section wrap aFaq" id="a-faq" aria-labelledby="a-faq-h">
+  <div class="callout aUnsure">
+    <strong>Not sure what size?</strong>
+    <span>Tell us your headcount and we'll suggest one.</span>
+    <a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href={messengerFor('sizing')}>Ask us on Messenger</a>
+  </div>
+
+  <h2 class="h2 aFaq__h" id="a-faq-h">Questions about the food</h2>
+  <div class="aFaq__list">
+    {foodFaq.map((f, i) => (
+      <details class="aFaq__item" open={i === 0}>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* ---- Page header band: red, banderitas ---- */
+  .aHead {
+    position: relative;
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    text-align: center;
+    padding-bottom: var(--space-12);
+  }
+  .aHead__in { position: relative; z-index: 1; display: grid; justify-items: center; }
+  .aHead__h { font-size: var(--text-3xl); font-weight: var(--weight-black); max-width: 18ch; }
+  .aHead__p { margin-top: var(--space-4); max-width: 40ch; opacity: 0.9; font-size: var(--text-lg); }
+  .aHead__badges { justify-content: center; margin-top: var(--space-6); }
+
+  /* ---- Jump chips ---- */
+  .aJump {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .aJump__list {
+    list-style: none;
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding-block: var(--space-2);
+    scrollbar-width: none;
+  }
+  .aJump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .aJump a:hover { border-color: var(--color-text); }
+  [id^='a-'] { scroll-margin-top: 4.5rem; }
+
+  /* ---- Product section: photo | table ---- */
+  .aProd { display: grid; gap: var(--space-8); align-items: start; }
+  @media (min-width: 56em) {
+    .aProd { grid-template-columns: 5fr 6fr; gap: var(--space-12); }
+    .aProd--flip .aProd__photo { order: 2; }
+  }
+  .aProd__photo :global(img) { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .aProd__desc { margin-top: var(--space-3); color: var(--color-text-muted); max-width: var(--prose-max); }
+  .aProd .badgerow { margin-top: var(--space-4); }
+  .aProd__basis {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .aTable {
+    width: 100%;
+    margin-top: var(--space-6);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .aTable thead th {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    text-align: left;
+    padding-bottom: var(--space-2);
+  }
+  .aTable tbody tr { border-top: 1px solid var(--color-border); }
+  .aTable th[scope='row'],
+  .aTable td { padding-block: var(--space-3); padding-right: var(--space-3); }
+  .aTable th[scope='row'] { text-align: left; font-family: var(--font-display); font-size: var(--text-lg); }
+  .aTable__price { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); }
+  .aTable__act { text-align: right; padding-right: 0 !important; }
+
+  /* ---- Unsure + FAQ ---- */
+  .aUnsure { display: grid; gap: var(--space-2); justify-items: start; max-width: var(--prose-max); margin-bottom: var(--space-12); }
+  .aFaq__h { margin-bottom: var(--space-6); }
+  .aFaq__list { max-width: var(--prose-max); border-top: 1px solid var(--color-border); }
+  .aFaq__item { border-bottom: 1px solid var(--color-border); }
+  .aFaq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--tap-min);
+    padding-block: var(--space-3);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .aFaq__item summary::-webkit-details-marker { display: none; }
+  .aFaq__item summary::after { content: '+'; font-size: 1.4em; color: var(--color-accent-text); }
+  .aFaq__item[open] summary::after { content: '−'; }
+  .aFaq__item p { padding-bottom: var(--space-4); color: var(--color-text-muted); }
+</style>
