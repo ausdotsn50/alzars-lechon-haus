@@ -1,8 +1,8 @@
 ---
 /*
  * PROTOTYPE (prototype/menu branch, never merged).
- * Three variants of the Menu page, switchable via ?variant=A|B|C, on the
- * new /menu route. Question: what layout does the Menu page have, and
+ * Variants of the Menu page, switchable via ?variant=, on the new /menu
+ * route. A, A2, A3 and A0 are variant A with different header ornaments. Question: what layout does the Menu page have, and
  * which page header band do the inner pages share?
  */
 import { getImage } from 'astro:assets';
@@ -29,13 +29,19 @@ const description = `Prices for whole lechon (from ${peso(startingPrice(whole.si
 ---
 
 <Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
-  <div data-variant="A"><VariantA /></div>
+  <div data-variant="A"><VariantA band="weave" k="a" /></div>
+  <div data-variant="A2" hidden><VariantA band="ember" k="a2" /></div>
+  <div data-variant="A3" hidden><VariantA band="photo" k="a3" /></div>
+  <div data-variant="A0" hidden><VariantA band="bunting" k="a0" /></div>
   <div data-variant="B" hidden><VariantB /></div>
   <div data-variant="C" hidden><VariantC /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
-      { key: 'A', name: 'Price list' },
+      { key: 'A', name: 'Price list, woven bilao' },
+      { key: 'A2', name: 'Price list, embers' },
+      { key: 'A3', name: 'Price list, photo' },
+      { key: 'A0', name: 'Price list, banderitas (reference)' },
       { key: 'B', name: 'Headcount first' },
       { key: 'C', name: 'One ladder' },
     ]}

@@ -1,7 +1,8 @@
 ---
 /*
  * PROTOTYPE variant A, "Price list".
- * Header band: red, with the banderitas, like the home hero.
+ * Header band: red, with one ornament (prop `band`): the home page's
+ * banderitas for reference, a woven bilao pattern, embers, or a photo.
  * Body: one section per product, the photo beside a full price table.
  * On desktop the photo takes the height of the text column.
  * Interactive: the food FAQ as an accordion. "Not sure what size?" is the
@@ -17,21 +18,93 @@ import { messengerFor, messengerForSize } from '../../lib/messenger';
 import { img } from '../../lib/images';
 import type { Product } from '../../lib/types';
 
+interface Props {
+  /** Header band ornament. bunting = the home page's banderitas (reference only). */
+  band?: 'bunting' | 'weave' | 'ember' | 'photo';
+  /** id prefix, unique per copy on the page. */
+  k?: string;
+}
+const { band = 'bunting', k = 'a' } = Astro.props as Props;
+
+/* Embers: fixed pseudo-random sparks, the same on every build. */
+let seed = 7;
+const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const sparks = Array.from({ length: 40 }, () => ({
+  x: (rand() * 100).toFixed(1),
+  y: (55 + rand() * 42).toFixed(1),
+  r: (2.5 + rand() * 4).toFixed(1),
+  o: (0.5 + rand() * 0.5).toFixed(2),
+  d: (rand() * 1.2).toFixed(2),
+  gold: rand() > 0.35,
+}));
+
 const products = menu.products as Product[];
 const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.items.find((f) => f.id === id)!);
 ---
 
-<section class="section aHead" aria-labelledby="a-h">
-  <Banderitas variant="canopy" tone="dark" />
+<section class="section aHead" data-band={band} aria-labelledby={`${k}-h`}>
+  {band === 'bunting' && <Banderitas variant="canopy" tone="dark" />}
+
+  {band === 'weave' && (
+    <svg class="aWeave" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id={`${k}-weave`} width="36" height="36" patternUnits="userSpaceOnUse">
+          <g class="aWeave__h">
+            <rect x="1" y="1" width="16" height="4" rx="1" />
+            <rect x="1" y="7" width="16" height="4" rx="1" />
+            <rect x="1" y="13" width="16" height="4" rx="1" />
+            <rect x="19" y="19" width="16" height="4" rx="1" />
+            <rect x="19" y="25" width="16" height="4" rx="1" />
+            <rect x="19" y="31" width="16" height="4" rx="1" />
+          </g>
+          <g class="aWeave__v">
+            <rect x="19" y="1" width="4" height="16" rx="1" />
+            <rect x="25" y="1" width="4" height="16" rx="1" />
+            <rect x="31" y="1" width="4" height="16" rx="1" />
+            <rect x="1" y="19" width="4" height="16" rx="1" />
+            <rect x="7" y="19" width="4" height="16" rx="1" />
+            <rect x="13" y="19" width="4" height="16" rx="1" />
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${k}-weave)`} />
+    </svg>
+  )}
+
+  {band === 'ember' && (
+    <div class="aEmber" aria-hidden="true">
+      {sparks.map((sp) => (
+        <span
+          class:list={['aEmber__spark', sp.gold && 'aEmber__spark--gold']}
+          style={`left:${sp.x}%;top:${sp.y}%;width:${sp.r}px;height:${sp.r}px;opacity:${sp.o};animation-delay:${sp.d}s`}
+        />
+      ))}
+    </div>
+  )}
+
   <div class="wrap aHead__in">
-    <p class="eyebrow eyebrow--on-dark">Menu</p>
-    <h1 class="aHead__h" id="a-h">Whole lechon and lechon belly</h1>
-    <p class="aHead__p">{site.shortDescription}</p>
+    <div class="aHead__copy">
+      <p class="eyebrow eyebrow--on-dark">Menu</p>
+      <h1 class="aHead__h" id={`${k}-h`}>Whole lechon and lechon belly</h1>
+      <p class="aHead__p">{site.shortDescription}</p>
+    </div>
+    {band === 'photo' && (
+      <figure class="photomount photomount--raised aHead__photo">
+        <Image
+          src={img('whole-lechon-finished-on-foil.jpg')}
+          alt="A whole lechon, roasted a deep glossy mahogany, laid on foil on a wooden table."
+          widths={[480, 720, 960]}
+          width={960}
+          sizes="(min-width: 56em) 26rem, 80vw"
+          format="webp"
+        />
+      </figure>
+    )}
   </div>
 </section>
 
 {products.map((p, i) => (
-  <section class:list={['section wrap aProd', i % 2 === 1 && 'band--sunken aProd--flip']} id={`a-${p.id}`} aria-labelledby={`a-${p.id}-h`}>
+  <section class:list={['section wrap aProd', i % 2 === 1 && 'band--sunken aProd--flip']} id={`${k}-${p.id}`} aria-labelledby={`${k}-${p.id}-h`}>
     <figure class="photomount aProd__photo">
       <Image
         src={img(p.image)}
@@ -45,7 +118,7 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     </figure>
 
     <div class="aProd__body">
-      <h2 class="h2" id={`a-${p.id}-h`}>{p.name}</h2>
+      <h2 class="h2" id={`${k}-${p.id}-h`}>{p.name}</h2>
       <p class="aProd__desc">{p.description}</p>
       <p class="badgerow">
         <span class="aProd__basis">{p.weightBasisLabel}</span>
@@ -81,8 +154,8 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   </section>
 ))}
 
-<section class="section wrap aFaq" id="a-faq" aria-labelledby="a-faq-h">
-  <h2 class="h2 aFaq__h" id="a-faq-h">Questions about the food</h2>
+<section class="section wrap aFaq" id={`${k}-faq`} aria-labelledby={`${k}-faq-h`}>
+  <h2 class="h2 aFaq__h" id={`${k}-faq-h`}>Questions about the food</h2>
   <div class="aFaq__list">
     {foodFaq.map((f, i) => (
       <details class="aFaq__item" open={i === 0}>
@@ -98,15 +171,62 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 </section>
 
 <style>
-  /* ---- Page header band: red, banderitas ---- */
+  /* ---- Page header band: red, with one ornament ---- */
   .aHead {
     position: relative;
+    overflow: hidden;
     background: var(--color-bg-inverse);
     color: var(--color-text-inverse);
     text-align: center;
-    padding-bottom: var(--space-12);
   }
+  .aHead[data-band='bunting'] { padding-bottom: var(--space-12); }
   .aHead__in { position: relative; z-index: 1; display: grid; justify-items: center; }
+  .aHead__copy { display: grid; justify-items: center; }
+
+  /* Woven bilao: a basket weave, strongest at the edges, clear behind the title. */
+  .aWeave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.28;
+    -webkit-mask-image: radial-gradient(ellipse 48% 62% at 50% 50%, transparent 55%, black 100%);
+    mask-image: radial-gradient(ellipse 48% 62% at 50% 50%, transparent 55%, black 100%);
+  }
+  .aWeave__h { fill: var(--color-accent); }
+  .aWeave__v { fill: var(--color-accent-strong); }
+
+  /* Embers: a coal glow from the bottom edge, a few sparks rising once. */
+  .aHead[data-band='ember'] {
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 120%, color-mix(in srgb, var(--color-accent) 80%, transparent), transparent 70%),
+      linear-gradient(to top, var(--color-bg-inverse-deep), var(--color-bg-inverse) 60%);
+  }
+  .aEmber { position: absolute; inset: 0; pointer-events: none; }
+  .aEmber__spark {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--color-text-inverse);
+    box-shadow: 0 0 8px 2px color-mix(in srgb, var(--color-accent) 80%, transparent);
+    animation: a-rise 2.4s ease-out both;
+  }
+  .aEmber__spark--gold { background: var(--color-accent); }
+  @keyframes a-rise {
+    from { transform: translateY(14px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aEmber__spark { animation: none; }
+  }
+
+  /* Photo: no ornament; the title left, a mounted photo right. */
+  .aHead__photo { margin-top: var(--space-8); width: min(100%, 24rem); transform: rotate(-2deg); }
+  .aHead__photo :global(img) { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (min-width: 56em) {
+    .aHead[data-band='photo'] { text-align: left; }
+    .aHead[data-band='photo'] .aHead__in { grid-template-columns: 1fr 26rem; align-items: center; gap: var(--space-12); }
+    .aHead[data-band='photo'] .aHead__copy { justify-items: start; }
+    .aHead__photo { margin-top: 0; width: 100%; }
+  }
   .aHead__h { font-size: var(--text-3xl); font-weight: var(--weight-black); max-width: 18ch; }
   .aHead__p { margin-top: var(--space-4); max-width: 40ch; opacity: 0.9; font-size: var(--text-lg); }
 
