@@ -52,6 +52,8 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - An inner-page banner is red, with one of the two approved backgrounds (2026-12-13, issue 7):
   - Woven bilao: a tone-on-tone basket weave in darker reds over the whole band.
   - Embers: flat flame tongues along the bottom edge (gold behind, deep red in front), with flat diamond sparks kept clear of the title.
+- A banner can carry a page photo as a faint backdrop. Turn the photo grey and multiply it into the red at about 40%. It then only darkens the band: cream text keeps its contrast, and the photo's warm colors do not clash with the red. Example: the Menu banner, over `lechon-pit-roasting.jpg`.
+- An ember banner can draw its front flames in the page's cream. The section below then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
 - All graphics are flat print shapes, like the flyer. No glows and no gradients.
 
 ## 4. Layout
