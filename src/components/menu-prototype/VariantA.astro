@@ -3,8 +3,9 @@
  * PROTOTYPE variant A, "Price list".
  * Header band: red, with the banderitas, like the home hero.
  * Body: one section per product, the photo beside a full price table.
- * Interactive: sticky jump chips (Whole Lechon, Lechon Belly, Questions)
- * and the food FAQ as an accordion.
+ * On desktop the photo takes the height of the text column.
+ * Interactive: the food FAQ as an accordion. "Not sure what size?" is the
+ * list's last row, in the same row format.
  */
 import { Image } from 'astro:assets';
 import Banderitas from '../Banderitas.astro';
@@ -28,13 +29,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     <p class="aHead__p">{site.shortDescription}</p>
   </div>
 </section>
-
-<nav class="aJump" aria-label="On this page">
-  <ul class="wrap aJump__list">
-    {products.map((p) => <li><a href={`#a-${p.id}`}>{p.name}</a></li>)}
-    <li><a href="#a-faq">Questions</a></li>
-  </ul>
-</nav>
 
 {products.map((p, i) => (
   <section class:list={['section wrap aProd', i % 2 === 1 && 'band--sunken aProd--flip']} id={`a-${p.id}`} aria-labelledby={`a-${p.id}-h`}>
@@ -88,12 +82,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 ))}
 
 <section class="section wrap aFaq" id="a-faq" aria-labelledby="a-faq-h">
-  <div class="callout aUnsure">
-    <strong>Not sure what size?</strong>
-    <span>Tell us your headcount and we'll suggest one.</span>
-    <a class="btn btn--ghost btn--sm aTap" target="_blank" rel="noopener" href={messengerFor('sizing')}>Ask us on Messenger</a>
-  </div>
-
   <h2 class="h2 aFaq__h" id="a-faq-h">Questions about the food</h2>
   <div class="aFaq__list">
     {foodFaq.map((f, i) => (
@@ -102,6 +90,10 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
         <p>{f.a}</p>
       </details>
     ))}
+    <div class="aFaq__item aFaq__ask">
+      <span>Not sure what size?</span>
+      <a class="btn btn--ghost btn--sm aTap" target="_blank" rel="noopener" href={messengerFor('sizing')}>Ask us on Messenger</a>
+    </div>
   </div>
 </section>
 
@@ -118,52 +110,25 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   .aHead__h { font-size: var(--text-3xl); font-weight: var(--weight-black); max-width: 18ch; }
   .aHead__p { margin-top: var(--space-4); max-width: 40ch; opacity: 0.9; font-size: var(--text-lg); }
 
-  /* ---- Jump chips ---- */
-  .aJump {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: var(--color-bg);
-    border-bottom: 1px solid var(--color-border);
-  }
-  .aJump__list {
-    list-style: none;
-    display: flex;
-    gap: var(--space-2);
-    overflow-x: auto;
-    padding-block: var(--space-2);
-    scrollbar-width: none;
-  }
-  .aJump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-min);
-    padding-inline: var(--space-4);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .aJump a:hover { border-color: var(--color-text); }
-  [id^='a-'] { scroll-margin-top: calc(var(--header-h) + var(--tap-min) + var(--space-8)); }
-  .aTap { min-height: var(--tap-min); }
-  /* Sticky bar: under the site header while the header shows, at the top
-     while it hides. */
-  :global(body:has(.siteheader[data-hidden='false'])) .aJump { top: var(--header-h); }
-  .aJump { transition: top 220ms ease; }
-  @media (prefers-reduced-motion: reduce) { .aJump { transition: none; } }
-
-
   /* ---- Product section: photo | table ---- */
-  .aProd { display: grid; gap: var(--space-8); align-items: start; }
+  .aProd { display: grid; gap: var(--space-8); }
   @media (min-width: 56em) {
     .aProd { grid-template-columns: 5fr 6fr; gap: var(--space-12); }
     .aProd--flip .aProd__photo { order: 2; }
   }
   .aProd__photo :global(img) { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  @media (min-width: 56em) { .aProd__photo :global(img) { aspect-ratio: 4 / 3; } }
+  /* Desktop: the photo fills the row, and the row's height comes from the
+     text column alone (the image is out of flow, so it cannot stretch it). */
+  @media (min-width: 56em) {
+    .aProd__photo { position: relative; min-height: 18rem; }
+    .aProd__photo :global(img) {
+      position: absolute;
+      inset: 0.6rem;
+      width: calc(100% - 1.2rem);
+      height: calc(100% - 1.2rem);
+      aspect-ratio: auto;
+    }
+  }
   .aProd__desc { margin-top: var(--space-3); color: var(--color-text-muted); max-width: var(--prose-max); }
   .aProd .badgerow { margin-top: var(--space-4); }
   .aProd__basis {
@@ -199,7 +164,6 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   /* ---- Unsure + FAQ ---- */
   .aFaq { display: grid; justify-items: center; }
   .aFaq > * { width: 100%; max-width: var(--prose-max); }
-  .aUnsure { display: grid; gap: var(--space-2); justify-items: start; margin-bottom: var(--space-12); }
   .aFaq__h { margin-bottom: var(--space-8); text-align: center; }
   .aFaq__list { border-top: 1px solid var(--color-border); }
   .aFaq__item { border-bottom: 1px solid var(--color-border); }
@@ -217,5 +181,13 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   .aFaq__item summary::-webkit-details-marker { display: none; }
   .aFaq__item summary::after { content: '+'; font-size: 1.4em; color: var(--color-accent-text); }
   .aFaq__item[open] summary::after { content: '−'; }
+  .aFaq__ask {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    font-weight: 600;
+  }
   .aFaq__item p { padding-bottom: var(--space-4); color: var(--color-text-muted); }
 </style>
