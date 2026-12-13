@@ -4,8 +4,9 @@
  * Variants of the Menu page, switchable via ?variant=, on the new /menu
  * route. Layout A (price list per product) was chosen on 2026-12-13 over
  * B (headcount first) and C (one ladder); those live in this branch's
- * history. A and A2 are layout A with the two approved banner
- * backgrounds. Open question: which one does the Menu page use?
+ * history. The banner uses the ember background, chosen on 2026-12-13
+ * over the woven bilao (also approved, for other banners).
+ * Open question: which share image does the page use?
  */
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
@@ -29,13 +30,11 @@ const description = `Prices for whole lechon (from ${peso(startingPrice(whole.si
 ---
 
 <Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
-  <div data-variant="A"><VariantA band="weave" k="a" /></div>
-  <div data-variant="A2" hidden><VariantA band="ember" k="a2" /></div>
+  <div data-variant="A"><VariantA band="ember" k="a" /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
-      { key: 'A', name: 'Price list, woven bilao' },
-      { key: 'A2', name: 'Price list, embers' },
+      { key: 'A', name: 'Price list, embers' },
     ]}
     shareImages={[
       { src: og.src, label: 'whole-lechon-finished-on-foil.jpg', chosen: true },
