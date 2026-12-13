@@ -4,8 +4,9 @@
  * Variants of the Menu page, switchable via ?variant=, on the new /menu
  * route. Layout A (price list per product) was chosen on 2026-12-13 over
  * B (headcount first) and C (one ladder); those live in this branch's
- * history. The banner uses the ember background, chosen on 2026-12-13
- * over the woven bilao (also approved, for other banners).
+ * history. The banner: embers over a faint roasting-pit photo, with the
+ * front flames in the page's cream (chosen 2026-12-13, option A3). The
+ * other banner options are in this branch's history.
  * Share image: lechon-pit-roasting.jpg, chosen on 2026-12-13.
  */
 import { getImage } from 'astro:assets';
@@ -30,17 +31,11 @@ const description = `Prices for whole lechon (from ${peso(startingPrice(whole.si
 ---
 
 <Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
-  <div data-variant="A"><VariantA band="ember" k="a" /></div>
-  <div data-variant="A2" hidden><VariantA band="ember" k="a2" backdrop /></div>
-  <div data-variant="A3" hidden><VariantA band="ember" k="a3" backdrop flames="page" /></div>
-  <div data-variant="A4" hidden><VariantA band="ember" k="a4" backdrop tone="light" /></div>
+  <div data-variant="A"><VariantA band="ember" k="a" backdrop flames="page" /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
-      { key: 'A', name: 'Price list, embers' },
-      { key: 'A2', name: 'Embers over the roasting pit' },
-      { key: 'A3', name: 'Pit, cream flames into the page' },
-      { key: 'A4', name: 'Pit, light banner' },
+      { key: 'A', name: 'Price list, embers over the pit' },
     ]}
     shareImages={[
       { src: og.src, label: 'lechon-pit-roasting.jpg', chosen: true },
