@@ -1,0 +1,127 @@
+---
+/*
+ * PROTOTYPE (prototype/gallery). One photo or clip in a gallery grid, on a
+ * white mount. It is a link to the full-size file, so it still works with
+ * no script; with script, the Lightbox opens it in place.
+ *
+ * live: a clip plays muted in the tile itself (variant C). Otherwise a clip
+ * shows its poster with a play badge.
+ */
+import { Image, getImage } from 'astro:assets';
+import { img } from '../../lib/images';
+import type { Item } from './content';
+
+interface Props {
+  item: Item;
+  sizes: string;
+  widths?: number[];
+  live?: boolean;
+  class?: string;
+}
+const { item, sizes, widths = [320, 480, 720], live = false, class: cls } = Astro.props as Props;
+
+const full =
+  item.kind === 'photo'
+    ? (await getImage({ src: img(item.file), width: 1600, format: 'webp' })).src
+    : `/clips/${item.name}.mp4`;
+const poster = item.kind === 'clip' ? `/clips/${item.name}.jpg` : undefined;
+---
+
+<a
+  class:list={['photomount', 'gTile', cls]}
+  href={full}
+  data-lb
+  data-kind={item.kind}
+  data-cat={item.cat}
+  data-alt={item.alt}
+  data-poster={poster}
+>
+  {item.kind === 'photo' ? (
+    <Image
+      src={img(item.file)}
+      alt={item.alt}
+      widths={widths}
+      sizes={sizes}
+      format="webp"
+      loading="lazy"
+      class="gTile__media"
+      style={item.focus && `object-position: ${item.focus}`}
+    />
+  ) : live ? (
+    <video
+      class="gTile__media"
+      src={full}
+      poster={poster}
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-label={item.alt}
+      data-live
+    />
+  ) : (
+    <img class="gTile__media" src={poster} alt={item.alt} loading="lazy" decoding="async" />
+  )}
+  {item.kind === 'clip' && (
+    <span class="gTile__play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5z" /></svg>
+    </span>
+  )}
+</a>
+
+<style>
+  .gTile {
+    position: relative;
+    display: block;
+    padding: 0.4rem;
+    border-radius: var(--radius-lg);
+    color: inherit;
+  }
+  .gTile:hover .gTile__media { filter: brightness(1.06); }
+  /* A tile that spans grid rows (.gTile--fill) takes its cell's height:
+     the media leaves the flow and fills the mount. */
+  .gTile--fill { min-height: 100%; }
+  .gTile--fill .gTile__media {
+    position: absolute;
+    inset: 0.4rem;
+    width: calc(100% - 0.8rem);
+    height: calc(100% - 0.8rem);
+    aspect-ratio: auto;
+  }
+  .gTile__media {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--tile-ratio, 1);
+    object-fit: cover;
+    border-radius: calc(var(--radius-lg) - 5px);
+    background: var(--color-text);
+  }
+  /* A flat round play mark, cream on the deep red. */
+  .gTile__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3rem;
+    height: 3rem;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-bg-inverse-deep);
+    color: var(--color-text-inverse);
+    pointer-events: none;
+  }
+  .gTile__play svg { width: 1.4rem; height: 1.4rem; fill: currentColor; margin-left: 3px; }
+  /* A clip that plays in its tile keeps a small mark in the corner. */
+  .gTile:has([data-live]) .gTile__play {
+    left: auto;
+    top: auto;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    width: 2rem;
+    height: 2rem;
+    transform: none;
+  }
+  .gTile:has([data-live]) .gTile__play svg { width: 0.9rem; height: 0.9rem; }
+</style>

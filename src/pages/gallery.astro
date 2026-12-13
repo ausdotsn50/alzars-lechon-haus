@@ -1,0 +1,66 @@
+---
+/*
+ * PROTOTYPE (prototype/gallery branch, never merged). Issue 12.
+ * Three variants of the new Gallery page, switchable via ?variant=, on the
+ * new /gallery route. Each keeps the inner-page pattern from Menu (issue 7)
+ * and About (issue 8): the ember banner over a faint photo, front flames in
+ * toasted cream, woven sections, then the plain final call to action. No
+ * sparks. The variants differ in how a visitor moves through 17 photos and
+ * 6 clips:
+ *   A  Filter:      one square grid of everything, with filter chips by dish.
+ *   B  By dish:     three sections (Whole lechon, Lechon belly and dinuguan,
+ *                   Packed for delivery), each a large photo and a grid.
+ *   C  Clips first: the clips play in their tiles, then a photo mosaic like
+ *                   the home page's.
+ * Every variant opens a tile in the same full-screen viewer (Lightbox).
+ * All text is placeholder.
+ */
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
+import VariantA from '../components/gallery-prototype/VariantA.astro';
+import VariantB from '../components/gallery-prototype/VariantB.astro';
+import VariantC from '../components/gallery-prototype/VariantC.astro';
+import Lightbox from '../components/gallery-prototype/Lightbox.astro';
+import site from '../data/site.json';
+import { img } from '../lib/images';
+
+/* Share image: a plain 1200 × 630 crop of a photo this page shows. Menu
+   uses the roasting pit and About the belly rolls, so Gallery uses its own. */
+const crop = (file: string, position = 'center') =>
+  getImage({ src: img(file), width: 1200, height: 630, fit: 'cover', position, format: 'jpg' });
+const og = await crop('whole-lechon-on-table.jpg');
+const ogAlt1 = await crop('lechon-belly-in-foil.jpg');
+const ogAlt2 = await crop('two-boxes-ready-night.jpg');
+
+const description = `Photos and clips of our wood-fired whole lechon, lechon belly and dinuguan in ${site.location.label}.`;
+---
+
+<Base title={`Gallery — ${site.name}`} description={description} ogImage={og.src}>
+  <div data-variant="A"><VariantA k="a" /></div>
+  <div data-variant="B" hidden><VariantB k="b" /></div>
+  <div data-variant="C" hidden><VariantC k="c" /></div>
+  <FinalCTA />
+  <Lightbox />
+  <PrototypeSwitcher
+    variants={[
+      { key: 'A', name: 'Filter' },
+      { key: 'B', name: 'By dish' },
+      { key: 'C', name: 'Clips first' },
+    ]}
+    shareImages={[
+      { src: og.src, label: 'whole-lechon-on-table.jpg', chosen: true },
+      { src: ogAlt1.src, label: 'lechon-belly-in-foil.jpg' },
+      { src: ogAlt2.src, label: 'two-boxes-ready-night.jpg' },
+    ]}
+  />
+</Base>
+
+<style>
+  /* A textured section paints its texture behind its content and above its
+     own background. The wrapper clips the full-width layer sideways so it
+     never makes the page scroll. */
+  :global(.gTex) { position: relative; isolation: isolate; }
+  :global([data-variant]) { overflow-x: clip; }
+</style>

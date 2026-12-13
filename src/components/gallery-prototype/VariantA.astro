@@ -1,0 +1,101 @@
+---
+/*
+ * PROTOTYPE variant A, "Filter". One grid of every photo and clip, square
+ * tiles, 2 then 3 then 4 columns. Filter chips above it narrow the grid to
+ * one dish (they change what shows, so they are not scroll-only chips).
+ * A tap opens the viewer, which steps through the tiles that show.
+ */
+import AboutBanner from '../about-prototype/AboutBanner.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import Tile from './Tile.astro';
+import { all, banner, categories } from './content';
+
+interface Props { k: string }
+const { k } = Astro.props as Props;
+const chips = [{ key: 'all', label: 'All', n: all.length }, ...categories.map((c) => ({ ...c, n: all.filter((i) => i.cat === c.key).length }))];
+---
+
+<AboutBanner k={k} {...banner} backdrop="lechon-belly-in-foil.jpg" backdropPosition="center 45%" />
+
+<section class="section wrap band--sunken gTex aGal" aria-labelledby={`${k}-gal-h`} data-filter-root>
+  <TextureLayer kind="weave" id={`${k}-w`} />
+  <h2 class="h2 aGal__h" id={`${k}-gal-h`}>Photos and clips</h2>
+
+  <div class="aChips" role="group" aria-label="Show">
+    {chips.map((c, i) => (
+      <button type="button" class="aChip" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={c.key}>
+        {c.label} <span class="aChip__n">({c.n})</span>
+      </button>
+    ))}
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+  <ul class="aGrid" role="list">
+    {all.map((item) => (
+      <li data-cat={item.cat}>
+        <Tile item={item} sizes="(min-width: 64em) 16rem, (min-width: 40em) 30vw, 46vw" />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .aGal__h { text-align: center; }
+  .aChips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin: var(--space-6) auto var(--space-8);
+    max-width: 44rem;
+  }
+  .aChip {
+    min-height: var(--tap-min);
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+  }
+  .aChip__n { font-weight: var(--weight-normal); color: var(--color-text-muted); }
+  /* The chosen chip: the gold fill of the site's selected states, never
+     the order red. */
+  .aChip[aria-pressed='true'] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-text-on-accent); }
+  .aChip[aria-pressed='true'] .aChip__n { color: inherit; }
+
+  .aGrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+  @media (min-width: 40em) { .aGrid { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); } }
+  @media (min-width: 64em) { .aGrid { grid-template-columns: repeat(4, 1fr); } }
+  .aGrid li[hidden] { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter-root]').forEach((root) => {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('li[data-cat]')];
+    const status = root.querySelector<HTMLElement>('[data-filter-status]')!;
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const key = chip.dataset.filter!;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        let n = 0;
+        items.forEach((li) => {
+          li.hidden = key !== 'all' && li.dataset.cat !== key;
+          if (!li.hidden) n++;
+        });
+        status.textContent = `Showing ${n} of ${items.length}`;
+      })
+    );
+  });
+</script>

@@ -1,0 +1,100 @@
+---
+/*
+ * PROTOTYPE variant B, "By dish". No controls: three sections, each led by
+ * its heading, on toasted, cream, toasted grounds: Whole lechon, Lechon
+ * belly and dinuguan, Packed for delivery. Each section opens with one
+ * large photo, then a grid of the rest, clips mixed in. Phones: the large
+ * photo spans both columns. Clips come right after the large photo. From 40em: 3 columns, the large photo takes
+ * 2 by 2. The last tile widens so no row is left part empty. A tap opens
+ * the viewer, which steps through the whole page.
+ */
+import AboutBanner from '../about-prototype/AboutBanner.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import Tile from './Tile.astro';
+import { all, banner, type Category } from './content';
+
+interface Props { k: string }
+const { k } = Astro.props as Props;
+
+const groups: { heading: string; cats: Category[]; sunken: boolean }[] = [
+  { heading: 'Whole lechon', cats: ['whole'], sunken: true },
+  { heading: 'Lechon belly and dinuguan', cats: ['belly', 'dinuguan'], sunken: false },
+  { heading: 'Packed for delivery', cats: ['packed'], sunken: true },
+];
+
+/* How many cells the last tile spans so its row is full.
+   Phones (2 columns): the large photo takes 2 cells.
+   From 40em (3 columns): the large photo takes 4 cells (2 by 2). */
+const lastSpan = (n: number, cols: number, featureCells: number) => {
+  const r = (featureCells + n - 1) % cols;
+  return r === 0 ? 1 : cols - r + 1;
+};
+---
+
+<AboutBanner k={k} {...banner} backdrop="two-boxes-ready-night.jpg" backdropPosition="center 55%" />
+
+{groups.map((g, gi) => {
+  /* The large photo, then the clips, then the other photos: the last tile
+     (which may widen) is always a photo, never a small clip poster. */
+  const inGroup = all.filter((i) => g.cats.includes(i.cat));
+  const pics = inGroup.filter((i) => i.kind === 'photo');
+  const items = [pics[0], ...inGroup.filter((i) => i.kind === 'clip'), ...pics.slice(1)];
+  const spanP = lastSpan(items.length, 2, 2);
+  const spanD = lastSpan(items.length, 3, 4);
+  return (
+    <section
+      class:list={['section', 'wrap', 'gTex', 'bSec', g.sunken && 'band--sunken']}
+      aria-labelledby={`${k}-${gi}-h`}
+    >
+      <TextureLayer kind="weave" id={`${k}-${gi}-w`} />
+      <h2 class="h2 bSec__h" id={`${k}-${gi}-h`}>{g.heading}</h2>
+      <ul class="bGrid" role="list">
+        {items.map((item, i) => (
+          <li
+            class:list={[i === 0 && 'bFeature', i === items.length - 1 && i > 0 && 'bLast']}
+            style={i === items.length - 1 && i > 0 ? `--span-p: ${spanP}; --span-d: ${spanD}` : undefined}
+          >
+            <Tile
+              item={item}
+              widths={i === 0 ? [480, 720, 1080] : [320, 480, 720]}
+              sizes={i === 0 ? '(min-width: 40em) 44rem, 92vw' : '(min-width: 40em) 22rem, 46vw'}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+})}
+
+<style>
+  .bSec__h { text-align: center; margin-bottom: var(--space-8); }
+  .bGrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+  .bFeature { grid-column: span 2; --tile-ratio: 4 / 3; }
+  .bLast { grid-column: span var(--span-p); }
+  /* A widened last tile is a wide strip, as tall as one square. */
+  .bLast[style*='--span-p: 2'] { --tile-ratio: 2 / 1; }
+
+  @media (min-width: 40em) {
+    .bGrid { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+    .bFeature { grid-row: span 2; }
+    .bFeature :global(.gTile) { min-height: 100%; }
+    .bFeature :global(.gTile__media) {
+      position: absolute;
+      inset: 0.4rem;
+      width: calc(100% - 0.8rem);
+      height: calc(100% - 0.8rem);
+      aspect-ratio: auto;
+    }
+    .bLast { grid-column: span var(--span-d); }
+    .bLast[style] { --tile-ratio: 1; }
+    .bLast[style*='--span-d: 2'] { --tile-ratio: 2 / 1; }
+    .bLast[style*='--span-d: 3'] { --tile-ratio: 3 / 1; }
+  }
+</style>

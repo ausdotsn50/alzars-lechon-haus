@@ -1,0 +1,117 @@
+---
+/*
+ * PROTOTYPE variant C, "Clips first". One section. The six clips lead, in
+ * a row of tiles that play by themselves, muted, while they are on screen
+ * (2, then 3, then 6 columns). Under reduced motion they stay still and
+ * show the play mark. Then every photo in the home page's mosaic: groups
+ * of four, a large tile, a tall tile and two small. A tap on any tile
+ * opens the viewer; clips play there with sound.
+ */
+import AboutBanner from '../about-prototype/AboutBanner.astro';
+import TextureLayer from '../menu-prototype/TextureLayer.astro';
+import Tile from './Tile.astro';
+import { banner, clips, photos } from './content';
+
+interface Props { k: string }
+const { k } = Astro.props as Props;
+
+const role = (i: number) => (i % 4 === 0 ? (i === photos.length - 1 ? 'wide' : 'large') : i % 4 === 1 ? 'tall' : 'small');
+---
+
+<AboutBanner k={k} {...banner} backdrop="whole-lechon-on-table.jpg" backdropPosition="center 50%" />
+
+<section class="section wrap band--sunken gTex cGal" aria-labelledby={`${k}-gal-h`}>
+  <TextureLayer kind="weave" id={`${k}-w`} />
+  <h2 class="h2 cGal__h" id={`${k}-gal-h`}>Photos and clips</h2>
+
+  <h3 class="cSub">Clips</h3>
+  <ul class="cClips" role="list" data-live-root>
+    {clips.map((c) => (
+      <li><Tile item={c} live sizes="(min-width: 64em) 11rem, (min-width: 40em) 30vw, 46vw" /></li>
+    ))}
+  </ul>
+
+  <h3 class="cSub">Photos</h3>
+  <ul class="cMosaic" role="list">
+    {photos.map((p, i) => (
+      <li class={`cM--${role(i)}`}>
+        <Tile
+          item={p}
+          class={role(i) === 'large' || role(i) === 'tall' ? 'gTile--fill' : undefined}
+          widths={role(i) === 'small' ? [320, 480] : [480, 720, 1080]}
+          sizes={role(i) === 'small' ? '(min-width: 64em) 16rem, 46vw' : '(min-width: 64em) 34rem, 92vw'}
+        />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .cGal__h { text-align: center; }
+  .cSub {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    margin: var(--space-8) 0 var(--space-4);
+  }
+
+  .cClips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+    --tile-ratio: 4 / 5;
+  }
+  @media (min-width: 40em) { .cClips { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); } }
+  @media (min-width: 64em) { .cClips { grid-template-columns: repeat(6, 1fr); --tile-ratio: 9 / 16; } }
+
+  /* Mosaic: 2 columns on phones, 4 from 64em. Small tiles are square and
+     set the row height; large and tall tiles fill the rows they span. */
+  .cMosaic {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+  .cM--large { grid-column: span 2; --tile-ratio: 4 / 3; }
+  .cM--tall { grid-row: span 2; }
+  .cM--wide { grid-column: 1 / -1; --tile-ratio: 2 / 1; }
+  /* On phones the large tile is one row, at its own shape. */
+  .cM--large :global(.gTile--fill) { min-height: 0; }
+  .cM--large :global(.gTile--fill .gTile__media) { position: static; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  @media (min-width: 64em) {
+    .cMosaic { grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+    .cM--large { grid-row: span 2; }
+    .cM--large :global(.gTile--fill) { min-height: 100%; }
+    .cM--large :global(.gTile--fill .gTile__media) {
+      position: absolute;
+      width: calc(100% - 0.8rem);
+      height: calc(100% - 0.8rem);
+      aspect-ratio: auto;
+    }
+    .cM--wide { --tile-ratio: 3 / 1; }
+  }
+</style>
+
+<script>
+  /* Clips play, muted, while at least half of one is on screen. */
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll<HTMLVideoElement>('[data-live]');
+  if (!still && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting && v.offsetParent !== null) {
+            v.preload = 'auto';
+            v.play().catch(() => {});
+          } else v.pause();
+        }),
+      { threshold: 0.5 }
+    );
+    vids.forEach((v) => io.observe(v));
+  }
+</script>

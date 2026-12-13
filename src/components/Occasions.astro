@@ -78,7 +78,8 @@ const isLarge = (i: number) => i % 4 === 0;
 
     <p class="occ__p">
       Whatever you're celebrating, the lechon is what people remember. Book your date early —
-      fiesta season and the holidays fill up fast.
+      fiesta season and the holidays fill up fast.{' '}
+      <a href="/gallery">More photos</a>
     </p>
   </div>
 </section>
@@ -263,6 +264,9 @@ const isLarge = (i: number) => i % 4 === 0;
     opacity: 0.9;
     text-wrap: balance;
   }
+  /* The link to the Gallery page ends the note, as "Full price list" ends
+     the size picker's note. Cream on red, underlined. */
+  .occ__p a { color: inherit; font-weight: var(--weight-bold); text-underline-offset: 4px; }
 </style>
 
 <script>
