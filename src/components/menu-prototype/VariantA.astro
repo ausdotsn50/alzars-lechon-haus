@@ -149,8 +149,11 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   </div>
 </section>
 
+{/* Grounds after the red banner: toasted, cream, toasted, then the deep
+    red final CTA. Toasted sits next to each dark band, so the page eases
+    from dark to light and back (the user's suggestion, 2026-12-13). */}
 {products.map((p, i) => (
-  <section class:list={['section wrap aProd', i % 2 === 1 && 'band--sunken aProd--flip']} id={`${k}-${p.id}`} aria-labelledby={`${k}-${p.id}-h`}>
+  <section class:list={['section wrap aProd', i % 2 === 0 && 'band--sunken', i % 2 === 1 && 'aProd--flip']} id={`${k}-${p.id}`} aria-labelledby={`${k}-${p.id}-h`}>
     <figure class="photomount aProd__photo">
       <Image
         src={img(p.image)}
@@ -200,7 +203,7 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   </section>
 ))}
 
-<section class="section wrap aFaq" id={`${k}-faq`} aria-labelledby={`${k}-faq-h`}>
+<section class="section wrap aFaq band--sunken" id={`${k}-faq`} aria-labelledby={`${k}-faq-h`}>
   <h2 class="h2 aFaq__h" id={`${k}-faq-h`}>Questions about the food</h2>
   <div class="aFaq__list">
     {foodFaq.map((f, i) => (
@@ -240,9 +243,10 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   }
   .aHead__in { position: relative; z-index: 1; display: grid; justify-items: center; }
 
-  /* PROTOTYPE A3: the front flames take the page's cream, so the cream
-     below seems to burn up into the red band. Flat shapes, no gradient. */
-  .aHead[data-flames='page'] .aEmber__front { fill: var(--color-bg); }
+  /* The front flames take the ground of the section below (toasted
+     cream), so it seems to burn up into the red band. Flat shapes, no
+     gradient. */
+  .aHead[data-flames='page'] .aEmber__front { fill: var(--color-bg-sunken); }
 
   /* PROTOTYPE A4: a light band on toasted cream, as light as the page.
      The photo is warmed (sepia) and kept faint so the red heading and
