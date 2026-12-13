@@ -61,7 +61,7 @@
     "order": "Hi Alzar's Lechon Haus! I'd like to order lechon.\n\nDate: [date needed]\nHeadcount: [number of guests]\n\nWhat size would you suggest?"
   },
   "seo": {
-    "siteUrl": "https://alzars-lechon-haus.netlify.app",
+    "siteUrl": "https://alzars-lechon-haus.vercel.app",
     "siteUrlIsProvisional": true,
     "defaultOgImage": "/og-default.jpg",
     "locale": "en_PH"
