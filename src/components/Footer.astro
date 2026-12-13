@@ -1,6 +1,9 @@
 ---
 import site from '../data/site.json';
 import { messengerFor } from '../lib/messenger';
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+import TextureLayer from './TextureLayer.astro';
 import iconMessenger from '@tabler/icons/outline/brand-messenger.svg?raw';
 import iconPhone from '@tabler/icons/outline/phone.svg?raw';
 import iconFacebook from '@tabler/icons/outline/brand-facebook.svg?raw';
@@ -22,32 +25,53 @@ const contacts = [
   { href: site.contact.phoneHref, label: site.contact.phone, icon: iconPhone },
   { href: site.contact.facebookUrl, label: 'Facebook Page', icon: iconFacebook },
 ];
+
+/* Texture: the woven bilao in darker reds, the approved banner background,
+   so the footer matches the textured banners and sections above it. The
+   final CTA above is plain deep red, so the two red bands never share a
+   texture (2026-12-13). */
 ---
 
 {/*
-  Tablet and desktop: three columns — brand, pages, contact — with the
-  brand column taking the spare width so the link columns sit together
-  on the right. Type follows the header: the wordmark at its desktop size,
-  column labels in small tracked caps, links in the nav's Inter Medium
-  with the same gold underline for the current page.
+  One centred stack at every width, like a sign-off rather than a
+  sitemap: the stacked logo, one short line about us, the pages as a
+  single row of links, the contacts, then the copyright on one line.
 
-  Phones: one centred, compact stack, like a sign-off rather than a
-  sitemap — the wordmark and one line about us, the pages as a single
-  row of links, the contacts as three round icon buttons, then the
-  copyright on one line. Every link and button is a 44px tap target.
+  Why not columns: the stacked logo is a tall, nearly square lockup, made
+  to stand centred on its own. Beside text it must either shrink until
+  its words can't be read or force extra text to match its height. The
+  footer holds only four pages and three contacts, which fit in one row
+  each, so link columns add nothing.
+
+  Contacts: on phones, three round icon buttons (labels kept for screen
+  readers); from tablet up, the icon then the label, in one row, so the
+  phone number can be read. Every link and button is a 44px tap target.
 
   Ordering terms aren't repeated here; the final CTA directly above
   carries them on every page. Muted text is cream at 78%: 4.6:1 on this
   red. The flyer gold (3.6:1) is too light for small text on it.
 */}
 <footer class="foot">
+  <TextureLayer id="foot" tone="red" />
   <div class="foot__in">
     <div class="foot__brand">
-      <a class="wordmark foot__mark" href="/">{site.name}<span>{site.location.label}</span></a>
+      {/* The owner's white stacked logo (logo-stacked-white.png) on the
+          red, centred above the blurb (DESIGN.md). */}
+      <a class="foot__mark" href="/">
+        <Image
+          src={img('logo-stacked-white.png')}
+          alt={site.name}
+          width={176}
+          densities={[1, 2]}
+          format="webp"
+          loading="lazy"
+          class="foot__logo"
+        />
+      </a>
       <p class="foot__blurb">{site.shortDescription}</p>
     </div>
 
-    <nav class="foot__col" aria-labelledby="foot-pages">
+    <nav aria-labelledby="foot-pages">
       <h2 class="foot__h" id="foot-pages">Pages</h2>
       <ul class="foot__list foot__pages" role="list">
         {site.nav.map((item) => (
@@ -58,9 +82,9 @@ const contacts = [
       </ul>
     </nav>
 
-    <div class="foot__col">
-      <h2 class="foot__h">Contact</h2>
-      <ul class="foot__list foot__contact" role="list">
+    <div>
+      <h2 class="foot__h" id="foot-contact">Contact</h2>
+      <ul class="foot__list foot__contact" role="list" aria-labelledby="foot-contact">
         {contacts.map((c) => (
           <li>
             <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noopener' : undefined}>
@@ -74,7 +98,7 @@ const contacts = [
   </div>
 
   <p class="foot__legal">
-    <span>© {year} {site.name}<span class="foot__sep" aria-hidden="true"> ·</span></span> <span>{site.location.label}</span>
+    <span>© {year} {site.name},</span> <span>{site.location.label}</span>
   </p>
 </footer>
 
@@ -82,31 +106,47 @@ const contacts = [
   .foot {
     --foot-muted: color-mix(in srgb, var(--color-text-inverse) 78%, transparent);
     --foot-rule: rgb(255 255 255 / 0.12);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--color-bg-inverse);
     color: var(--color-text-inverse);
     border-top: 1px solid var(--foot-rule);
   }
 
-  .foot__mark { font-size: var(--text-lg); color: var(--color-text-inverse); white-space: nowrap; }
-  .foot__mark span { color: var(--foot-muted); }
+  .foot__in {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding: var(--space-12) var(--gutter) var(--space-8);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  .foot__mark { display: inline-block; }
+  .foot :global(.foot__logo) { display: block; width: 11rem; height: auto; }
   .foot__blurb {
     font-size: var(--text-sm);
+    line-height: var(--leading-normal);
     color: var(--foot-muted);
-    max-width: 30ch;
-    margin-top: var(--space-3);
+    max-width: 32ch;
+    margin: var(--space-4) auto 0;
   }
 
-  .foot__h {
-    font-family: var(--font-body);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-bold);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--foot-muted);
-    margin-bottom: var(--space-2);
+  /* Column labels are kept for screen readers only: the rows explain
+     themselves. */
+  .foot__h,
+  .foot__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
-  .foot__list { list-style: none; }
+  .foot__list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; }
   .foot__list a {
     display: inline-flex;
     align-items: center;
@@ -122,98 +162,60 @@ const contacts = [
     transition: var(--transition);
   }
   .foot__list a[href^='tel:'] { white-space: nowrap; }
+
+  /* Pages: one row, separated by space alone (no dots: the site uses no
+     middots in its text). */
+  .foot__pages { column-gap: var(--space-2); }
+  .foot__pages a { padding-inline: var(--space-3); }
   .foot__pages a:hover,
   .foot__pages a[aria-current='page'] { text-decoration-line: underline; }
 
+  /* Contacts on phones: round icon buttons. */
+  .foot__contact { gap: var(--space-3); }
+  .foot__contact a {
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.28);
+  }
+  .foot__contact a:hover { background: rgb(255 255 255 / 0.1); }
+  .foot__ico { display: grid; place-items: center; }
+  .foot__ico :global(svg) { width: 1.375rem; height: 1.375rem; stroke-width: 1.75; }
+
+  /* Copyright: one centred line; if it must wrap, it breaks after the
+     comma, never inside the name or the place. */
   .foot__legal {
     border-top: 1px solid var(--foot-rule);
     padding: var(--space-4) var(--gutter);
     font-size: var(--text-xs);
     color: var(--foot-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.35em;
+    text-align: center;
   }
+  .foot__legal > span { white-space: nowrap; }
 
-  /* ---- Phones: centred sign-off ---- */
-  @media (max-width: 44.999em) {
-    .foot__in {
-      padding: var(--space-12) var(--gutter) var(--space-8);
-      display: grid;
-      justify-items: center;
-      gap: var(--space-6);
-      text-align: center;
-    }
-    .foot__blurb { margin-inline: auto; }
-    .foot__h {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-
-    /* Pages: one row, dot-separated. */
-    .foot__pages { display: flex; justify-content: center; }
-    .foot__pages a { padding-inline: var(--space-3); }
-    .foot__pages li + li::before {
-      content: '·';
-      color: var(--foot-muted);
-      speak: never;
-    }
-
-    /* Contacts: round icon buttons, label for screen readers only. */
-    .foot__contact { display: flex; justify-content: center; gap: var(--space-3); }
-    .foot__contact a {
-      justify-content: center;
-      width: var(--tap-min);
-      height: var(--tap-min);
-      border-radius: 50%;
-      border: 1px solid rgb(255 255 255 / 0.28);
-    }
-    .foot__contact a:hover { background: rgb(255 255 255 / 0.1); }
-    .foot__ico { display: grid; place-items: center; }
-    .foot__ico :global(svg) { width: 1.375rem; height: 1.375rem; stroke-width: 1.75; }
-    .foot__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-
-    /* Copyright: one centred line; if it must wrap, it breaks after the
-       dot, never before it. */
-    .foot__legal {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      column-gap: 0.35em;
-      text-align: center;
-    }
-    .foot__legal > span { white-space: nowrap; }
-  }
-
-  /* ---- Tablet and desktop: brand | pages | contact ---- */
+  /* Tablet and desktop: contacts show the icon, then the label, in one
+     row spaced like the pages. The icon is muted cream so the label stays
+     the thing you read. */
   @media (min-width: 45em) {
-    .foot__in {
-      max-width: var(--content-max);
-      margin-inline: auto;
-      padding: var(--space-12) var(--gutter) var(--space-8);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      column-gap: clamp(2.5rem, 7vw, 6rem);
+    .foot__contact { gap: var(--space-2); }
+    .foot__contact a {
+      width: auto;
+      height: auto;
+      gap: var(--space-2);
+      padding-inline: var(--space-3);
+      border: 0;
+      border-radius: 0;
     }
-    .foot__list { display: grid; }
-    /* Icon before each label, in the muted cream so the text stays the
-       thing you read; the underline on hover goes on the label only. */
-    .foot__contact a { gap: var(--space-2); }
-    .foot__ico { display: grid; place-items: center; color: var(--foot-muted); }
-    .foot__ico :global(svg) { width: 1.125rem; height: 1.125rem; stroke-width: 1.75; }
+    .foot__contact a:hover { background: none; }
+    .foot__ico { color: var(--foot-muted); }
+    .foot__ico :global(svg) { width: 1.125rem; height: 1.125rem; }
+    .foot__label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
     .foot__contact a:hover .foot__label { text-decoration-line: underline; }
     .foot__contact a:hover .foot__ico { color: var(--color-text-inverse); }
-    .foot__legal {
-      max-width: var(--content-max);
-      margin-inline: auto;
-    }
   }
 </style>

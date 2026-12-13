@@ -28,6 +28,8 @@ const isLarge = (i: number) => i % 4 === 0;
 ---
 
 <section class="occ">
+  {/* The page can pass a texture layer (TextureLayer.astro). */}
+  <slot name="texture" />
   <div class="wrap section">
     <header class="shead">
       <p class="eyebrow eyebrow--on-dark">Para sa bawat okasyon</p>

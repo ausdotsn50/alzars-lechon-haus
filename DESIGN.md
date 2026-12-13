@@ -61,6 +61,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - An ember banner can draw its front flames in the ground of the section below it. That section then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
 - The sections below a textured banner carry texture too, so the banner does not stand apart. They carry the woven bilao, tone-on-tone in each section's own cream (darker cream at 8 to 16% strength), across the full width. (2026-12-13, issue 7)
 - The home page sections carry the same woven bilao. A red band, such as Occasions, carries the footer's darker-red weave. The hero stays plain, and the first weave fades in below it. (2026-12-13, issue 14)
+- Draw the woven bilao with the `TextureLayer` component, as the first child of the section: `tone="cream"` on cream and toasted cream, `tone="red"` on red, `fadeTop` under a plain section. Do not copy the weave's SVG into a page. (2026-12-14, issue 16)
 - All graphics are flat print shapes, like the flyer. No glows and no gradients.
 
 ## 4. Layout
