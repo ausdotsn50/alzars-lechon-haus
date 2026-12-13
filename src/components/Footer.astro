@@ -26,16 +26,9 @@ const contacts = [
 ];
 
 /* Texture: the woven bilao in darker reds, the approved banner background,
-   so the footer matches the textured banners and sections above it.
-   PROTOTYPE: ?footer=plain hides it, ?footer=sparks adds flat sparks. */
-let seed = 29;
-const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-const sparks = Array.from({ length: 10 }, (_, i) => ({
-  x: (i % 2 === 0 ? 2 + rand() * 12 : 86 + rand() * 12).toFixed(1),
-  y: (6 + rand() * 80).toFixed(1),
-  r: (4 + rand() * 4).toFixed(1),
-  gold: rand() > 0.4,
-}));
+   so the footer matches the textured banners and sections above it. The
+   final CTA above carries sparks, so the two red bands never share a
+   texture (2026-12-13). */
 ---
 
 {/*
@@ -82,18 +75,7 @@ const sparks = Array.from({ length: 10 }, (_, i) => ({
       </defs>
       <rect width="100%" height="100%" fill="url(#foot-weave)" />
     </svg>
-    {sparks.map((sp) => (
-      <span
-        class:list={['foot__spark', sp.gold && 'foot__spark--gold']}
-        style={`left:${sp.x}%;top:${sp.y}%;width:${sp.r}px;height:${sp.r}px`}
-      />
-    ))}
   </div>
-  <script is:inline>
-    /* PROTOTYPE: compare footer textures with ?footer=plain|weave|sparks. */
-    document.documentElement.dataset.footer =
-      new URLSearchParams(location.search).get('footer') || 'weave';
-  </script>
   <div class="foot__in">
     <div class="foot__brand">
       {/* PROTOTYPE: the owner's white stacked logo (logo_stacked_white.png)
@@ -161,16 +143,6 @@ const sparks = Array.from({ length: 10 }, (_, i) => ({
   .foot__weave { position: absolute; inset: 0; width: 100%; height: 100%; }
   .foot__weaveH { fill: var(--color-bg-inverse-deep); opacity: 0.45; }
   .foot__weaveV { fill: var(--color-bg-inverse-deep); opacity: 0.22; }
-  .foot__spark {
-    display: none;
-    position: absolute;
-    background: var(--color-text-inverse);
-    transform: rotate(45deg);
-    opacity: 0.7;
-  }
-  .foot__spark--gold { background: var(--color-accent); opacity: 0.9; }
-  :global(:root[data-footer='plain']) .foot__tex { display: none; }
-  :global(:root[data-footer='sparks']) .foot__spark { display: block; }
 
   .foot__in {
     max-width: var(--content-max);
