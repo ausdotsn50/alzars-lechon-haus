@@ -56,6 +56,19 @@ const tongue = (h: number) =>
   `C36 ${40 - h * 0.3} 40 40 60 40 Z`;
 
 const products = menu.products as Product[];
+
+/* The Menu banner already uses the roasting-pit photo, so the whole
+   lechon section shows the finished lechon instead. The home page keeps
+   menu.json's photo. */
+const photoFor: Record<string, { image: string; alt: string; position?: string }> = {
+  'whole-lechon': {
+    image: 'whole-lechon-finished-on-foil.jpg',
+    /* Landscape photo in a tall frame: keep the head and the crackling
+       skin in view rather than the middle of the foil. */
+    position: '78% 40%',
+    alt: 'A whole lechon, roasted a deep glossy mahogany, laid on foil on a wooden table as hands ready it for the table.',
+  },
+};
 const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.items.find((f) => f.id === id)!);
 ---
 
@@ -156,8 +169,9 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   <section class:list={['section wrap aProd', i % 2 === 0 && 'band--sunken', i % 2 === 1 && 'aProd--flip']} id={`${k}-${p.id}`} aria-labelledby={`${k}-${p.id}-h`}>
     <figure class="photomount aProd__photo">
       <Image
-        src={img(p.image)}
-        alt={p.imageAlt}
+        src={img(photoFor[p.id]?.image ?? p.image)}
+        alt={photoFor[p.id]?.alt ?? p.imageAlt}
+        style={photoFor[p.id]?.position && `object-position: ${photoFor[p.id]!.position}`}
         widths={[480, 720, 960]}
         width={960}
         sizes="(min-width: 56em) 30rem, 92vw"
