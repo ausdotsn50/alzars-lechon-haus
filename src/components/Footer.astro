@@ -104,8 +104,8 @@ const contacts = [
 
   .foot__mark { display: inline-block; }
   .foot :global(.foot__logo) { width: 11rem; height: auto; }
-  /* Tablet and desktop: [logo] [blurb], two columns, the blurb centred
-     against the logo. Phones keep the centred stack. */
+  /* Tablet and desktop: [logo] [blurb], two columns of the same height.
+     Phones keep the centred stack. */
   @media (min-width: 45em) {
     .foot__brand {
       display: grid;
@@ -114,7 +114,16 @@ const contacts = [
       align-items: center;
       column-gap: var(--space-6);
     }
-    .foot :global(.foot__logo) { width: 9rem; }
+    /* The logo is exactly as tall as the blurb beside it: two lines of
+       the blurb's type (lh = one line at the blurb's size and leading).
+       If the final copy runs to a different number of lines, change 2lh. */
+    .foot :global(.foot__logo) {
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
+      width: auto;
+      height: 2lh;
+    }
+    .foot__mark { display: block; }
     .foot__brand .foot__blurb { margin-top: 0; }
   }
   .foot__blurb {
