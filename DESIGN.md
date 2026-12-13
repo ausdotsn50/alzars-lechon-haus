@@ -38,6 +38,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - Headings: Fraunces. Body and interface text: Inter.
 - Body text is never smaller than 16 px.
 - Use the type scale tokens (`--text-xs` to `--text-3xl`), not new sizes.
+- Below the banner, headings use two sizes: `--text-2xl` for a section heading and `--text-xl` for a heading inside a section, such as a step title. A heading inside a section is never as large as the section heading. (2026-12-13, issue 8)
 
 ## 3. Backgrounds and rhythm
 
@@ -45,6 +46,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - Next to a dark band (a red banner, the final call to action), use toasted cream, not plain cream. The page then eases from dark to light and back. Example: the Menu page runs red, toasted, cream, toasted, deep red. (2026-12-13, issue 7)
 - Inside a toasted band the surface pair flips, so cards and buttons stay visible. Components use `--surface` and `--surface-2` for their own fills, not the raw background tokens.
 - Food photos always sit on cream or a white mount (`.photomount`), never directly on red. The red and the photos are close in hue.
+- If a section can lose its content, plan its fallback so the grounds keep their order. Example: the About page's crew section keeps its two cleared photos, side by side, if the owner never consents to the photos with faces. (2026-12-13, issue 8)
 
 ### Banners
 
@@ -89,10 +91,19 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 
 - Groups that sit side by side are anchored to the top, level with the neighboring columns. Do not center them vertically.
 
+### Hierarchy
+
+Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carousels and accordions. The review is on issue 8.
+
+- A heading leads its section. Nothing with weight sits above it: a name, a caption or a photo comes after the heading. A person's name under their story is a signature in body type, not display type. (2026-12-13, issue 8)
+- Sections that answer the same question sit next to each other. Example: the About page runs Our story, The crew, How we roast, so the two "who" sections are together and the roast photos lead into the order call. (2026-12-13, issue 8)
+
 ## 5. Components
 
 - A new element takes the same form as its siblings. Before you add a widget or a call to action, look at the neighboring elements and reuse their row, card or tile pattern. Example: "Not sure what size? Ask us on Messenger" is the last row of the FAQ list, not a separate card. (2026-12-13)
 - No in-page navigation that only scrolls (jump chips). If a control does not filter or change what the visitor sees, leave it out. (2026-12-13)
+- Content that opens and closes (steps, FAQ) lets several items stay open. Opening one never closes another, so the page does not jump on phones. (2026-12-13, issue 8)
+- Do not hide a page's main content behind tabs or a swipe strip. Most visitors stay on the first tab or stop after a few cards. Show every item's title, as the About page's timeline does. (2026-12-13, issue 8)
 - Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons: do not use `.btn--sm` (38 px) for them.
 - Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.
 
@@ -117,4 +128,4 @@ The footer is one centered stack at every width (approved 2026-12-13): the stack
 
 ## 8. Where the decisions are recorded
 
-The map "Finish the Alzar's Lechon Haus site" (issue 2) lists every decision, with a link to the ticket that holds its detail. The Menu prototype and its review are on "Prototype the Menu page" (issue 7).
+The map "Finish the Alzar's Lechon Haus site" (issue 2) lists every decision, with a link to the ticket that holds its detail. The Menu prototype and its review are on "Prototype the Menu page" (issue 7). The About prototype, its evaluation and its research are on "Prototype the About page" (issue 8).
