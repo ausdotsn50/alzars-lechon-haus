@@ -58,15 +58,15 @@ const tongue = (h: number) =>
 const products = menu.products as Product[];
 
 /* The Menu banner already uses the roasting-pit photo, so the whole
-   lechon section shows the finished lechon instead. The home page keeps
+   lechon section shows the finished lechon on the spit instead. The home page keeps
    menu.json's photo. */
 const photoFor: Record<string, { image: string; alt: string; position?: string }> = {
   'whole-lechon': {
-    image: 'whole-lechon-finished-on-foil.jpg',
-    /* Landscape photo in a tall frame: keep the head and the crackling
-       skin in view rather than the middle of the foil. */
-    position: '78% 40%',
-    alt: 'A whole lechon, roasted a deep glossy mahogany, laid on foil on a wooden table as hands ready it for the table.',
+    image: 'whole-lechon-spit-roast.jpg',
+    alt: 'Close view of a finished whole lechon on the spit, its skin roasted a deep glossy amber.',
+    /* Portrait photo: in the wide phone frame, keep the head and skin in
+       view rather than the foil below. */
+    position: '50% 30%',
   },
 };
 const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.items.find((f) => f.id === id)!);
