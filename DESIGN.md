@@ -55,6 +55,9 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
   - Embers: flat flame tongues along the bottom edge (gold behind, deep red in front), with flat diamond sparks kept clear of the title.
 - A banner can carry a page photo as a faint backdrop. Turn the photo grey and multiply it into the red at about 40%. It then only darkens the band: cream text keeps its contrast, and the photo's warm colors do not clash with the red. Example: the Menu banner, over `lechon-pit-roasting.jpg`.
 - An ember banner can draw its front flames in the ground of the section below it. That section then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
+- The sections below a textured banner carry texture too, so the banner does not stand apart (2026-12-13, issue 7):
+  - the woven bilao, tone-on-tone in each section's own cream (darker cream at 8 to 16% strength), across the full width
+  - the banner's flat sparks, in red and gold, fewer in each section further down, as if they drift from the banner. They sit beside the content, or above it on narrow screens, never on the text.
 - All graphics are flat print shapes, like the flyer. No glows and no gradients.
 
 ## 4. Layout
