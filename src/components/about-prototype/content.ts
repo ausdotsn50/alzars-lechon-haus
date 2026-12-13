@@ -88,3 +88,34 @@ export const people: PersonPhoto[] = [
   { alt: 'The family preparing lechon belly for New Year.', waitsFor: 'new-year_lechon-belly-prep_HAS-FACE.jpeg' },
   { alt: 'The crew packing lechon for a fiesta.', waitsFor: 'fiesta_packaging-lechon_HAS-FACES.jpeg' },
 ];
+
+/* Variant D (2026-12-13, after the evaluation): the crew section takes the
+   family packing photo, which is already public in gallery.json, so the
+   Pack step shows the lechon going into its box instead. */
+export const stepsD: Step[] = steps.map((s) =>
+  s.id === 'pack'
+    ? {
+        ...s,
+        image: 'whole-lechon-boxed.jpg',
+        alt: 'A whole lechon, roasted a deep glossy brown, being laid into a long cardboard box.',
+        position: '50% 45%',
+      }
+    : s
+);
+
+/* Two cleared photos and two that wait for consent. Without consent the
+   section keeps the two cleared photos, side by side. */
+export const crewD: PersonPhoto[] = [
+  {
+    image: 'lechon-packed-for-delivery.jpg',
+    alt: "Two of the Alzar's family wrapping a whole lechon in yellow paper and cardboard for delivery.",
+    position: '50% 40%',
+  },
+  {
+    image: 'lechon-belly-rolls-on-cardboard.jpg',
+    alt: 'The crew beside three freshly roasted rolls of lechon belly.',
+    position: '50% 45%',
+  },
+  { alt: 'The family preparing lechon belly for New Year.', waitsFor: 'new-year_lechon-belly-prep_HAS-FACE.jpeg' },
+  { alt: 'The crew packing lechon for a fiesta.', waitsFor: 'fiesta_packaging-lechon_HAS-FACES.jpeg' },
+];

@@ -10,6 +10,9 @@
  *   A  Tabs:        portrait above the story; the roast as four tabs.
  *   B  Swipe strip: a byline above the story; the roast as a card strip.
  *   C  Timeline:    photo beside the story; the roast as a numbered timeline.
+ *   D  Timeline, revised (2026-12-13): C with the evaluation's fixes. Story,
+ *      Crew, Roast; several steps open at once; a crew that falls back to
+ *      two photos without consent (D2 shows that fallback). D is the default.
  * All text is placeholder (no About copy exists yet).
  */
 import { getImage } from 'astro:assets';
@@ -19,6 +22,7 @@ import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
 import VariantA from '../components/about-prototype/VariantA.astro';
 import VariantB from '../components/about-prototype/VariantB.astro';
 import VariantC from '../components/about-prototype/VariantC.astro';
+import VariantD from '../components/about-prototype/VariantD.astro';
 import site from '../data/site.json';
 import { img } from '../lib/images';
 
@@ -34,12 +38,16 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
 ---
 
 <Base title={`About — ${site.name}`} description={description} ogImage={og.src}>
-  <div data-variant="A"><VariantA /></div>
+  <div data-variant="D"><VariantD k="d" /></div>
+  <div data-variant="D2" hidden><VariantD k="d2" consent={false} /></div>
+  <div data-variant="A" hidden><VariantA /></div>
   <div data-variant="B" hidden><VariantB /></div>
   <div data-variant="C" hidden><VariantC /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
+      { key: 'D', name: 'Timeline, revised' },
+      { key: 'D2', name: 'Revised, no consent' },
       { key: 'A', name: 'Tabs' },
       { key: 'B', name: 'Swipe strip' },
       { key: 'C', name: 'Timeline' },
