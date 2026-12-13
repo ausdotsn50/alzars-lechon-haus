@@ -25,8 +25,13 @@ interface Props {
   k?: string;
   /** PROTOTYPE: the roasting-pit photo as a faint backdrop behind the band. */
   backdrop?: boolean;
+  /** PROTOTYPE: red band, or a light band on toasted cream. */
+  tone?: 'red' | 'light';
+  /** PROTOTYPE: front flames in deep red, or in the page's cream so the
+      page seems to rise into the band. */
+  flames?: 'deep' | 'page';
 }
-const { band = 'bunting', k = 'a', backdrop = false } = Astro.props as Props;
+const { band = 'bunting', k = 'a', backdrop = false, tone = 'red', flames = 'deep' } = Astro.props as Props;
 
 /* Embers: fixed pseudo-random sparks, the same on every build. */
 let seed = 7;
@@ -54,7 +59,7 @@ const products = menu.products as Product[];
 const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.items.find((f) => f.id === id)!);
 ---
 
-<section class="section aHead" data-band={band} aria-labelledby={`${k}-h`}>
+<section class="section aHead" data-band={band} data-tone={tone} data-flames={flames} aria-labelledby={`${k}-h`}>
   {/* The photo is a texture here, not a food photo on show: it is turned
       grey and multiplied into the red, so it only darkens the band. Cream
       text keeps its contrast (it can only rise), and the photo's own warm
@@ -125,7 +130,7 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
 
   <div class="wrap aHead__in">
     <div class="aHead__copy">
-      <p class="eyebrow eyebrow--on-dark">Menu</p>
+      <p class:list={['eyebrow', tone === 'red' && 'eyebrow--on-dark']}>Menu</p>
       <h1 class="aHead__h" id={`${k}-h`}>Whole lechon and lechon belly</h1>
       <p class="aHead__p">{site.shortDescription}</p>
     </div>
@@ -234,6 +239,21 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     pointer-events: none;
   }
   .aHead__in { position: relative; z-index: 1; display: grid; justify-items: center; }
+
+  /* PROTOTYPE A3: the front flames take the page's cream, so the cream
+     below seems to burn up into the red band. Flat shapes, no gradient. */
+  .aHead[data-flames='page'] .aEmber__front { fill: var(--color-bg); }
+
+  /* PROTOTYPE A4: a light band on toasted cream, as light as the page.
+     The photo is warmed (sepia) and kept faint so the red heading and
+     muted text keep their contrast. Sparks and flames turn red and gold. */
+  .aHead[data-tone='light'] { background: var(--color-bg-sunken); color: var(--color-text); }
+  .aHead[data-tone='light'] .aHead__h { color: var(--color-brand); }
+  .aHead[data-tone='light'] .aHead__p { color: var(--color-text-muted); opacity: 1; }
+  .aHead[data-tone='light'] :global(.aHead__backdrop) { filter: grayscale(1) sepia(0.5) contrast(1.1); opacity: 0.16; }
+  .aHead[data-tone='light'] .aEmber__spark { background: var(--color-bg-inverse); }
+  .aHead[data-tone='light'] .aEmber__spark--gold { background: var(--color-accent); }
+  .aHead[data-tone='light'] .aEmber__front { fill: var(--color-bg-inverse); }
   .aHead__copy { display: grid; justify-items: center; }
 
   /* Woven bilao, tone-on-tone: darker reds on the red, over the whole band,
