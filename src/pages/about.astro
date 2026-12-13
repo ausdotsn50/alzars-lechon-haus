@@ -1,8 +1,10 @@
 ---
 /*
  * PROTOTYPE (prototype/about branch, never merged). Issue 8.
- * Three variants of the About page, switchable via ?variant=, on the new
- * /about route. Each keeps the inner-page pattern from the Menu page
+ * Variants of the About page, switchable via ?variant=, on the new /about
+ * route. D (the revised timeline) was chosen on 2026-12-13 over A, B and C;
+ * those live in this branch's history. D2 (the crew without consent) is in
+ * the history too; VariantD keeps it as `consent={false}`. Each keeps the inner-page pattern from the Menu page
  * (issue 7): the ember banner over a faint photo, sections on toasted,
  * cream, toasted with the woven texture and drifting sparks, then the final
  * call to action. The variants differ in how the story and the roast are
@@ -19,9 +21,6 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import FinalCTA from '../components/FinalCTA.astro';
 import PrototypeSwitcher from '../components/PrototypeSwitcher.astro';
-import VariantA from '../components/about-prototype/VariantA.astro';
-import VariantB from '../components/about-prototype/VariantB.astro';
-import VariantC from '../components/about-prototype/VariantC.astro';
 import VariantD from '../components/about-prototype/VariantD.astro';
 import site from '../data/site.json';
 import { img } from '../lib/images';
@@ -39,18 +38,10 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
 
 <Base title={`About — ${site.name}`} description={description} ogImage={og.src}>
   <div data-variant="D"><VariantD k="d" /></div>
-  <div data-variant="D2" hidden><VariantD k="d2" consent={false} /></div>
-  <div data-variant="A" hidden><VariantA /></div>
-  <div data-variant="B" hidden><VariantB /></div>
-  <div data-variant="C" hidden><VariantC /></div>
   <FinalCTA />
   <PrototypeSwitcher
     variants={[
-      { key: 'D', name: 'Timeline, revised' },
-      { key: 'D2', name: 'Revised, no consent' },
-      { key: 'A', name: 'Tabs' },
-      { key: 'B', name: 'Swipe strip' },
-      { key: 'C', name: 'Timeline' },
+      { key: 'D', name: 'About, final' },
     ]}
     shareImages={[
       { src: og.src, label: 'lechon-belly-rolls-on-cardboard.jpg', chosen: true },
