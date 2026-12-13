@@ -29,14 +29,24 @@ const { band = 'bunting', k = 'a' } = Astro.props as Props;
 /* Embers: fixed pseudo-random sparks, the same on every build. */
 let seed = 7;
 const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-const sparks = Array.from({ length: 40 }, () => ({
-  x: (rand() * 100).toFixed(1),
-  y: (55 + rand() * 42).toFixed(1),
-  r: (2.5 + rand() * 4).toFixed(1),
-  o: (0.5 + rand() * 0.5).toFixed(2),
-  d: (rand() * 1.2).toFixed(2),
-  gold: rand() > 0.35,
-}));
+/* Sparks stay clear of the title: "side" ones in the outer quarters (desktop
+   only), "low" ones in the strip just above the flames (every width). */
+const sparks = Array.from({ length: 26 }, (_, i) => {
+  const low = i % 2 === 0;
+  const left = rand() > 0.5;
+  return {
+    low,
+    x: (low ? 2 + rand() * 96 : left ? 3 + rand() * 22 : 75 + rand() * 22).toFixed(1),
+    y: (low ? 76 + rand() * 10 : 22 + rand() * 50).toFixed(1),
+    r: (5 + rand() * 5).toFixed(1),
+    d: (rand() * 1.2).toFixed(2),
+    gold: rand() > 0.4,
+  };
+});
+/* Flame tongues for the bottom edge: one 120-wide tile, repeated. */
+const tongue = (h: number) =>
+  `M0 40 C10 40 12 ${40 - h * 0.55} 20 ${40 - h} C22 ${40 - h * 0.6} 26 ${40 - h * 0.45} 30 ${40 - h * 0.7} ` +
+  `C36 ${40 - h * 0.3} 40 40 60 40 Z`;
 
 const products = menu.products as Product[];
 const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.items.find((f) => f.id === id)!);
@@ -75,10 +85,24 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
     <div class="aEmber" aria-hidden="true">
       {sparks.map((sp) => (
         <span
-          class:list={['aEmber__spark', sp.gold && 'aEmber__spark--gold']}
-          style={`left:${sp.x}%;top:${sp.y}%;width:${sp.r}px;height:${sp.r}px;opacity:${sp.o};animation-delay:${sp.d}s`}
+          class:list={['aEmber__spark', sp.gold && 'aEmber__spark--gold', !sp.low && 'aEmber__spark--side']}
+          style={`left:${sp.x}%;top:${sp.y}%;width:${sp.r}px;height:${sp.r}px;animation-delay:${sp.d}s`}
         />
       ))}
+      <svg class="aEmber__flames" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <pattern id={`${k}-flame-back`} width="120" height="40" patternUnits="userSpaceOnUse">
+            <path class="aEmber__back" d={tongue(34)} />
+            <path class="aEmber__back" d={tongue(26)} transform="translate(60 0)" />
+          </pattern>
+          <pattern id={`${k}-flame-front`} width="120" height="40" patternUnits="userSpaceOnUse" x="30">
+            <path class="aEmber__front" d={tongue(22)} />
+            <path class="aEmber__front" d={tongue(16)} transform="translate(60 0)" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${k}-flame-back)`} />
+        <rect width="100%" height="100%" fill={`url(#${k}-flame-front)`} />
+      </svg>
     </div>
   )}
 
@@ -183,36 +207,31 @@ const foodFaq = ['sizing', 'weight-basis', 'whats-included'].map((id) => faq.ite
   .aHead__in { position: relative; z-index: 1; display: grid; justify-items: center; }
   .aHead__copy { display: grid; justify-items: center; }
 
-  /* Woven bilao: a basket weave, strongest at the edges, clear behind the title. */
-  .aWeave {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.28;
-    -webkit-mask-image: radial-gradient(ellipse 48% 62% at 50% 50%, transparent 55%, black 100%);
-    mask-image: radial-gradient(ellipse 48% 62% at 50% 50%, transparent 55%, black 100%);
-  }
-  .aWeave__h { fill: var(--color-accent); }
-  .aWeave__v { fill: var(--color-accent-strong); }
+  /* Woven bilao, tone-on-tone: darker reds on the red, over the whole band,
+     so it reads as texture and the title sits on an even ground. Darker
+     than the band, so the cream text keeps (and gains) contrast. */
+  .aWeave { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .aWeave__h { fill: var(--color-bg-inverse-deep); opacity: 0.45; }
+  .aWeave__v { fill: var(--color-bg-inverse-deep); opacity: 0.22; }
 
-  /* Embers: a coal glow from the bottom edge, a few sparks rising once. */
-  .aHead[data-band='ember'] {
-    background:
-      radial-gradient(ellipse 80% 70% at 50% 120%, color-mix(in srgb, var(--color-accent) 80%, transparent), transparent 70%),
-      linear-gradient(to top, var(--color-bg-inverse-deep), var(--color-bg-inverse) 60%);
-  }
+  /* Embers, drawn flat like the flyer graphics: a row of flame tongues on
+     the bottom edge (gold behind, deep red in front) and flat diamond
+     sparks in the side thirds, rising once on load. */
+  .aHead[data-band='ember'] { padding-bottom: calc(var(--section-y) + 2.5rem); }
   .aEmber { position: absolute; inset: 0; pointer-events: none; }
+  .aEmber__flames { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; }
+  .aEmber__back { fill: var(--color-accent); }
+  .aEmber__front { fill: var(--color-bg-inverse-deep); }
+  @media (max-width: 55.999em) { .aEmber__spark--side { display: none; } }
   .aEmber__spark {
     position: absolute;
-    border-radius: 50%;
     background: var(--color-text-inverse);
-    box-shadow: 0 0 8px 2px color-mix(in srgb, var(--color-accent) 80%, transparent);
+    transform: rotate(45deg);
     animation: a-rise 2.4s ease-out both;
   }
   .aEmber__spark--gold { background: var(--color-accent); }
   @keyframes a-rise {
-    from { transform: translateY(14px); opacity: 0; }
+    from { transform: translateY(18px) rotate(45deg); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .aEmber__spark { animation: none; }
