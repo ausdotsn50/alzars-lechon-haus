@@ -51,16 +51,16 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 ### Banners
 
 - The banderitas (bunting) belong to the home page only. Inner pages do not repeat them.
-- The final call to action ("Handa ka na?") carries the banner's flat gold and cream sparks, not confetti, on every page. The page then opens and closes with the same sparks. (2026-12-13, issue 7)
-- The footer carries the woven bilao in darker reds, on every page. Two neighboring red bands never share a texture: sparks above, weave below, so each keeps a clear edge. (2026-12-13, issue 7)
+- No sparks anywhere: not in banners, not in sections, not in the final call to action. (2026-12-13, issue 14)
+- The final call to action ("Handa ka na?") is plain deep red on every page, with no confetti and no sparks. (2026-12-13, issue 14)
+- The footer carries the woven bilao in darker reds, on every page. Two neighboring red bands never share a texture: the plain call to action above and the weave below each keep a clear edge. (2026-12-13, issue 7)
 - An inner-page banner is red, with one of the two approved backgrounds (2026-12-13, issue 7):
   - Woven bilao: a tone-on-tone basket weave in darker reds over the whole band.
-  - Embers: flat flame tongues along the bottom edge (gold behind, deep red in front), with flat diamond sparks kept clear of the title.
+  - Embers: flat flame tongues along the bottom edge (gold behind, deep red in front), with no sparks.
 - A banner can carry a page photo as a faint backdrop. Turn the photo grey and multiply it into the red at about 40%. It then only darkens the band: cream text keeps its contrast, and the photo's warm colors do not clash with the red. Example: the Menu banner, over `lechon-pit-roasting.jpg`.
 - An ember banner can draw its front flames in the ground of the section below it. That section then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
-- The sections below a textured banner carry texture too, so the banner does not stand apart (2026-12-13, issue 7):
-  - the woven bilao, tone-on-tone in each section's own cream (darker cream at 8 to 16% strength), across the full width
-  - the banner's flat sparks, in red and gold, fewer in each section further down, as if they drift from the banner. They sit beside the content, or above it on narrow screens, never on the text.
+- The sections below a textured banner carry texture too, so the banner does not stand apart. They carry the woven bilao, tone-on-tone in each section's own cream (darker cream at 8 to 16% strength), across the full width. (2026-12-13, issue 7)
+- The home page sections carry the same woven bilao. A red band, such as Occasions, carries the footer's darker-red weave. The hero stays plain, and the first weave fades in below it. (2026-12-13, issue 14)
 - All graphics are flat print shapes, like the flyer. No glows and no gradients.
 
 ## 4. Layout
