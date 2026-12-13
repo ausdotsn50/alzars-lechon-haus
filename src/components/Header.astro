@@ -1,6 +1,8 @@
 ---
 import site from '../data/site.json';
 import { messengerFor } from '../lib/messenger';
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
 
 const path = Astro.url.pathname;
 /* A nav address shared by several items (the temporary /order page)
@@ -28,8 +30,19 @@ const isCurrent = (href: string) =>
 */}
 <header class="siteheader">
   <div class="siteheader__in">
-    <a class="wordmark siteheader__mark" href="/">
-      {site.name}<span>{site.location.label}</span>
+    {/* PROTOTYPE: the owner's mark (icon_primary.png) beside the name. The
+        link's text names it, so the image itself is decorative. */}
+    <a class="siteheader__brand" href="/">
+      <Image
+        src={img('logo-mark.png')}
+        alt=""
+        height={48}
+        densities={[1, 2]}
+        format="webp"
+        loading="eager"
+        class="siteheader__logo"
+      />
+      <span class="wordmark siteheader__mark">{site.name}<span>{site.location.label}</span></span>
     </a>
 
     <button
@@ -94,10 +107,32 @@ const isCurrent = (href: string) =>
     gap: var(--space-2);
   }
 
-  .siteheader__mark {
+  .siteheader__brand {
     grid-area: mark;
     justify-self: center;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    text-decoration: none;
+  }
+  .siteheader :global(.siteheader__logo) { width: auto; height: 2.5rem; flex: none; }
+  /* Phones: the mark and the full name do not both fit between the toggle
+     and Order, so the mark stands alone. The name stays for screen readers. */
+  @media (max-width: 55.999em) {
+    .siteheader__brand .siteheader__mark {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 56em) {
+    .siteheader :global(.siteheader__logo) { height: 2.75rem; }
+  }
+  .siteheader__mark {
+    text-align: left;
     color: var(--color-brand);
     /* One line between the toggle and Order down to 360px wide. */
     font-size: clamp(0.8125rem, 3.6vw, 1rem);
