@@ -61,6 +61,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - An ember banner can draw its front flames in the ground of the section below it. That section then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
 - The sections below a textured banner carry texture too, so the banner does not stand apart. They carry the woven bilao, tone-on-tone in each section's own cream (darker cream at 8 to 16% strength), across the full width. (2026-12-13, issue 7)
 - The home page sections carry the same woven bilao. A red band, such as Occasions, carries the footer's darker-red weave. The hero stays plain, and the first weave fades in below it. (2026-12-13, issue 14)
+- Build an inner-page banner with the `PageBanner` component (`band`, `backdrop`, `flames`, `texture`), and each section below it with `PageSection` (`ground: 'cream' | 'toasted'`). With `texture="weave"` on the banner, every `PageSection` on the page carries the woven bilao. Do not copy the banner's flames or weave into a page. (2026-12-14, issue 17)
 - Draw the woven bilao with the `TextureLayer` component, as the first child of the section: `tone="cream"` on cream and toasted cream, `tone="red"` on red, `fadeTop` under a plain section. Do not copy the weave's SVG into a page. (2026-12-14, issue 16)
 - All graphics are flat print shapes, like the flyer. No glows and no gradients.
 
@@ -104,6 +105,7 @@ Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carou
 - A new element takes the same form as its siblings. Before you add a widget or a call to action, look at the neighboring elements and reuse their row, card or tile pattern. Example: "Not sure what size? Ask us on Messenger" is the last row of the FAQ list, not a separate card. (2026-12-13)
 - No in-page navigation that only scrolls (jump chips). If a control does not filter or change what the visitor sees, leave it out. (2026-12-13)
 - Content that opens and closes (steps, FAQ) lets several items stay open. Opening one never closes another, so the page does not jump on phones. (2026-12-13, issue 8)
+- FAQ lists use the `Faq` component: `mode="accordion"` (Menu) or `mode="open"` (Contact), with entries named by their `faq.json` id. Only approved entries render. An extra last row, such as "Not sure what size?", goes in its `after` slot, so it keeps the row format. (2026-12-14, issue 17)
 - Do not hide a page's main content behind tabs or a swipe strip. Most visitors stay on the first tab or stop after a few cards. Show every item's title, as the About page's timeline does. (2026-12-13, issue 8)
 - Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons: do not use `.btn--sm` (38 px) for them.
 - Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.

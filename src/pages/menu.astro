@@ -1,0 +1,188 @@
+---
+/*
+ * Menu (issue 7, layout A): one section per product, its photo beside a
+ * full price table with a Messenger Link per size, then the food FAQ.
+ * Grounds after the red banner: toasted, cream, toasted, then the deep red
+ * final call to action (DESIGN.md, "Backgrounds and rhythm").
+ */
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageBanner from '../components/PageBanner.astro';
+import PageSection from '../components/PageSection.astro';
+import Faq from '../components/Faq.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import menu from '../data/menu.json';
+import site from '../data/site.json';
+import { img } from '../lib/images';
+import { peso, startingPrice, product } from '../lib/format';
+import { messengerFor, messengerForSize } from '../lib/messenger';
+import type { Product } from '../lib/types';
+
+/* Share image: a plain 1200 × 630 crop of the banner's roasting-pit photo
+   (chosen on issue 7). */
+const og = await getImage({
+  src: img('lechon-pit-roasting.jpg'),
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  position: 'center',
+  format: 'jpg',
+});
+
+const products = menu.products as Product[];
+const whole = product('whole-lechon');
+const belly = product('lechon-belly');
+const description = `Prices for whole lechon (from ${peso(startingPrice(whole.sizes))}) and lechon belly \
+(from ${peso(startingPrice(belly.sizes))}) in ${site.location.label}. Order on Messenger.`;
+
+/* The banner already uses the roasting-pit photo, so the whole lechon
+   section shows the finished lechon on the spit instead. The home page
+   keeps menu.json's photo. */
+const photoFor: Record<string, { image: string; alt: string; position?: string }> = {
+  'whole-lechon': {
+    image: 'whole-lechon-spit-roast.jpg',
+    alt: 'Close view of a finished whole lechon on the spit, its skin roasted a deep glossy amber.',
+    /* Portrait photo: in the wide phone frame, keep the head and skin in
+       view rather than the foil below. */
+    position: '50% 30%',
+  },
+};
+---
+
+<Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
+  <PageBanner
+    id="menu"
+    eyebrow="Menu"
+    title="Whole lechon and lechon belly"
+    text={site.shortDescription}
+    band="ember"
+    backdrop="lechon-pit-roasting.jpg"
+    backdropPosition="center 60%"
+    flames="page"
+    texture="weave"
+  />
+
+  {products.map((p, i) => (
+    <PageSection id={p.id} ground={i % 2 === 0 ? 'toasted' : 'cream'} labelledby={`${p.id}-h`}>
+      <div class:list={['prod', i % 2 === 1 && 'prod--flip']}>
+        <figure class="photomount prod__photo">
+          <Image
+            src={img(photoFor[p.id]?.image ?? p.image)}
+            alt={photoFor[p.id]?.alt ?? p.imageAlt}
+            style={photoFor[p.id]?.position && `object-position: ${photoFor[p.id]!.position}`}
+            widths={[480, 720, 960]}
+            width={960}
+            sizes="(min-width: 56em) 30rem, 92vw"
+            format="webp"
+            loading="lazy"
+          />
+        </figure>
+
+        <div class="prod__body">
+          <h2 class="h2" id={`${p.id}-h`}>{p.name}</h2>
+          <p class="prod__desc">{p.description}</p>
+          <p class="badgerow">
+            <span class="prod__basis">{p.weightBasisLabel}</span>
+            {p.freebie && <span class="freebie">{p.freebie}</span>}
+          </p>
+
+          <table class="prices">
+            <caption class="visually-hidden">{p.name} sizes and prices</caption>
+            <thead>
+              <tr>
+                <th scope="col">Size</th>
+                <th scope="col">Serves</th>
+                <th scope="col">Price</th>
+                <th scope="col"><span class="visually-hidden">Order</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.sizes.map((s) => (
+                <tr>
+                  <th scope="row">{s.weightLabel}</th>
+                  <td>{s.servesLabel}</td>
+                  <td class="prices__price">{peso(s.price)}</td>
+                  <td class="prices__act">
+                    <a class="btn btn--primary" target="_blank" rel="noopener" href={messengerForSize(p, s)}>
+                      Order<span class="visually-hidden"> {s.weightLabel} {p.name.toLowerCase()}</span>
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </PageSection>
+  ))}
+
+  <PageSection id="faq" ground="toasted" labelledby="faq-h">
+    <h2 class="h2 faqhead" id="faq-h">Questions about the food</h2>
+    <Faq ids={['sizing', 'weight-basis', 'whats-included']} mode="accordion">
+      <Fragment slot="after">
+        <span>Not sure what size?</span>
+        <a class="btn btn--ghost" target="_blank" rel="noopener" href={messengerFor('sizing')}>Ask us on Messenger</a>
+      </Fragment>
+    </Faq>
+  </PageSection>
+
+  <FinalCTA />
+</Base>
+
+<style>
+  /* ---- Product: photo | text and table ---- */
+  .prod { display: grid; gap: var(--space-8); }
+  .prod__photo :global(img) { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  /* Desktop: the photo fills the row, and the row's height comes from the
+     text column alone (the image is out of flow, so it cannot stretch it). */
+  @media (min-width: 56em) {
+    .prod { grid-template-columns: 5fr 6fr; gap: var(--space-12); }
+    .prod--flip .prod__photo { order: 2; }
+    .prod__photo { position: relative; min-height: 18rem; }
+    .prod__photo :global(img) {
+      position: absolute;
+      inset: 0.6rem;
+      width: calc(100% - 1.2rem);
+      height: calc(100% - 1.2rem);
+      aspect-ratio: auto;
+    }
+  }
+  .prod__desc { margin-top: var(--space-3); color: var(--color-text-muted); max-width: var(--prose-max); }
+  .prod .badgerow { margin-top: var(--space-4); }
+  .prod__basis {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Food FAQ, centered ---- */
+  .faqhead { margin-bottom: var(--space-8); text-align: center; }
+
+  /* ---- Price table: size, serves, price, order ---- */
+  .prices {
+    width: 100%;
+    margin-top: var(--space-6);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .prices thead th {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    text-align: left;
+    padding-bottom: var(--space-2);
+  }
+  .prices tbody tr { border-top: 1px solid var(--color-border); }
+  .prices th[scope='row'],
+  .prices td { padding-block: var(--space-3); padding-right: var(--space-3); }
+  .prices th[scope='row'] { text-align: left; font-family: var(--font-display); font-size: var(--text-lg); }
+  .prices__price { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); }
+  .prices td.prices__act { text-align: right; padding-right: 0; }
+  /* A full-height button (--tap-min, DESIGN.md), narrower so four columns
+     fit on a 320 px phone. */
+  .prices__act .btn { padding-inline: var(--space-4); }
+</style>
