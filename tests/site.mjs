@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { brotliDecompressSync } from 'node:zlib';
 
 /** Absolute path of the build output. */
 export const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -64,13 +65,124 @@ export function distFiles() {
  * counts wherever the build puts it.
  */
 export function pageCssRules(route) {
+  return cssRules(pageCss(route));
+}
+
+/** The CSS text a page applies: its <style> blocks, then its own linked stylesheets. */
+function pageCss(route) {
   const html = readFileSync(pageFile(route), 'utf8');
   const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
   const linked = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map((m) => attrs(m[0]))
     .filter(isScreenStylesheet)
     .map((a) => readDist(decodeURIComponent(new URL(a.href, SITE_URL).pathname)));
-  return cssRules([...inline, ...linked].join('\n'));
+  return [...inline, ...linked].join('\n');
+}
+
+/**
+ * The @font-face rules a page applies, in source order, as
+ * { family, style, src, ranges }: `src` is the first url() path and `ranges`
+ * the unicode-range as [first, last] code point pairs (all of Unicode when
+ * the rule has no unicode-range).
+ */
+export function pageFontFaces(route) {
+  const css = pageCss(route).replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
+    const decls = Object.fromEntries(
+      m[1].split(';').filter((d) => d.includes(':')).map((d) => {
+        const i = d.indexOf(':');
+        return [d.slice(0, i).trim().toLowerCase(), d.slice(i + 1).trim()];
+      })
+    );
+    const ranges = (decls['unicode-range'] ?? 'U+0-10FFFF').split(',').map((r) => {
+      const [first, last = first] = r.trim().replace(/^U\+/i, '').split('-');
+      return [parseInt(first, 16), parseInt(last, 16)];
+    });
+    return {
+      family: decls['font-family'].replace(/^['"]|['"]$/g, ''),
+      style: decls['font-style'] ?? 'normal',
+      src: decls.src.match(/url\(\s*['"]?([^'")]+)/)[1],
+      ranges,
+    };
+  });
+}
+
+// WOFF2 table tags by their index in the table directory (WOFF2 spec, 5.1).
+const WOFF2_TAGS = ['cmap', 'head', 'hhea', 'hmtx', 'maxp', 'name', 'OS/2', 'post', 'cvt ', 'fpgm', 'glyf', 'loca', 'prep', 'CFF ', 'VORG', 'EBDT', 'EBLC', 'gasp', 'hdmx', 'kern', 'LTSH', 'PCLT', 'VDMX', 'vhea', 'vmtx', 'BASE', 'GDEF', 'GPOS', 'GSUB', 'EBSC', 'JSTF', 'MATH', 'CBDT', 'CBLC', 'COLR', 'CPAL', 'SVG ', 'sbix', 'acnt', 'avar', 'bdat', 'bloc', 'bsln', 'cvar', 'fdsc', 'feat', 'fmtx', 'fvar', 'gvar', 'hsty', 'just', 'lcar', 'mort', 'morx', 'opbd', 'prop', 'trak', 'Zapf', 'Silf', 'Glat', 'Gloc', 'Feat', 'Sill'];
+
+/**
+ * True when the WOFF2 font at a site path ('/fonts/x.woff2') maps the
+ * character to a glyph in its cmap table (formats 4 and 12).
+ */
+export function fontHasChar(path, char) {
+  const file = readFileSync(join(DIST, decodeURIComponent(path)));
+  if (file.toString('latin1', 0, 4) !== 'wOF2') throw new Error(`${path} is not a WOFF2 file`);
+  const numTables = file.readUInt16BE(12);
+  let pos = 48;
+  const base128 = () => {
+    let value = 0;
+    for (;;) {
+      const byte = file[pos++];
+      value = value * 128 + (byte & 0x7f);
+      if (!(byte & 0x80)) return value;
+    }
+  };
+  // The tables sit one after another in one Brotli stream, in directory order.
+  let offset = 0;
+  let cmap;
+  for (let i = 0; i < numTables; i++) {
+    const flags = file[pos++];
+    let tag = WOFF2_TAGS[flags & 0x3f];
+    if ((flags & 0x3f) === 63) {
+      tag = file.toString('latin1', pos, pos + 4);
+      pos += 4;
+    }
+    const version = flags >> 6;
+    const origLength = base128();
+    const transformed = tag === 'glyf' || tag === 'loca' ? version === 0 : version !== 0;
+    const length = transformed ? base128() : origLength;
+    if (tag === 'cmap') cmap = { offset, length };
+    offset += length;
+  }
+  if (!cmap) return false;
+  const data = brotliDecompressSync(file.subarray(pos, pos + file.readUInt32BE(20)));
+  return cmapHas(data.subarray(cmap.offset, cmap.offset + cmap.length), char.codePointAt(0));
+}
+
+/** True when a cmap table's Unicode subtables map the code point to a glyph. */
+function cmapHas(cmap, cp) {
+  for (let i = 0; i < cmap.readUInt16BE(2); i++) {
+    const rec = 4 + i * 8;
+    const platform = cmap.readUInt16BE(rec);
+    const encoding = cmap.readUInt16BE(rec + 2);
+    if (!(platform === 0 || (platform === 3 && (encoding === 1 || encoding === 10)))) continue;
+    const t = cmap.subarray(cmap.readUInt32BE(rec + 4));
+    const format = t.readUInt16BE(0);
+    if (format === 4) {
+      const segs = t.readUInt16BE(6) / 2;
+      for (let s = 0; s < segs; s++) {
+        const end = t.readUInt16BE(14 + s * 2);
+        const start = t.readUInt16BE(16 + segs * 2 + s * 2);
+        if (cp < start || cp > end) continue;
+        const deltaAt = 16 + segs * 4 + s * 2;
+        const rangeAt = 16 + segs * 6 + s * 2;
+        const delta = t.readUInt16BE(deltaAt);
+        const rangeOffset = t.readUInt16BE(rangeAt);
+        let glyph = (cp + delta) & 0xffff;
+        if (rangeOffset) {
+          glyph = t.readUInt16BE(rangeAt + rangeOffset + (cp - start) * 2);
+          if (glyph) glyph = (glyph + delta) & 0xffff;
+        }
+        if (glyph) return true;
+      }
+    } else if (format === 12) {
+      for (let g = 0; g < t.readUInt32BE(12); g++) {
+        const at = 16 + g * 12;
+        if (cp >= t.readUInt32BE(at) && cp <= t.readUInt32BE(at + 4)) return true;
+      }
+    }
+  }
+  return false;
 }
 
 /** True when a <link> loads one of the site's own stylesheets for the screen. */
