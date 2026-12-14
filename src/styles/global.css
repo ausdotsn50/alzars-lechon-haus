@@ -150,11 +150,14 @@ h1, h2, h3, h4 {
   gap: var(--space-2);
   font-family: var(--font-body);
   font-weight: var(--weight-bold);
+  /* --btn-h in tokens.css counts on this font size and line height
+     (issue 44). */
   font-size: var(--text-base);
+  line-height: var(--leading-normal);
   min-height: var(--tap-min);
-  padding: 0.7rem 1.4rem;
+  padding: var(--btn-pad-y) 1.4rem;
   border-radius: var(--radius-pill);
-  border: 2px solid transparent;
+  border: var(--btn-border) solid transparent;
   text-decoration: none;
   cursor: pointer;
   transition: var(--transition);
@@ -184,7 +187,7 @@ h1, h2, h3, h4 {
   border-color: rgb(255 255 255 / 0.55);
 }
 /* Smaller text and padding where space is tight (the desktop header's
-   Order button). It keeps the .btn height: --tap-min. */
+   Order button). It is --tap-min (44px) tall, where a full .btn is --btn-h. */
 .btn--compact { font-size: var(--text-sm); padding: var(--space-2) var(--space-4); }
 
 /* ---------- lead-time badge ----------

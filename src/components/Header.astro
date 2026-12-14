@@ -230,25 +230,34 @@ const isCurrent = (href: string) =>
 
   /* Phones: the order bar, fixed to the bottom of the screen. It sits
      outside the header, because the header slides away on scroll and a
-     fixed child would slide with it. The body gets the bar's height (44px
-     button, padding and rule) as bottom padding, so the bar never covers the
-     end of the footer. */
+     fixed child would slide with it. The body gets the bar's height as
+     bottom padding, so the bar never covers the end of the footer. The
+     script below measures the bar into --orderbar-h, because with large
+     text the label wraps and the bar grows (issue 44). Until it runs, the
+     padding counts a one-line label. */
+  :global(body) {
+    --orderbar-pad: var(--space-2);
+    --orderbar-rule: 1px;
+  }
   .orderbar {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 40;
-    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    padding: var(--orderbar-pad) var(--gutter) calc(var(--orderbar-pad) + env(safe-area-inset-bottom, 0px));
     background: var(--color-bg);
-    border-top: 1px solid var(--color-border);
+    border-top: var(--orderbar-rule) solid var(--color-border);
     /* Stays still while the page above it cross-fades. */
     view-transition-name: order-bar;
   }
   .orderbar .btn { width: 100%; text-decoration: none; }
   @media (width < 56em) {
     :global(body) {
-      padding-bottom: calc(var(--tap-min) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: var(
+        --orderbar-h,
+        calc(var(--btn-h) + 2 * var(--orderbar-pad) + var(--orderbar-rule) + env(safe-area-inset-bottom, 0px))
+      );
     }
   }
 
@@ -348,5 +357,15 @@ const isCurrent = (href: string) =>
     );
     header.addEventListener('focusin', () => (header.dataset.hidden = 'false'));
     update();
+  }
+
+  /* The body's bottom padding follows the order bar's height, also when
+     the label wraps with large text (issue 44). From 56em the bar is
+     hidden and the padding rule does not apply. */
+  const orderbar = document.querySelector<HTMLElement>('.orderbar');
+  if (orderbar) {
+    new ResizeObserver(() => {
+      document.body.style.setProperty('--orderbar-h', `${orderbar.getBoundingClientRect().height}px`);
+    }).observe(orderbar);
   }
 </script>
