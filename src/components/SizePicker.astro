@@ -272,6 +272,16 @@ const products = menu.products as Product[];
     outline-offset: 2px;
   }
 
+  /* Compact size buttons (issue #42). Below 340px, five buttons with "kg"
+     do not fit in one row with the normal spacing. The card, its body and
+     the row give up side room instead: the buttons stay in one row, 44px
+     tall, with their text size and "kg". From 340px up, nothing changes. */
+  @media (max-width: 21.249em) {
+    .pcard { padding-inline: var(--space-2); }
+    .pcard__body { padding-inline: var(--space-2); }
+    .sizes { column-gap: var(--space-1); }
+  }
+
   .sizes__panel {
     grid-row: 2 / 4;
     grid-column: 1 / -1;
