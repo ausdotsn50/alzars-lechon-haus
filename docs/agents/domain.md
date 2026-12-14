@@ -1,14 +1,14 @@
 # Domain Docs
 
-This file tells the engineering skills how to read this repo's domain documentation. They read it before they explore the codebase.
+When the engineering skills explore the codebase, this file tells them how to read this repo's domain documentation.
 
 ## Before exploring, read these
 
 - **`GLOSSARY.md`** at the repo root, or
 - **`GLOSSARY-MAP.md`**: if the repo root has this file, it points at one `GLOSSARY.md` per context. Read each one that is relevant to the topic.
-- **`docs/adr/`**: read the ADRs that touch the area of your next task. In multi-context repos, also read `src/<context>/docs/adr/` for context-scoped decisions.
+- **`docs/adr/`**: read the ADRs that touch the area of your next task. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
 
-If any of these files do not exist, **proceed silently**. Do not flag their absence, and do not suggest that the user creates them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily. It writes a file only after a term or a decision is resolved.
+If any of these files do not exist, **proceed silently**. Do not flag their absence, and do not suggest creating them upfront. When a term or a decision gets resolved, the `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily.
 
 ## File structure
 
@@ -40,7 +40,7 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept, use the term that `GLOSSARY.md` defines. This applies in an issue title, a refactor proposal, a hypothesis and a test name. Do not drift to synonyms that the glossary tells you to avoid.
+When your output names a domain concept, use the term that `GLOSSARY.md` defines. Examples of such output are an issue title, a refactor proposal, a hypothesis or a test name. Do not drift to synonyms that the glossary tells you to avoid.
 
 If the concept that you need is not in the glossary yet, treat that as a signal. Either you are inventing language that the project does not use (reconsider), or the glossary has a real gap (note it for `/domain-modeling`).
 

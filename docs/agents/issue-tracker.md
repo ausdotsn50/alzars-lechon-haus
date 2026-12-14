@@ -12,12 +12,12 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (it counts only open blockers, and a count of 0 means that the ticket is startable). `gh issue view <n> --json blockedBy` also lists closed blockers, so filter it: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Pending question**: a question can block new work, such as a proposed ticket, a split or a scope call. Put such a question on the tracker at the time that you ask it. File the issue with the `needs-info` label and the question in its body, then ask in chat. A question asked only in chat is lost at `/clear`.
+- **Pending question**: some questions block new work, for example a question about a proposed ticket, a split or a scope call. Put such a question on the tracker at the time that you ask it. File the issue with the `needs-info` label and the question in its body, then ask in chat. A question asked only in chat is lost at `/clear`.
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 
 Infer the repo from `git remote -v`. When `gh` runs inside a clone, it does this automatically.
 
-File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, `gh` can default to the upstream parent. So before the first `gh issue create` of a session, run `gh repo view --json nameWithOwner` to see the target. If the target is not the user's repo, ask the user to approve it.
+File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, `gh` can default to the upstream parent. So before the first `gh issue create` of a session, run `gh repo view --json nameWithOwner` to see the target. If the target is not the user's repo, ask the user to confirm that target before you file.
 
 ## Pull requests as a triage surface
 
@@ -44,7 +44,7 @@ Read it as in **Read an issue** above.
 Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
 
 - **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
-- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). If sub-issues are not enabled, add the child to a task list in the map body. Also put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
+- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). If sub-issues are not enabled, add the child to a task list in the map body. In that case, also put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
 - **Blocking**: see **Blocking** under Conventions.
 - **Frontier query**: list the map's open sub-issues with no assignee and no open blocker, in map order. The first one wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
