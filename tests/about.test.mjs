@@ -1,4 +1,4 @@
-// The About page (issue #19): the owner's story, the crew, how the lechon
+// The About page (issue #19): the family's story, behind the scenes, how the lechon
 // is roasted, its own share image, and the links that lead to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,36 +52,40 @@ function sectionByHeading(html, heading) {
   return '';
 }
 
-test('Our story: the heading leads, the owner photo follows it, and the name signs after the story', () => {
+test('Our story: the heading leads, the family portrait follows it above the text, and the family signs after the story', () => {
   const story = sectionByHeading(loadPage('/about/').html, 'Our story');
   assert.ok(story, 'no "Our story" section');
   const heading = story.search(/<h2\b/i);
   const photo = story.search(/<img\b/i);
-  assert.ok(photo > heading, 'the owner photo comes before the heading');
+  const firstParagraph = story.search(/<p\b/i);
+  assert.ok(photo > heading, 'the family portrait comes before the heading');
+  assert.ok(photo < firstParagraph, 'the family portrait is not above the story text');
+  assert.match(parsePage(story).images[0].alt, /Almazan-Zartiga family/, 'the story photo is not the family portrait');
   const text = textOf(story);
-  const lastParagraph = text.indexOf('a short closing line about the town');
-  const name = text.indexOf("Owner's name");
+  const lastParagraph = text.indexOf('thank you for making us part of your celebrations');
+  const name = text.lastIndexOf('The Almazan-Zartiga family');
   assert.ok(lastParagraph > 0, 'no story text');
-  assert.ok(name > lastParagraph, "the owner's name is not after the story");
-  assert.doesNotMatch(decodeEntities(story), /<h[1-6][^>]*>[^<]*Owner's name/i, "the owner's name is a heading, not a signature");
+  assert.ok(name > lastParagraph, 'the family name does not sign after the story');
+  assert.doesNotMatch(decodeEntities(story), /<h[1-6][^>]*>[^<]*Almazan-Zartiga/i, 'the family name is a heading, not a signature');
 });
 
-/* The two crew photos the owner has cleared (issue 8). The other two show
-   faces and wait for the owner's consent; the site ships without them
-   (user decision on issue 19, 2026-12-14). */
-const CLEARED_CREW = [
-  "Two of the Alzar's family wrapping a whole lechon in yellow paper and cardboard for delivery.",
-  'The crew beside three freshly roasted rolls of lechon belly.',
+/* Behind the scenes: the four photos the family chose (2026-12-14).
+   Faces shown are family only. */
+const BEHIND_THE_SCENES = [
+  'Father and son wrapping a whole lechon in yellow paper and cardboard for a fiesta.',
+  'The father preparing pork bellies for New Year, with bundles of lemongrass on the table.',
+  'A whole lechon just off the fire, held up on its spit over foil.',
+  'Strapping the box shut around a whole lechon for delivery.',
 ];
 
-test('The crew: with consent off, it shows the two cleared photos and nothing else', () => {
-  const crew = sectionByHeading(loadPage('/about/').html, 'The crew');
-  assert.ok(crew, 'no "The crew" section');
-  const alts = parsePage(crew).images.map((i) => i.alt);
-  assert.deepEqual(alts, CLEARED_CREW);
+test('Behind the scenes: it shows the four chosen photos and nothing else', () => {
+  const section = sectionByHeading(loadPage('/about/').html, 'Behind the scenes');
+  assert.ok(section, 'no "Behind the scenes" section');
+  const alts = parsePage(section).images.map((i) => i.alt);
+  assert.deepEqual(alts, BEHIND_THE_SCENES);
 });
 
-test('The crew: no consent placeholder or raw file name reaches the page', () => {
+test('Behind the scenes: no consent placeholder or raw file name reaches the page', () => {
   const { html, text } = loadPage('/about/');
   assert.ok(!/waits for consent/i.test(text), 'a "Waits for consent" tile is on the page');
   assert.ok(!/photo to come/i.test(decodeEntities(html)), 'a placeholder tile label is on the page');
@@ -119,9 +123,9 @@ test('How we roast: several steps can stay open at the same time', () => {
   for (const s of steps) assert.equal(s.attrs.name, undefined, `${s.summary} has name="${s.attrs.name}"`);
 });
 
-test('About sections run Our story (toasted), The crew (cream), How we roast (toasted)', () => {
+test('About sections run Our story (toasted), Behind the scenes (cream), How we roast (toasted)', () => {
   const { html } = loadPage('/about/');
-  const grounds = ['Our story', 'The crew', 'How we roast'].map((h) => {
+  const grounds = ['Our story', 'Behind the scenes', 'How we roast'].map((h) => {
     const open = sectionByHeading(html, h).match(/^<section\b[^>]*>/i)?.[0] ?? '';
     return /\bband--sunken\b/.test(open) ? 'toasted' : 'cream';
   });

@@ -7,9 +7,9 @@
  */
 import site from '../data/site.json';
 
-/* Placeholder: the owner has not sent the QR yet (issue 14). Swap the file
-   in public/ when it arrives. */
-const qr = { src: '/gcash-qr-placeholder.svg', width: 600, height: 600 };
+/* The owner's GCash QR, cropped to the square code from the GCash app's
+   "My QR Code" screen (the masked name is printed below it instead). */
+const qr = { src: '/gcash-qr.png', width: 600, height: 600 };
 const name = site.payment.qrAccountNameMasked;
 ---
 
@@ -23,7 +23,7 @@ const name = site.payment.qrAccountNameMasked;
   </p>
   <div class="qr__acts">
     <a class="btn btn--ghost" href={qr.src} target="_blank" rel="noopener">Open full size</a>
-    <a class="btn btn--ghost" href={qr.src} download="alzars-gcash-qr">Save QR</a>
+    <a class="btn btn--ghost" href={qr.src} download="alzars-gcash-qr.png">Save QR</a>
   </div>
 </div>
 

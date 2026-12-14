@@ -46,7 +46,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - Next to a dark band (a red banner, the final call to action), use toasted cream, not plain cream. The page then eases from dark to light and back. Example: the Menu page runs red, toasted, cream, toasted, deep red. (2026-12-13, issue 7)
 - Inside a toasted band the surface pair flips, so cards and buttons stay visible. Components use `--surface` and `--surface-2` for their own fills, not the raw background tokens.
 - Food photos always sit on cream or a white mount (`.photomount`), never directly on red. The red and the photos are close in hue.
-- If a section can lose its content, plan its fallback so the grounds keep their order. Example: the About page's crew section keeps its two cleared photos, side by side, if the owner never consents to the photos with faces. (2026-12-13, issue 8)
+- If a section can lose its content, plan its fallback so the grounds keep their order. Example: the About page's Behind the scenes section keeps its two photos without faces if the family ever withdraws consent for the photos with faces. (2026-12-13, issue 8; updated 2026-12-14)
 
 ### Banners
 
@@ -89,6 +89,15 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - A logo is never put beside text, because matching heights makes it too small to read. Center it above the text instead.
 - Do not add or pad text to make an image fit.
 
+### Group photos
+
+- A photo where every person must show, such as the family portrait, is never cropped beside text. It runs full width above its text, at most 48rem, in its own shape. (2026-12-14)
+- Photos with faces show only family members, the people in the family portrait. Crop anyone else out, or leave the photo out. (2026-12-14)
+
+### Tile grids
+
+- A grid of photo tiles whose last row is not full centers that row. Do not leave tiles hanging at the left. (2026-12-14)
+
 ### Alignment
 
 - Groups that sit side by side are anchored to the top, level with the neighboring columns. Do not center them vertically.
@@ -98,7 +107,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carousels and accordions. The review is on issue 8.
 
 - A heading leads its section. Nothing with weight sits above it: a name, a caption or a photo comes after the heading. A person's name under their story is a signature in body type, not display type. (2026-12-13, issue 8)
-- Sections that answer the same question sit next to each other. Example: the About page runs Our story, The crew, How we roast, so the two "who" sections are together and the roast photos lead into the order call. (2026-12-13, issue 8)
+- Sections that answer the same question sit next to each other. Example: the About page runs Our story, Behind the scenes, How we roast, so the two "who" sections are together and the roast photos lead into the order call. (2026-12-13, issue 8)
 
 ## 5. Components
 

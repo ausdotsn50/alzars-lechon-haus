@@ -1,28 +1,32 @@
 /*
- * Placeholder text and photos for the About page (issue 8, variant D). No
- * About copy exists yet ("What goes on each page", issue 4): every line
- * here stands in for the owner's own words. Keep it word for word until
- * the copywriting step.
+ * Text and photos for the About page (issue 8, variant D). The copy was
+ * drafted from the family's own account and approved on 2026-12-14: the
+ * Almazan-Zartiga family started at Christmas 2025, as a simple business
+ * for some extra income, and a year later roasts for suki. State only what
+ * the family has told us.
  */
 
 export const banner = {
   eyebrow: 'About',
   title: 'The people behind the fire',
-  text: 'Placeholder: one line that says who we are and where we roast.',
+  text: 'The Almazan-Zartiga family, roasting lechon over uling in Allen, Northern Samar.',
 };
 
 export const story = {
   heading: 'Our story',
   paragraphs: [
-    'Placeholder: how Alzar\'s Lechon Haus started, and who started it. Two or three sentences in the owner\'s own words.',
-    'Placeholder: why we roast over wood and charcoal, and what the family does differently. This paragraph is about as long as the first one.',
-    'Placeholder: a short closing line about the town and the people we cook for.',
+    "Alzar's Lechon Haus is a local, family-owned lechon business in Allen, Northern Samar. It was started by the Almazan-Zartiga family, from the same town, during Christmas 2025.",
+    'We wanted a simple business that could bring in some income for the family, so we roasted lechon the way it is done here: over wood and charcoal, fresh for each order.',
+    'Since then, we have served lechon for Christmas, New Year, birthdays and fiestas in barangays all around Allen, Victoria and nearby towns. Today, we continue to roast every order the same way.',
+    'To our suki and to every family who has trusted us with their handaan: thank you for making us part of your celebrations.',
   ],
-  owner: {
-    name: 'Owner\'s name',
-    role: 'Owner and roaster',
-    image: 'owner-avatar.jpg',
-    alt: 'The owner of Alzar\'s Lechon Haus stuffing a pork belly with lemongrass at an outdoor table.',
+  /* The family portrait runs the full width above the text, in its own
+     landscape shape, so all six of us show on every screen. */
+  family: {
+    name: 'The Almazan-Zartiga family',
+    role: 'Owners and roasters',
+    image: 'almazan-zartiga-family.jpg',
+    alt: 'The Almazan-Zartiga family, six of us in white shirts, smiling together for a family portrait.',
   },
 };
 
@@ -37,35 +41,42 @@ export interface PersonPhoto {
 }
 
 /*
- * The consent switch. While false, the crew shows only the two cleared
- * photos, side by side (decided on issue 19, 2026-12-14). Setting it to
- * true alone changes nothing on the page. To show all four tiles, once the
- * owner consents to the photos with faces:
- *   1. add the two photos to src/assets/images,
- *   2. set `image` on the two `hasFaces` entries below to their file names,
- *   3. set `crewConsent` to true.
+ * The consent switch. The family agreed on 2026-12-14 to show their faces.
+ * A tile still shows only with its photo in the build. If consent is ever
+ * withdrawn, set this to false: every `hasFaces` tile leaves the page.
  */
-export const crewConsent = false;
+export const crewConsent = true;
 
-/* Two cleared photos and two with faces that wait for consent. */
+/* Behind the scenes: the work that goes into an order, four photos
+   chosen by the family on 2026-12-14. Faces shown are family only (the people in the
+   family portrait); any other face is cropped out. Hands and bodies with
+   no face may stay. */
 export const crew: PersonPhoto[] = [
   {
     image: 'lechon-packed-for-delivery.jpg',
-    alt: "Two of the Alzar's family wrapping a whole lechon in yellow paper and cardboard for delivery.",
+    alt: 'Father and son wrapping a whole lechon in yellow paper and cardboard for a fiesta.',
+    hasFaces: true,
     position: '50% 40%',
   },
   {
-    image: 'lechon-belly-rolls-on-cardboard.jpg',
-    alt: 'The crew beside three freshly roasted rolls of lechon belly.',
-    position: '50% 45%',
+    image: 'new-year-belly-prep.jpg',
+    alt: 'The father preparing pork bellies for New Year, with bundles of lemongrass on the table.',
+    hasFaces: true,
+    position: '50% 35%',
   },
-  // Photo to add: new-year_lechon-belly-prep_HAS-FACE.jpeg
-  { alt: 'The family preparing lechon belly for New Year.', hasFaces: true },
-  // Photo to add: fiesta_packaging-lechon_HAS-FACES.jpeg
-  { alt: 'The crew packing lechon for a fiesta.', hasFaces: true },
+  {
+    image: 'whole-lechon-spit-roast.jpg',
+    alt: 'A whole lechon just off the fire, held up on its spit over foil.',
+    position: '50% 35%',
+  },
+  {
+    image: 'strapping-the-box.jpg',
+    alt: 'Strapping the box shut around a whole lechon for delivery.',
+    position: '50% 40%',
+  },
 ];
 
-/* The crew tiles that reach the page: every tile with its photo in the
+/* The Behind the scenes tiles that reach the page: every tile with its photo in the
    build, and the photos with faces only with consent. */
 export function crewToShow(photos: PersonPhoto[], consent: boolean): PersonPhoto[] {
   return photos.filter((p) => p.image && (consent || !p.hasFaces));
@@ -82,41 +93,43 @@ export interface Step {
   position?: string;
 }
 
-/* The crew takes the family packing photo, so the Pack step shows the
-   lechon going into its box. */
+/* The four roast steps, with the photos the family chose (2026-12-14).
+   The Prep and Pack photos also appear in Behind the scenes. The Roast
+   photo is a still from the family's video of the belly in the pit. */
 export const steps: Step[] = [
   {
     id: 'prep',
     label: 'Prep',
     title: 'Seasoned the day before',
-    text: 'Placeholder: how the belly and the whole pig are seasoned and stuffed, and how long they rest before the roast.',
-    image: 'lechon-belly-raw-marinated.jpg',
-    alt: 'Three raw pork bellies on a table, spread with garlic and spices, each with a bundle of lemongrass.',
-    position: '50% 40%',
+    text: 'We season each pork belly and whole pig with garlic and spices, stuff it with lemongrass, and let it rest overnight.',
+    image: 'new-year-belly-prep.jpg',
+    alt: 'The father pricking a pork belly before seasoning, with bundles of lemongrass beside it.',
+    position: '50% 10%',
   },
   {
     id: 'roast',
     label: 'Roast',
     title: 'Hours over the coals',
-    text: 'Placeholder: the roast itself, turned by hand on the spit over wood and charcoal until the skin crackles.',
-    image: 'lechon-on-spit-over-coals.jpg',
-    alt: 'A whole lechon turning on a spit over glowing coals in a block-walled pit, smoke rising behind it.',
+    text: 'The lechon turns on a spit over wood and charcoal for hours, until the skin is crisp and glassy.',
+    image: 'lechon-belly-roasting-in-pit.jpg',
+    alt: 'Lechon belly rolls on a spit, roasting over the flames of the pit.',
+    position: '50% 40%',
   },
   {
     id: 'ready',
     label: 'Ready',
     title: 'Off the spit, glossy and hot',
-    text: 'Placeholder: how we know it is done, and what we check before it leaves the pit.',
-    image: 'whole-lechon-at-night-event.jpg',
-    alt: 'A whole lechon on its spit at an evening celebration, skin shining under the lights.',
+    text: 'When the skin crackles and the meat is cooked through, it comes off the spit and goes straight to packing.',
+    image: 'lechon-on-spit-over-coals.jpg',
+    alt: 'A whole lechon on its spit over glowing coals in a block-walled pit, its skin roasted gold.',
   },
   {
     id: 'pack',
     label: 'Pack',
     title: 'Packed for your table',
-    text: 'Placeholder: how the order is packed, and how it reaches you in Allen.',
-    image: 'whole-lechon-boxed.jpg',
-    alt: 'A whole lechon, roasted a deep glossy brown, being laid into a long cardboard box.',
+    text: 'We wrap it in paper, box it, and deliver it free within Allen on the date you booked.',
+    image: 'lechon-packed-for-delivery.jpg',
+    alt: 'Father and son wrapping a whole lechon in yellow paper and cardboard for delivery.',
     position: '50% 45%',
   },
 ];

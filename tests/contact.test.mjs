@@ -39,8 +39,8 @@ test('the main Contact button carries the order Order Message', () => {
   assert.equal(main.attrs.target, '_blank', 'desktop opens Messenger in a new tab');
 });
 
-/* The QR stays the placeholder until the owner sends the code (issue #14). */
-const QR = '/gcash-qr-placeholder.svg';
+/* The owner's GCash QR (sent 2026-12-14). */
+const QR = '/gcash-qr.png';
 const VOID = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
 /** Opening tags of the elements that enclose the given offset in the HTML. */

@@ -29,14 +29,15 @@ export function img(filename: string): ImageMetadata {
 }
 
 /** A page's share image (og:image): a plain 1200 × 630 crop of one of its
- *  photos, by filename. Returns the built file's site path. */
-export async function shareImage(filename: string): Promise<string> {
+ *  photos, by filename. `position` moves the crop ('top', 'bottom', …) to
+ *  keep something out of the frame. Returns the built file's site path. */
+export async function shareImage(filename: string, position = 'center'): Promise<string> {
   const og = await getImage({
     src: img(filename),
     width: 1200,
     height: 630,
     fit: 'cover',
-    position: 'center',
+    position,
     format: 'jpg',
   });
   return og.src;
