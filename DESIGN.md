@@ -106,6 +106,7 @@ Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carou
 - No in-page navigation that only scrolls (jump chips). If a control does not filter or change what the visitor sees, leave it out. (2026-12-13)
 - Content that opens and closes (steps, FAQ) lets several items stay open. Opening one never closes another, so the page does not jump on phones. (2026-12-13, issue 8)
 - FAQ lists use the `Faq` component: `mode="accordion"` (Menu) or `mode="open"` (Contact), with entries named by their `faq.json` id. Only approved entries render. An extra last row, such as "Not sure what size?", goes in its `after` slot, so it keeps the row format. (2026-12-14, issue 17)
+- A part that script folds, such as the Contact QR card behind its confirm tick, is in the built HTML and shows when no script runs. The script hides it; the markup never does. (2026-12-14, issue 20)
 - Do not hide a page's main content behind tabs or a swipe strip. Most visitors stay on the first tab or stop after a few cards. Show every item's title, as the About page's timeline does. (2026-12-13, issue 8)
 - Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons: do not use `.btn--sm` (38 px) for them.
 - Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.
