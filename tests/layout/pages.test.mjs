@@ -3,21 +3,30 @@
 // 320px to 1440px. At each width the page must follow four rules:
 //
 // 1. The page never scrolls sideways.
-// 2. No text spills out of its box. Text that cannot wrap (white-space:
-//    nowrap) must also fit when it is 2px wider, so that small text-width
-//    differences between Chrome and Safari do not spill it. A box that
-//    grows with its text passes. A chip in a grid column does not grow.
+// 2. No text spills out of its box. The text must also fit when it is 2px
+//    wider, so that small text-width differences between Chrome and Safari
+//    do not spill it. For text that cannot wrap (white-space: nowrap), the
+//    whole line is 2px wider. For text that wraps, its longest word is,
+//    because a word cannot wrap. A box that grows with its text passes. A
+//    chip in a grid column does not grow.
 // 3. Every link and button is at least 44px tall (--tap-min, DESIGN.md).
 //    So is the label of a radio button or a check box, which is the part a
 //    visitor taps.
 // 4. Nothing hides under the header at the top of the page. On phones, the
 //    page ends above the order bar (DESIGN.md, issue #40).
 import { describe, test } from 'node:test';
-import assert from 'node:assert/strict';
-import { openTab, PAGES, report, widths } from './browser.mjs';
+import { assertNoFailures, PAGES, widths, withTab } from './browser.mjs';
 
 const TAP_MIN_PX = 44;
 const SPARE_PX = 2;
+
+/** The rules, by the key that measure() files each failure under, with their test names. */
+const RULES = {
+  sideways: 'never scrolls sideways',
+  spills: `no text spills out of its box, and text ${SPARE_PX}px wider still fits`,
+  taps: `every link and button is at least ${TAP_MIN_PX}px tall`,
+  covered: 'nothing hides under the header or the order bar',
+};
 
 /* Below 56em the home size picker shows one card at a time. A second pass
    picks the lechon belly card, so its chips are measured too. */
@@ -46,7 +55,7 @@ function prepare() {
 }
 
 /** In the page: measure the four rules at the current width. */
-async function measure(spare, tapMin) {
+async function measure(rules, spare, tapMin) {
   const clippedCache = new Map();
   // Text for screen readers only (.visually-hidden) sits in a clipped box.
   const clipped = (el) => {
@@ -74,7 +83,7 @@ async function measure(spare, tapMin) {
     return text ? `${id} "${text}"` : id;
   };
   const px = (n) => `${Math.round(n * 100) / 100}px`;
-  const out = { sideways: [], spills: [], taps: [], covered: [] };
+  const out = Object.fromEntries(rules.map((rule) => [rule, []]));
 
   // 1. Sideways scroll.
   const docW = document.documentElement.scrollWidth;
@@ -126,12 +135,14 @@ async function measure(spare, tapMin) {
     const cs = getComputedStyle(box);
     const oneLine = cs.textWrapMode === 'nowrap' || /^(nowrap|pre)$/.test(cs.whiteSpace);
     let tight = false;
-    if (!now.spills && oneLine && now.textW + spare > now.inner) {
+    if (!now.spills && now.textW + spare > now.inner) {
       // Text that is a little wider in another browser: widen it by the
       // spare px with letter spacing. A box that grows with its text still
       // holds it. A box whose width is set from outside, such as a grid
-      // column, does not.
-      const chars = nodes.reduce((n, t) => n + t.data.trim().length, 0);
+      // column, does not. Wrapping text widens its longest word by the
+      // spare px, and its lines wrap again.
+      const words = nodes.flatMap((t) => t.data.split(/\s+/));
+      const chars = oneLine ? words.join('').length : Math.max(...words.map((w) => w.length));
       const own = box.style.letterSpacing;
       const base = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
       box.style.letterSpacing = `calc(${base} + ${spare / Math.max(chars, 1)}px)`;
@@ -198,25 +209,23 @@ async function measure(spare, tapMin) {
  * it returns, also when a step throws.
  */
 async function sweep(route) {
-  const found = { sideways: new Map(), spills: new Map(), taps: new Map(), covered: new Map() };
-  const tab = await openTab();
-  try {
+  const rules = Object.keys(RULES);
+  const found = Object.fromEntries(rules.map((rule) => [rule, new Map()]));
+  await withTab(async (tab) => {
     for (const state of STATES[route] ?? [null]) {
       await tab.load(route);
       if (state) await tab.run(state);
       const extra = await tab.run(prepare);
       for (const w of widths(extra)) {
         await tab.setWidth(w);
-        const result = await tab.run(measure, SPARE_PX, TAP_MIN_PX);
-        for (const rule of Object.keys(found)) {
+        const result = await tab.run(measure, rules, SPARE_PX, TAP_MIN_PX);
+        for (const rule of rules) {
           if (result[rule].length) found[rule].set(w, [...(found[rule].get(w) ?? []), ...result[rule]]);
         }
       }
     }
-  } finally {
-    await tab.close();
-  }
-  for (const rule of Object.keys(found)) found[rule] = new Map([...found[rule]].sort(([a], [b]) => a - b));
+  });
+  for (const rule of rules) found[rule] = new Map([...found[rule]].sort(([a], [b]) => a - b));
   return found;
 }
 
@@ -224,16 +233,12 @@ for (const route of PAGES) {
   // The four rules share one sweep, which runs at the first test that
   // needs it. A test the name pattern skips does not start it.
   let swept;
-  const check = async (rule) => {
-    swept ??= sweep(route);
-    const lines = report(route, (await swept)[rule]);
-    assert.equal(lines.length, 0, '\n' + lines.join('\n'));
-  };
-
   describe(route, () => {
-    test('never scrolls sideways', () => check('sideways'));
-    test(`no text spills out of its box, and one-line text fits ${SPARE_PX}px wider`, () => check('spills'));
-    test(`every link and button is at least ${TAP_MIN_PX}px tall`, () => check('taps'));
-    test('nothing hides under the header or the order bar', () => check('covered'));
+    for (const [rule, title] of Object.entries(RULES)) {
+      test(title, async () => {
+        swept ??= sweep(route);
+        assertNoFailures(route, (await swept)[rule]);
+      });
+    }
   });
 }

@@ -6,7 +6,7 @@
 //   LAYOUT_CDP_PORT  Chrome's DevTools protocol port
 //   LAYOUT_SHOTS     folder for the screenshots
 //
-// A check opens a tab with openTab(), sets a width, loads a page, and runs a
+// A check opens a tab with withTab(), sets a width, loads a page, and runs a
 // function in the page with tab.run(). The function goes to the page as
 // text, so it can use only its own arguments and the page's globals.
 //
@@ -17,6 +17,8 @@
 // - Wait for document.fonts.ready before you measure text (load() does).
 // - Below 56em the home size picker shows one card at a time.
 
+import assert from 'node:assert/strict';
+
 /** The five pages of the site. */
 export const PAGES = ['/', '/menu/', '/gallery/', '/about/', '/contact/'];
 
@@ -26,6 +28,11 @@ export const MAX_WIDTH = 1440;
 
 /** The window height for every check. Only the width changes. */
 const HEIGHT = 900;
+
+/* Below 56em the site shows its phone layout. There the tab acts as a
+   touch screen, as a phone does: (pointer: coarse) and (hover: none) match.
+   From 56em up it has a mouse. */
+const PHONE_BELOW_PX = 56 * 16;
 
 function env(name) {
   const value = process.env[name];
@@ -50,10 +57,10 @@ export function widths(extra = []) {
 
 /**
  * Open a new tab in the Chrome that run.mjs started. Returns:
- *   send(method, params)  a DevTools protocol command; resolves to its result
- *   setWidth(px)          the window width, at the fixed height
+ *   send(method, params)  send a DevTools protocol command, and get its result
+ *   setWidth(px)          set the window width, at the fixed height
  *   load(route)           load a page and wait for its load event and fonts
- *   run(fn, ...args)      run fn(...args) in the page; resolves to its value
+ *   run(fn, ...args)      run fn(...args) in the page, and get its value
  *   close()               close the tab
  */
 export async function openTab() {
@@ -110,9 +117,13 @@ export async function openTab() {
     features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
   });
 
-  let width = MIN_WIDTH;
+  let touch;
   const setWidth = async (px) => {
-    width = px;
+    const phone = px < PHONE_BELOW_PX;
+    if (phone !== touch) {
+      touch = phone;
+      await send('Emulation.setTouchEmulationEnabled', phone ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
+    }
     await send('Emulation.setDeviceMetricsOverride', { width: px, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
     await run(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   };
@@ -130,17 +141,36 @@ export async function openTab() {
     await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`).catch(() => {});
   };
 
-  await setWidth(width);
-  return { send, setWidth, load, run, close, get width() { return width; } };
+  await setWidth(MIN_WIDTH);
+  return { send, setWidth, load, run, close };
 }
 
+/** Run fn(tab) with a new tab, and close the tab after it, also when fn throws. */
+export async function withTab(fn) {
+  const tab = await openTab();
+  try {
+    return await fn(tab);
+  } finally {
+    await tab.close();
+  }
+}
+
+/** A length in px, rounded to 2 decimals, for a failure message ('41.03px'). */
+export const px = (n) => `${Math.round(n * 100) / 100}px`;
+
 /**
- * Turn failures found at many widths into one line each, for an
- * assertion message. `found` maps a width to [{ key, message }], where the
- * key names the element and the rule. Give the widths in order. The line
- * shows the first width's message and how many more widths fail the same way.
+ * Fail with one line for each failure found on a page. `found` maps a
+ * width to [{ key, message }], where the key names the element and the
+ * rule. Give the widths in order. A line shows the first width's message
+ * and how many more widths fail the same way.
  */
-export function report(route, found) {
+export function assertNoFailures(route, found) {
+  const lines = failureLines(route, found);
+  assert.equal(lines.length, 0, '\n' + lines.join('\n'));
+}
+
+/** The failure lines for assertNoFailures. */
+function failureLines(route, found) {
   const byKey = new Map();
   for (const [w, list] of found) {
     for (const { key, message } of list) {

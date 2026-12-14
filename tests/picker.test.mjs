@@ -24,22 +24,11 @@ test('the whole lechon picker has 5 size chips, each with "kg"', () => {
  * The rules that style the class itself: each selector whose last part is
  * the class (Astro adds its scope attribute), such as `.pcard` or
  * `.picker .pcard`. A part with a pseudo-class, such as `:hover`, is a state
- * and does not count. Each rule carries the specificity of its matching
- * selector as `weight`.
+ * and does not count.
  */
 function ownRules(rules, cls) {
   const own = new RegExp(`(?:^|[\\s>+~])\\.${cls}(\\[[\\w-]+\\])*$`);
-  return rules.flatMap((r) => {
-    const matching = r.selector.split(',').map((s) => s.trim()).filter((s) => own.test(s));
-    return matching.length ? [{ ...r, weight: Math.max(...matching.map(specificity)) }] : [];
-  });
-}
-
-/** A selector's specificity as one number: ids, then classes, attributes and pseudo-classes, then types. */
-function specificity(selector) {
-  const count = (re, text = selector) => (text.match(re) ?? []).length;
-  const types = count(/(?:^|[\s>+~])[a-z][\w-]*/gi, selector.replace(/\[[^\]]*\]|\([^)]*\)/g, ''));
-  return count(/#[\w-]+/g) * 1e6 + count(/\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+/g) * 1e3 + types;
+  return rules.filter((r) => r.selector.split(',').some((s) => own.test(s.trim())));
 }
 
 /** The declarations of a rule as [property, value] pairs. */
@@ -66,4 +55,21 @@ test('the size chips stay in one row and 44px tall at every width', () => {
   const ROW_OR_HEIGHT = /^(?:(?:min-|max-)?(?:height|block-size)|white-space|grid-(?:row|area)(?:-start|-end)?)$/;
   const setters = chip.filter((r) => declarations(r.decls).some(([p]) => ROW_OR_HEIGHT.test(p)));
   assert.equal(setters.length, 1, `${setters.length} rules set a chip's row, height or wrapping: ${setters.map((r) => r.selector).join(' | ')}`);
+});
+
+/* Smaller chip text comes from the type scale, never below --text-xs
+   (DESIGN.md, issue #42). The scale runs from --text-xs, its smallest step,
+   to --text-3xl (DESIGN.md, "Type"). The browser check measures whether
+   the text fits. */
+const CHIP_TEXT_SIZES = ['--text-xs', '--text-sm', '--text-base', '--text-lg', '--text-xl', '--text-2xl', '--text-3xl'];
+
+test('the size chip text is a type scale size, never below --text-xs', () => {
+  const decls = ownRules(pageCssRules('/'), 'sizes__btn').flatMap((r) => declarations(r.decls));
+  assert.ok(!decls.some(([p]) => p === 'font'), 'a font shorthand sets the chip text: use font-size');
+  const sizes = decls.filter(([p]) => p === 'font-size').map(([, v]) => v);
+  assert.ok(sizes.length > 0, 'the chips set no text size');
+  for (const size of sizes) {
+    const token = size.match(/^var\((--text-[\w-]+)\)$/)?.[1];
+    assert.ok(CHIP_TEXT_SIZES.includes(token), `the chip text size ${size} is not a type scale token from --text-xs up`);
+  }
 });

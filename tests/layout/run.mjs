@@ -26,7 +26,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
 
 /** The folder for the screenshots. Git ignores it, and CI uploads it. */
-export const SHOTS = join(ROOT, 'layout-screenshots');
+const SHOTS = join(ROOT, 'layout-screenshots');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -87,20 +87,29 @@ async function stop(child) {
   clearTimeout(timer);
 }
 
-// A stop signal or a crash still stops the server and the browser.
-process.on('exit', () => {
-  for (const child of children) child.kill('SIGKILL');
-});
-for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
-  process.on(signal, () => process.exit(130));
-}
-
 if (!existsSync(join(ROOT, 'dist', 'index.html'))) {
   console.error('No build in dist/. Run `npm run test:layout`, which builds the site first.');
   process.exit(1);
 }
 
 const profile = mkdtempSync(join(tmpdir(), 'layout-chrome-'));
+
+/** Stop the server, the browser and the test run, and remove Chrome's temporary profile. */
+async function cleanUp() {
+  await Promise.all([...children].map(stop));
+  rmSync(profile, { recursive: true, force: true });
+}
+
+// A stop signal cleans up too, then exits with the usual code for the
+// signal (128 + its number). If the runner itself crashes, the exit hook
+// still stops the children.
+for (const [signal, exitCode] of Object.entries({ SIGHUP: 129, SIGINT: 130, SIGTERM: 143 })) {
+  process.on(signal, () => cleanUp().finally(() => process.exit(exitCode)));
+}
+process.on('exit', () => {
+  for (const child of children) child.kill('SIGKILL');
+});
+
 let code = 1;
 try {
   const port = await freePort();
@@ -147,7 +156,6 @@ try {
 } catch (err) {
   console.error(err);
 } finally {
-  await Promise.all([...children].map(stop));
-  rmSync(profile, { recursive: true, force: true });
+  await cleanUp();
 }
 process.exit(code);
