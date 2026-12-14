@@ -155,9 +155,10 @@
   --tap-min: 44px;
 
   /* ---- Buttons ----
-     The .btn padding above and below the label, its border, and the height
-     of a .btn with a one-line label. The phone order bar reads --btn-h to
-     give the body room for the bar (issue 44). */
+     --btn-h is the height of a full-size .btn with a one-line label, not of
+     a .btn--compact. The phone order bar needs it before its script measures
+     the bar (issue 44). 0.7rem is off the spacing scale: issue 44 kept it, so
+     that no button changes size. */
   --btn-pad-y: 0.7rem;
   --btn-border: 2px;
   --btn-h: max(
