@@ -5,8 +5,8 @@ import type { OrderMessageKey, Product, Size } from './types';
  * Builds a Messenger Link, with its Order Message in ?text=.
  *
  * SPEC.md §4: an Order Message in ?text= is not reliably honoured across
- * Messenger clients. When it is dropped the customer still lands in the right chat,
- * which is a working outcome — so nothing in the UI may depend on the
+ * Messenger clients. When a client drops it, the customer still lands in the
+ * right chat, which is a working outcome. So the UI must not depend on the
  * Order Message arriving. Button labels must stand on their own.
  */
 export function messengerUrl(text?: string): string {
