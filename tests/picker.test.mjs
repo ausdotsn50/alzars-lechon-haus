@@ -1,0 +1,186 @@
+// Home page size picker (issue #42): the size chips stay in one row at every
+// width, each at least 44px tall, with its label inside. Where the row is
+// tight, the card and the row use less padding, and the chips keep their
+// 44px height and their "kg".
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadPage, pageCssRules } from './site.mjs';
+
+/* The widest whole lechon label, "25 kg" in semibold Inter at 15px
+   (--text-sm), is 41.03px wide (measured in Chrome 2026-12-14). A label
+   fits when its chip has 2px to spare inside the border, so that small
+   text-width differences between browsers do not spill it. If the chip
+   type changes, measure again. */
+const LABEL_PX = 41.03;
+const LABEL_FONT_PX = 15;
+const SPARE_PX = 2;
+const CHIP_BORDER_PX = 1;
+const WHOLE_LECHON_SIZES = 5;
+
+/* With the normal card padding and gaps, the chips fit from 340px. From
+   there up, the picker looks as it did before issue #42. */
+const FITS_FROM_PX = 340;
+
+const ROOT_PX = 16;
+
+/** The size chip labels of one product card on the home page. */
+function chipLabels(html, product) {
+  const card = html.match(new RegExp(`<article\\b[^>]*data-product="${product}"[\\s\\S]*?</article>`))?.[0] ?? '';
+  return [...card.matchAll(/<label\b[^>]*\bclass="[^"]*\bsizes__btn\b[^"]*"[^>]*>([^<]*)/g)].map((m) => m[1].trim());
+}
+
+test('the whole lechon picker has 5 size chips, each with "kg"', () => {
+  const labels = chipLabels(loadPage('/').html, 'whole-lechon');
+  assert.equal(labels.length, WHOLE_LECHON_SIZES);
+  for (const label of labels) assert.match(label, /^\d+ kg$/);
+});
+
+/** True when every width feature of an at-rule prelude holds at the width. */
+function atRuleHolds(prelude, widthPx) {
+  if (prelude.startsWith('@supports')) return true;
+  if (!prelude.startsWith('@media')) return false;
+  const features = [...prelude.matchAll(/\(([^()]*)\)/g)].map((m) => m[1].replace(/\s+/g, ''));
+  return features.every((f) => {
+    const m = f.match(/^(?:(min-width|max-width):|width(<=|>=|<|>))([\d.]+)(px|r?em)$/);
+    if (!m) return false; // prefers-*, hover, forced-colors: not a plain visit
+    const px = Number(m[3]) * (m[4] === 'px' ? 1 : ROOT_PX);
+    const op = m[1] === 'min-width' ? '>=' : m[1] === 'max-width' ? '<=' : m[2];
+    return { '<=': widthPx <= px, '>=': widthPx >= px, '<': widthPx < px, '>': widthPx > px }[op];
+  });
+}
+
+/** The site's tokens (custom properties on :root) for a plain visit. */
+function tokens(rules) {
+  const out = {};
+  for (const r of rules.filter((r) => r.selector === ':root' && r.at.length === 0)) {
+    for (const [, name, value] of r.decls.matchAll(/(--[\w-]+):([^;]+)/g)) out[name] = value.trim();
+  }
+  return out;
+}
+
+/** A CSS length in px at the viewport width: px, rem, em, vw, var() and clamp(). */
+function lengthPx(value, widthPx, vars) {
+  const v = value.trim();
+  const ref = v.match(/^var\((--[\w-]+)(?:,(.*))?\)$/);
+  if (ref) return lengthPx(vars[ref[1]] ?? ref[2], widthPx, vars);
+  const clamp = v.match(/^clamp\(([^,]+),([^,]+),([^,]+)\)$/);
+  if (clamp) {
+    const [lo, mid, hi] = clamp.slice(1).map((x) => lengthPx(x, widthPx, vars));
+    return Math.min(Math.max(mid, lo), hi);
+  }
+  const m = v.match(/^(-?[\d.]+)(px|rem|em|vw)?$/);
+  if (!m) throw new Error(`cannot read the length "${value}"`);
+  const n = Number(m[1]);
+  return m[2] === 'vw' ? (n * widthPx) / 100 : m[2] === 'px' || !m[2] ? n : n * ROOT_PX;
+}
+
+/** Split a declaration value on spaces outside parentheses. */
+function words(value) {
+  const out = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of value.trim()) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (/\s/.test(ch) && depth === 0) {
+      if (cur) out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/**
+ * The value of each property a class gets at a viewport width, from the
+ * rules whose selector is that class alone (Astro adds its scope attribute).
+ * Later rules win, as they do in the browser for rules of equal weight.
+ */
+function propsAt(rules, cls, widthPx) {
+  const own = new RegExp(`^\\.${cls}(\\[[\\w-]+\\])*$`);
+  const out = {};
+  for (const r of rules) {
+    if (!r.selector.split(',').some((s) => own.test(s.trim()))) continue;
+    if (!r.at.every((at) => atRuleHolds(at, widthPx))) continue;
+    for (const [, prop, value] of r.decls.matchAll(/(?:^|;)\s*([\w-]+):([^;]+)/g)) {
+      const parts = words(value);
+      if (prop === 'padding') {
+        const [top, right = top, , left = right] = parts;
+        Object.assign(out, { 'padding-left': left, 'padding-right': right });
+      } else if (prop === 'padding-inline') {
+        const [start, end = start] = parts;
+        Object.assign(out, { 'padding-left': start, 'padding-right': end });
+      } else if (prop === 'gap') {
+        out['column-gap'] = parts[1] ?? parts[0];
+      } else out[prop] = value.trim();
+    }
+  }
+  return out;
+}
+
+/**
+ * How the whole lechon chips lay out at a viewport width, from the built
+ * CSS: the card sits in .picker__grid inside the .wrap section, and the
+ * chips share the row after the card's and its body's side padding.
+ */
+function chipsAt(rules, widthPx) {
+  const vars = tokens(rules);
+  const px = (v) => lengthPx(v ?? '0', widthPx, vars);
+  const side = (p) => px(p['padding-left']) + px(p['padding-right']);
+  const wrap = propsAt(rules, 'wrap', widthPx);
+  const grid = propsAt(rules, 'picker__grid', widthPx);
+  const card = propsAt(rules, 'pcard', widthPx);
+  const body = propsAt(rules, 'pcard__body', widthPx);
+  const sizes = propsAt(rules, 'sizes', widthPx);
+  const chip = propsAt(rules, 'sizes__btn', widthPx);
+
+  const cardPx = Math.min(widthPx - side(wrap), px(grid['max-width']));
+  const rowPx = cardPx - side(card) - side(body);
+  const gapPx = px(sizes['column-gap']);
+  const chipPx = (rowPx - gapPx * (WHOLE_LECHON_SIZES - 1)) / WHOLE_LECHON_SIZES;
+  const fontPx = px(chip['font-size']);
+  return {
+    insidePx: chipPx - 2 * CHIP_BORDER_PX,
+    labelPx: (LABEL_PX * fontPx) / LABEL_FONT_PX,
+    fontPx,
+    look: { card, body, gap: sizes['column-gap'], font: chip['font-size'] },
+  };
+}
+
+test('from 320px to 400px every whole lechon label fits its chip with 2px to spare', () => {
+  const rules = pageCssRules('/');
+  for (let w = 320; w <= 400; w++) {
+    const { insidePx, labelPx, fontPx } = chipsAt(rules, w);
+    assert.ok(fontPx >= 12, `at ${w}px the chip text is ${fontPx}px, below 12px`);
+    assert.ok(
+      insidePx >= labelPx + SPARE_PX,
+      `at ${w}px "25 kg" is ${labelPx.toFixed(2)}px wide in a ${insidePx.toFixed(2)}px chip`,
+    );
+  }
+});
+
+test('from 340px up, the picker keeps its normal padding, gap and chip text', () => {
+  const rules = pageCssRules('/');
+  const normal = chipsAt(
+    rules.filter((r) => r.at.length === 0),
+    FITS_FROM_PX,
+  ).look;
+  for (let w = FITS_FROM_PX; w <= 1440; w += 10) {
+    assert.deepEqual(chipsAt(rules, w).look, normal, `at ${w}px the picker differs from its normal look`);
+  }
+});
+
+test('the size chips stay in one row and 44px tall at every width', () => {
+  const rules = pageCssRules('/');
+  const of = (cls) =>
+    rules.filter((r) => r.selector.split(',').some((s) => new RegExp(`^\\.${cls}(\\[[\\w-]+\\])*$`).test(s.trim())));
+  for (const r of of('sizes').filter((r) => /grid-template-columns/.test(r.decls))) {
+    assert.match(r.decls, /grid-template-columns:repeat\(var\(--n\),\s*minmax\(0,\s*1fr\)\)/, 'the chips are not one column each');
+  }
+  const chip = of('sizes__btn');
+  assert.ok(chip.some((r) => r.at.length === 0 && /min-height:var\(--tap-min\)/.test(r.decls)), 'no 44px minimum height');
+  assert.ok(chip.some((r) => r.at.length === 0 && /white-space:nowrap/.test(r.decls)), 'the labels can wrap');
+  for (const r of chip.filter((r) => r.at.length > 0)) {
+    assert.doesNotMatch(r.decls, /min-height|white-space|grid-row/, `${r.at.join(' ')} changes a chip's row or height`);
+  }
+});
