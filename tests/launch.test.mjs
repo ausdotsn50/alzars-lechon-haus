@@ -14,6 +14,11 @@ test('home page og:image names a file that exists in the build output', () => {
   assert.ok(distFileExists(ogImage), `missing file for og:image ${ogImage}`);
 });
 
+test('home page og:image is the default /og-default.jpg on the Vercel address', () => {
+  const { ogImage } = loadPage('/');
+  assert.equal(ogImage, 'https://alzars-lechon-haus.vercel.app/og-default.jpg');
+});
+
 test('sitemap uses the Vercel address', () => {
   const { index, pages } = sitemapUrls();
   assert.ok(index.length > 0, 'sitemap index lists no sitemap');

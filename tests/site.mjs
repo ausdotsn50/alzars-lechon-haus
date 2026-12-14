@@ -1,7 +1,9 @@
 // Helpers for checks on the built site (the output of `astro build` in dist/).
 // The checks read only what a visitor or Facebook gets: pages, links,
 // metadata and files. They never import components or source data, so the
-// expected values in each check come from the spec, not from the code.
+// expected values in each check come from the spec, not from the code. The one
+// exception is the Messenger base address: it is the business's own Messenger
+// chat, set once in src/data/site.json, so the checks read it from there.
 //
 // Add a check: create tests/<topic>.test.mjs, import what you need from
 // './site.mjs', and write `test(...)` blocks with node:test and node:assert.
@@ -16,6 +18,11 @@ export const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 
 /** The live site address. Every absolute address on the site uses it. */
 export const SITE_URL = 'https://alzars-lechon-haus.vercel.app';
+
+/** The Messenger chat address every Messenger Link starts with (site data). */
+export const MESSENGER_BASE = JSON.parse(
+  readFileSync(new URL('../src/data/site.json', import.meta.url), 'utf8')
+).contact.messengerBase;
 
 /** Path in dist/ of the HTML file for a route ('/', '/menu/', '/menu'). */
 export function pageFile(route) {
@@ -102,7 +109,7 @@ export function textOf(html) {
  *   linksIn(tag)  links inside the first <tag> element ('header', 'footer')
  *   images        every <img>, as its attributes ({ src, alt, … })
  *   imagesIn(tag) images inside the first <tag> element
- *   messengerLinks  links whose href starts with https://m.me/
+ *   messengerLinks  links to the Messenger base address (MESSENGER_BASE)
  *   text          visible text of <body> (no scripts or styles)
  */
 export function loadPage(route) {
@@ -142,7 +149,7 @@ export function parsePage(html) {
     linksIn: (tag) => linksFrom(element(tag)),
     images: imagesFrom(html),
     imagesIn: (tag) => imagesFrom(element(tag)),
-    messengerLinks: links.filter((l) => l.href?.startsWith('https://m.me/')),
+    messengerLinks: links.filter((l) => l.href === MESSENGER_BASE || l.href?.startsWith(MESSENGER_BASE + '?')),
     text: textOf(body || html),
   };
 }

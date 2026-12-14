@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { allPages, decodeEntities, DIST, loadPage, parsePage, readDist } from './site.mjs';
+import { allPages, decodeEntities, DIST, loadPage, MESSENGER_BASE, parsePage, readDist } from './site.mjs';
 
 const BUSINESS = "Alzar's Lechon Haus";
 
@@ -16,6 +16,9 @@ function homeLogoAlts(route, tag) {
   assert.ok(home, `${tag} has no home link`);
   return parsePage(home).images.map((i) => i.alt);
 }
+
+/** Any address that opens a Messenger chat: m.me, messenger.com, the app schemes. */
+const MESSENGER_ADDRESS = /^(https?:\/\/([\w-]+\.)?(m\.me|messenger\.com)\b|fb-messenger:|fb:\/\/messag|https?:\/\/([\w-]+\.)?facebook\.com\/messages)/i;
 
 const VARIANT_QUERY = /[?&]variant=|searchParams\.get\(\s*['"`]variant['"`]/;
 const SWITCHER = /data-proto\b|proto__|Prototype variants|proto:variant|data-tex-in|data-variant/i;
@@ -54,6 +57,16 @@ for (const route of allPages()) {
     const { html } = loadPage(route);
     assert.doesNotMatch(html, VARIANT_QUERY, 'variant query reference');
     assert.doesNotMatch(html, SWITCHER, 'prototype variant switcher or layers');
+  });
+
+  test(`${route}: every Messenger Link starts with the Messenger base address`, () => {
+    const { links, messengerLinks } = loadPage(route);
+    const toMessenger = links.filter((l) => MESSENGER_ADDRESS.test(l.href ?? ''));
+    assert.ok(toMessenger.length > 0, 'page has no Messenger Link');
+    for (const { href } of toMessenger) {
+      assert.ok(href === MESSENGER_BASE || href.startsWith(MESSENGER_BASE + '?'), `Messenger Link not on ${MESSENGER_BASE}: ${href}`);
+    }
+    assert.equal(messengerLinks.length, toMessenger.length, 'messengerLinks misses a Messenger Link');
   });
 
   test(`${route}: footer logo links home with the business name as alt text`, () => {
