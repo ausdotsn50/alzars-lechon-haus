@@ -15,11 +15,12 @@ const isCurrent = (href: string) =>
   hero; red is kept for the logo and the CTA. The hairline underneath
   is what the banderitas hang from.
 
-  No lead-time caption under the button (owner's call, 2026-09-27), and
-  no sticky order bar on phones either (removed 2026-09-28): this
-  Messenger Link is the one persistent CTA at every width.
+  No lead-time caption under the button (owner's call, 2026-09-27).
 
-  Phones: menu toggle left, logo centred, compact Order right.
+  Phones (issue 40): logo left, menu toggle right. The Messenger
+  Link moves out of the header into an order bar fixed to the bottom of
+  the screen (.orderbar, after the header). With Order at the right of
+  the header, the narrow bars and the wide button looked unbalanced.
 
   Hides while scrolling down, returns on any scroll up (script below).
   DOM order is logo, toggle, links, Order, so keyboard focus runs in
@@ -66,12 +67,18 @@ const isCurrent = (href: string) =>
 
     <div class="siteheader__cta">
       <a class="btn btn--primary btn--compact" target="_blank" rel="noopener" href={messengerFor('generic')}>
-        <span class="cta__long">Order via Messenger</span>
-        <span class="cta__short">Order</span>
+        Order via Messenger
       </a>
     </div>
   </div>
 </header>
+
+{/* Phones only: the order bar at the bottom of the screen (styles below). */}
+<div class="orderbar">
+  <a class="btn btn--primary" target="_blank" rel="noopener" href={messengerFor('generic')}>
+    Order via Messenger
+  </a>
+</div>
 
 <style>
   .siteheader {
@@ -93,22 +100,22 @@ const isCurrent = (href: string) =>
     .siteheader { transition: none; }
   }
 
-  /* ---- Phones: toggle | logo | Order ---- */
+  /* ---- Phones: logo | toggle ---- */
   .siteheader__in {
     max-width: var(--content-max);
     margin-inline: auto;
     min-height: var(--header-h);
     padding: 0.5rem var(--gutter);
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-areas: 'toggle mark cta';
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'mark toggle';
     align-items: center;
     gap: var(--space-2);
   }
 
   .siteheader__brand {
     grid-area: mark;
-    justify-self: center;
+    justify-self: start;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -121,19 +128,19 @@ const isCurrent = (href: string) =>
 
   /* Bare bars with no outline or fill (issue 27). The tap target stays 44px.
      The negative margin is geometry, not spacing: it moves the button into
-     the gutter by the space beside the bars, so the bars start on the content
-     edge, where the Messenger Link ends on the other side. The tap highlight is
-     off, so a tap does not flash a grey box. */
+     the gutter by the space beside the bars, so the bars end on the content
+     edge, where the logo starts on the other side. The tap highlight is off,
+     so a tap does not flash a grey box. */
   .navtoggle {
     --bars-w: 18px;
     grid-area: toggle;
-    justify-self: start;
+    justify-self: end;
     display: grid;
     place-items: center;
     width: var(--tap-min);
     height: var(--tap-min);
     padding: 0;
-    margin-inline-start: calc((var(--bars-w) - var(--tap-min)) / 2);
+    margin-inline-end: calc((var(--bars-w) - var(--tap-min)) / 2);
     background: transparent;
     border: 0;
     color: var(--color-text);
@@ -213,23 +220,50 @@ const isCurrent = (href: string) =>
     text-decoration-thickness: 2px;
   }
 
+  /* On phones the header has no Messenger Link: the order bar holds it. */
   .siteheader__cta {
+    display: none;
     grid-area: cta;
     justify-self: end;
   }
-  /* .btn--compact keeps the phone header on one row down to 320px, and the
-     button stays a full tap target (DESIGN.md: 44px). */
   .siteheader__cta .btn { text-decoration: none; }
-  .cta__long { display: none; }
+
+  /* Phones: the order bar, fixed to the bottom of the screen. It sits
+     outside the header, because the header slides away on scroll and a
+     fixed child would slide with it. The body gets the bar's height (44px
+     button, padding and rule) as bottom padding, so the bar never covers the
+     end of the footer. */
+  .orderbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    /* Stays still while the page above it cross-fades. */
+    view-transition-name: order-bar;
+  }
+  .orderbar .btn { width: 100%; text-decoration: none; }
+  @media (width < 56em) {
+    :global(body) {
+      padding-bottom: calc(var(--tap-min) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom, 0px));
+    }
+  }
 
   /* ---- Desktop: links | logo | Order ---- */
   @media (min-width: 56em) {
     .siteheader__in {
+      grid-template-columns: 1fr auto 1fr;
       grid-template-areas: 'nav mark cta';
       padding-block: 0.6rem;
       gap: var(--space-4);
     }
+    .siteheader__brand { justify-self: center; }
     .navtoggle { display: none; }
+    .siteheader__cta { display: block; }
+    .orderbar { display: none; }
 
     .nav {
       grid-area: nav;
@@ -249,9 +283,6 @@ const isCurrent = (href: string) =>
       letter-spacing: 0.02em;
       border: 0;
     }
-
-    .cta__short { display: none; }
-    .cta__long { display: inline; }
   }
 </style>
 
