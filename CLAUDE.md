@@ -14,4 +14,4 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Deploys
 
-A merge to `main` deploys to the live site, https://alzars-lechon-haus.vercel.app. Every other branch gets a Vercel preview. A production build fails while placeholder content is in it: see `scripts/launch-gate.mjs`. Since 2026-12-14, production is pinned by an instant rollback, so a merge does not go live until someone runs `vercel promote <deployment-url>`.
+A merge to `main` deploys to the live site, https://alzars-lechon-haus.vercel.app. Every other branch gets a Vercel preview. A production build fails while placeholder content is in it: see `scripts/launch-gate.mjs`. An instant rollback can pin production to an older deployment, and the pin can change at any time. Before you say whether a merge goes live, run `vercel inspect https://alzars-lechon-haus.vercel.app` to see which deployment the live site serves.
