@@ -16,8 +16,8 @@ const isCurrent = (href: string) =>
   is what the banderitas hang from.
 
   No lead-time caption under the button (owner's call, 2026-09-27), and
-  no sticky order bar on phones either (removed 2026-09-28): this Order
-  button is the one persistent CTA at every width.
+  no sticky order bar on phones either (removed 2026-09-28): this
+  Messenger Link is the one persistent CTA at every width.
 
   Phones: menu toggle left, logo centred, compact Order right.
 
@@ -130,6 +130,7 @@ const isCurrent = (href: string) =>
     place-items: center;
     width: var(--tap-min);
     height: var(--tap-min);
+    padding: 0;
     margin-inline-start: calc((var(--bars-w) - var(--tap-min)) / 2);
     background: transparent;
     border: 0;
@@ -139,7 +140,8 @@ const isCurrent = (href: string) =>
   }
   /* The button reaches into the gutter, which is 16px on a 320px screen. The
      global ring (3px, 2px outside) would go off the screen there, so this one
-     sits inside the tap target. */
+     sits inside the tap target. The -3px matches the global ring's width in
+     global.css: if that width changes, change this offset with it. */
   .navtoggle:focus-visible { outline-offset: -3px; }
   .navtoggle__bars,
   .navtoggle__bars::before,
