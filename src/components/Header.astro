@@ -5,11 +5,8 @@ import { Image } from 'astro:assets';
 import { img } from '../lib/images';
 
 const path = Astro.url.pathname;
-/* A nav address shared by several items (the temporary /order page)
-   marks none of them as the current page. */
-const shared = (href: string) => site.nav.filter((n) => n.href === href).length > 1;
 const isCurrent = (href: string) =>
-  !shared(href) && (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
 ---
 
 {/*

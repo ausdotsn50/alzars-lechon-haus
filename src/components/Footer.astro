@@ -10,11 +10,7 @@ import iconFacebook from '@tabler/icons/outline/brand-facebook.svg?raw';
 
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
-/* A nav address shared by several items (the temporary /order page)
-   marks none of them as the current page. */
-const shared = (href: string) => site.nav.filter((n) => n.href === href).length > 1;
-const isCurrent = (href: string) =>
-  !shared(href) && (path === href || path.startsWith(href + '/'));
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
 
 /* Contact links. Phones show each as a round icon button (its label kept
    for screen readers); tablet and desktop show the icon, then the label.
