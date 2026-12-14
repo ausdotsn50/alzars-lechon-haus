@@ -22,8 +22,9 @@ const { title, description, ogImage, schema } = Astro.props as Props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    {/* The owner's photo, cropped round like the Facebook page's profile
-        picture, so the tab matches the page people arrive from. */}
+    {/* The owner's color mark (logo-mark.png), trimmed and squared.
+        The apple-touch icon sits on the page cream, because iOS fills a
+        transparent icon with black. */}
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 

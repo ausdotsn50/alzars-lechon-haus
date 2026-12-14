@@ -18,6 +18,12 @@ export interface Product {
   imageAlt: string;
   /** object-position for landscape crops of a portrait source. */
   imageFocus: 'top' | 'center';
+  /** The Menu page's photo, when it differs from `image`. The Menu banner
+   *  already shows the roasting pit, so the whole lechon section shows the
+   *  finished lechon on the spit; the home page keeps `image`. `position`
+   *  is the CSS object-position of the crop (portrait photo: keep the head
+   *  and skin in the wide phone frame, not the foil below). */
+  menuPhoto?: { image: string; alt: string; position?: string };
   freebie: string | null;
   prefillKey: PrefillKey;
   sizes: Size[];

@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/order", "destination": "/contact", "permanent": true },
+    { "source": "/order/", "destination": "/contact", "permanent": true }
+  ]
+}

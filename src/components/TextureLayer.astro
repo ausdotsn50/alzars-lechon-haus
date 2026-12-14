@@ -1,0 +1,83 @@
+---
+/*
+ * The woven bilao: a flat, tone-on-tone basket weave behind a section
+ * (DESIGN.md, "Backgrounds and rhythm"). Put it as the first child of the
+ * section it textures. The section then paints it behind its content and
+ * above its own background (the :has rule below), across the full width of
+ * the page even when the section itself is a narrow `.wrap`. The layer is
+ * 100vw wide; `main` clips it sideways (global.css), and the footer clips
+ * its own.
+ *
+ *   cream  darker cream on the section's own cream or toasted cream, for
+ *          every light section (8 to 16% strength).
+ *   red    darker reds on a red band, as in the footer.
+ *
+ * fadeTop fades the weave in from the section's top edge, for the first
+ * woven section under a plain one (the home hero), so no hard line shows.
+ */
+interface Props {
+  /** Prefix for the SVG pattern id; unique on the page. */
+  id: string;
+  /** The ground it sits on. */
+  tone?: 'cream' | 'red';
+  /** Fade the weave in from the top edge. */
+  fadeTop?: boolean;
+}
+const { id, tone = 'cream', fadeTop = false } = Astro.props as Props;
+---
+
+<div class:list={['tex', `tex--${tone}`, fadeTop && 'tex--fadeTop']} aria-hidden="true">
+  <svg class="tex__weave" focusable="false">
+    <defs>
+      <pattern id={`${id}-weave`} width="36" height="36" patternUnits="userSpaceOnUse">
+        <g class="tex__h">
+          <rect x="1" y="1" width="16" height="4" rx="1" />
+          <rect x="1" y="7" width="16" height="4" rx="1" />
+          <rect x="1" y="13" width="16" height="4" rx="1" />
+          <rect x="19" y="19" width="16" height="4" rx="1" />
+          <rect x="19" y="25" width="16" height="4" rx="1" />
+          <rect x="19" y="31" width="16" height="4" rx="1" />
+        </g>
+        <g class="tex__v">
+          <rect x="19" y="1" width="4" height="16" rx="1" />
+          <rect x="25" y="1" width="4" height="16" rx="1" />
+          <rect x="31" y="1" width="4" height="16" rx="1" />
+          <rect x="1" y="19" width="4" height="16" rx="1" />
+          <rect x="7" y="19" width="4" height="16" rx="1" />
+          <rect x="13" y="19" width="4" height="16" rx="1" />
+        </g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill={`url(#${id}-weave)`} />
+  </svg>
+</div>
+
+<style>
+  /* The host section stacks the layer behind its content. */
+  :global(:has(> .tex)) { position: relative; isolation: isolate; }
+
+  .tex {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .tex__weave { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Darker cream on the cream: reads as texture, never competes with text. */
+  .tex--cream .tex__h { fill: var(--color-border-strong); opacity: 0.16; }
+  .tex--cream .tex__v { fill: var(--color-border-strong); opacity: 0.08; }
+
+  /* Darker reds only, so cream text on the band keeps (and gains) contrast. */
+  .tex--red .tex__h { fill: var(--color-bg-inverse-deep); opacity: 0.45; }
+  .tex--red .tex__v { fill: var(--color-bg-inverse-deep); opacity: 0.22; }
+
+  .tex--fadeTop .tex__weave {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 10rem);
+    mask-image: linear-gradient(to bottom, transparent, black 10rem);
+  }
+</style>

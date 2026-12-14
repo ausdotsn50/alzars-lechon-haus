@@ -8,6 +8,7 @@ import Occasions from '../components/Occasions.astro';
 import HowToOrder from '../components/HowToOrder.astro';
 import Testimonials from '../components/Testimonials.astro';
 import FinalCTA from '../components/FinalCTA.astro';
+import TextureLayer from '../components/TextureLayer.astro';
 import { localBusinessSchema } from '../lib/schema';
 import site from '../data/site.json';
 import { peso, startingPrice, product } from '../lib/format';
@@ -25,12 +26,17 @@ ${site.ordering.leadTimeShort} ahead.`;
   description={description}
   schema={[localBusinessSchema()]}
 >
+  {/* Texture: every cream and toasted section carries the woven bilao,
+      as on the inner pages; the red Occasions band carries the footer's
+      darker-red weave. The hero stays plain: its ground follows the
+      photo's light falloff, and it carries the banderitas. The first weave
+      fades in below it (DESIGN.md, issue 14). */}
   <Hero />
-  <SizePicker />
-  <WhyUs />
-  <RoastBand />
-  <Occasions />
-  <HowToOrder />
-  <Testimonials />
+  <SizePicker><TextureLayer slot="texture" id="pick" fadeTop /></SizePicker>
+  <WhyUs><TextureLayer slot="texture" id="why" /></WhyUs>
+  <RoastBand><TextureLayer slot="texture" id="roast" /></RoastBand>
+  <Occasions><TextureLayer slot="texture" id="occ" tone="red" /></Occasions>
+  <HowToOrder><TextureLayer slot="texture" id="how" /></HowToOrder>
+  <Testimonials><TextureLayer slot="texture" id="tst" /></Testimonials>
   <FinalCTA />
 </Base>

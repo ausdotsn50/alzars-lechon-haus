@@ -1,0 +1,227 @@
+---
+/*
+ * About (issue 8, variant D "Timeline, revised"): who cooks the food, who
+ * the crew is, and how the lechon is roasted. Grounds after the red ember
+ * banner: toasted, cream, toasted, then the deep red final call to action
+ * (DESIGN.md, "Backgrounds and rhythm"). All text is placeholder until the
+ * owner's copy exists.
+ */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageBanner from '../components/PageBanner.astro';
+import PageSection from '../components/PageSection.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import site from '../data/site.json';
+import { img, shareImage } from '../lib/images';
+import { banner, story, crew as allCrew, crewConsent, crewToShow, steps } from '../data/about';
+
+/* Share image: a plain 1200 × 630 crop of a photo this page shows. The
+   Menu page already uses the roasting pit, so About uses its own (chosen
+   on issue 8). */
+const og = await shareImage('lechon-belly-rolls-on-cardboard.jpg');
+
+/* Only tiles with their photo; the photos with faces only with consent. */
+const crew = crewToShow(allCrew, crewConsent);
+
+const description = `Who roasts your lechon in ${site.location.label}, and how we roast it over wood and charcoal.`;
+---
+
+<Base title={`About — ${site.name}`} description={description} ogImage={og}>
+  <PageBanner
+    id="about"
+    {...banner}
+    band="ember"
+    backdrop="lechon-belly-raw-marinated.jpg"
+    backdropPosition="center 40%"
+    flames="page"
+    texture="weave"
+  />
+
+  <PageSection id="story" ground="toasted" labelledby="story-h">
+    <div class="story">
+      <h2 class="h2 story__h" id="story-h">{story.heading}</h2>
+      <figure class="photomount story__photo">
+        <Image
+          src={img(story.owner.image)}
+          alt={story.owner.alt}
+          widths={[320, 480]}
+          width={480}
+          sizes="(min-width: 56em) 18rem, 70vw"
+          format="webp"
+        />
+      </figure>
+      <div class="story__body">
+        {story.paragraphs.map((t) => <p>{t}</p>)}
+        <p class="story__sign">
+          <span class="story__name">{story.owner.name}</span>
+          <span class="story__role">{story.owner.role}</span>
+        </p>
+      </div>
+    </div>
+  </PageSection>
+
+  <PageSection id="crew" ground="cream" labelledby="crew-h">
+    <h2 class="h2 shead" id="crew-h">The crew</h2>
+    <div class:list={['crew', crew.length === 2 && 'crew--two']}>
+      {crew.map((p) => (
+        <figure class="photomount crew__tile">
+          <Image
+            src={img(p.image!)}
+            alt={p.alt}
+            widths={[480, 720]}
+            width={720}
+            sizes="(min-width: 56em) 16rem, 46vw"
+            format="webp"
+            loading="lazy"
+            style={p.position && `object-position: ${p.position}`}
+          />
+        </figure>
+      ))}
+    </div>
+  </PageSection>
+
+  <PageSection id="roast" ground="toasted" labelledby="roast-h">
+    <h2 class="h2 shead" id="roast-h">How we roast</h2>
+    <ol class="line">
+      {steps.map((s, i) => (
+        <li class="line__item">
+          <span class="line__n" aria-hidden="true">{i + 1}</span>
+          {/* Native details with no shared name: several steps stay open. */}
+          <details class="step" open={i === 0}>
+            <summary class="disclosure">
+              <span class="label step__label">{s.label}</span>
+              <span class="step__title">{s.title}</span>
+            </summary>
+            <div class="step__body">
+              <figure class="photomount step__photo">
+                <Image
+                  src={img(s.image)}
+                  alt={s.alt}
+                  widths={[480, 720, 960]}
+                  width={960}
+                  sizes="(min-width: 40em) 34rem, 80vw"
+                  format="webp"
+                  loading="lazy"
+                  style={s.position && `object-position: ${s.position}`}
+                />
+              </figure>
+              <p>{s.text}</p>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
+  </PageSection>
+
+  <FinalCTA />
+</Base>
+
+<style>
+  /* ---- Our story: the heading leads; the photo sits beside the text, at
+     its height (DESIGN.md, "Images beside text"), and above it on phones,
+     square ---- */
+  .story { display: grid; gap: var(--space-8); }
+  .story__h { text-align: center; }
+  .story__photo { width: min(70vw, 18rem); justify-self: center; }
+  .story__photo :global(img) { height: auto; aspect-ratio: 1; object-fit: cover; }
+  .story__body { display: grid; gap: var(--space-4); align-content: start; }
+  @media (min-width: 56em) {
+    .story {
+      grid-template-columns: 18rem minmax(0, var(--prose-max));
+      justify-content: center;
+      column-gap: var(--space-12);
+      row-gap: 0;
+    }
+    /* The heading spans both columns, so it leads the whole section. */
+    .story__h { grid-column: 1 / -1; margin-bottom: var(--space-8); }
+    /* The photo is out of flow, so the text alone sets the row height. */
+    .story__photo { width: auto; justify-self: stretch; position: relative; }
+    .story__photo :global(img) {
+      position: absolute;
+      inset: var(--mount-pad);
+      width: calc(100% - 2 * var(--mount-pad));
+      height: calc(100% - 2 * var(--mount-pad));
+      aspect-ratio: auto;
+      object-position: 50% 30%;
+    }
+  }
+  /* A signature in body type, not a heading (DESIGN.md, "Hierarchy"). */
+  .story__sign { display: grid; margin-top: var(--space-2); }
+  .story__name { font-weight: var(--weight-bold); }
+  .story__role { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  /* ---- The crew: 2 by 2 on phones, 4 in a row on desktop. Without
+     consent, the two cleared photos sit side by side ---- */
+  .crew { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  @media (min-width: 56em) {
+    .crew { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
+    .crew--two { grid-template-columns: repeat(2, 1fr); max-width: 44rem; margin-inline: auto; }
+  }
+  .crew__tile :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .crew--two .crew__tile :global(img) { aspect-ratio: 4 / 5; }
+
+  /* ---- How we roast: a numbered timeline; any number of steps open ---- */
+  .line {
+    --dot: 2.75rem;
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 40rem;
+    position: relative;
+  }
+  .line::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--dot) / 2 - 1px);
+    top: calc(var(--dot) / 2);
+    bottom: calc(var(--dot) / 2);
+    width: 2px;
+    background: var(--color-border-strong);
+  }
+  .line__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--dot) 1fr;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+  }
+  .line__item:last-child { padding-bottom: 0; }
+  .line__n {
+    width: var(--dot);
+    height: var(--dot);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-cta);
+    color: var(--color-cta-text);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    position: relative;
+  }
+  /* The summary is the step's button: at least --tap-min tall. */
+  .step summary {
+    display: grid;
+    min-height: max(var(--dot), var(--tap-min));
+    align-content: center;
+    padding-right: var(--space-8);
+    position: relative;
+  }
+  /* The + / − mark (.disclosure) sits at the right, centred on the row. */
+  .step summary::after {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .step__label { color: var(--color-accent-text); }
+  /* A heading inside a section: --text-xl, below the section's --text-2xl. */
+  .step__title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-bold); }
+  .step__body { display: grid; gap: var(--space-3); padding-top: var(--space-3); color: var(--color-text-muted); }
+  .step__photo :global(img) { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+</style>

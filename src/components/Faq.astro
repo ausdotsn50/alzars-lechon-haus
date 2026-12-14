@@ -1,0 +1,79 @@
+---
+/*
+ * A list of FAQ entries from faq.json, as rows with hairline dividers,
+ * centered at prose width.
+ *
+ *   accordion  each row opens and closes; several can stay open, so the
+ *              page never jumps (DESIGN.md, "Components"). The first row
+ *              starts open. Menu uses it.
+ *   open       every answer shows, with no control. Contact uses it.
+ *              The question is a plain row, not a heading: it is the
+ *              same row as an accordion summary, and a heading here would
+ *              be a third heading size (DESIGN.md, "Type").
+ *
+ * The `after` slot adds one last row in the same row format, such as
+ * "Not sure what size?" and its Messenger Link (DESIGN.md: a new element
+ * takes the form of its siblings).
+ *
+ * Only approved entries can show: an id that is missing or not approved
+ * stops the build, so a blocked answer never reaches the site.
+ */
+import faq from '../data/faq.json';
+
+interface Props {
+  /** faq.json ids, in the order to show them. */
+  ids: string[];
+  mode: 'accordion' | 'open';
+}
+const { ids, mode } = Astro.props as Props;
+
+const items = ids.map((id) => {
+  const item = faq.items.find((f) => f.id === id);
+  if (!item || item.status !== 'approved') throw new Error(`FAQ entry "${id}" is missing or not approved`);
+  return item;
+});
+---
+
+<div class="faq">
+  {items.map((f, i) =>
+    mode === 'accordion' ? (
+      <details class="faq__item" open={i === 0}>
+        <summary class="faq__q disclosure">{f.q}</summary>
+        <p class="faq__a">{f.a}</p>
+      </details>
+    ) : (
+      <div class="faq__item">
+        <p class="faq__q">{f.q}</p>
+        <p class="faq__a">{f.a}</p>
+      </div>
+    )
+  )}
+  {Astro.slots.has('after') && (
+    <div class="faq__item faq__q faq__after">
+      <slot name="after" />
+    </div>
+  )}
+</div>
+
+<style>
+  .faq { width: 100%; max-width: var(--prose-max); margin-inline: auto; border-top: 1px solid var(--color-border); }
+  .faq__item { border-bottom: 1px solid var(--color-border); }
+  /* The question row, in body type: a summary, or an open answer's row. */
+  .faq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--tap-min);
+    padding-block: var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+  }
+  /* An accordion row: the mark (.disclosure) does not set its height. One
+     line of question is a tap target plus a step of air. */
+  summary.faq__q { min-height: calc(var(--tap-min) + var(--space-4)); }
+  p.faq__q { padding-bottom: var(--space-1); line-height: var(--leading-tight); text-wrap: balance; }
+  .faq__a { padding-bottom: var(--space-4); color: var(--color-text-muted); }
+  .faq__after { flex-wrap: wrap; }
+</style>

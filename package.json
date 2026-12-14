@@ -7,13 +7,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "astro build && node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^7.3.3"
   },
   "devDependencies": {
-    "@tabler/icons": "^3.48.0"
+    "@astrojs/check": "^0.9.12",
+    "@tabler/icons": "^3.48.0",
+    "typescript": "^6.0.3"
   }
 }

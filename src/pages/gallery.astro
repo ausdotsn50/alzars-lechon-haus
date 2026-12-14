@@ -1,0 +1,138 @@
+---
+/*
+ * Gallery (issue 12, layout A, "Filter"): one square grid of every photo
+ * and clip, with filter chips by dish and a full-screen viewer. Grounds
+ * after the red banner: one toasted, woven section, then the deep red final
+ * call to action (DESIGN.md, "Backgrounds and rhythm").
+ */
+import Base from '../layouts/Base.astro';
+import PageBanner from '../components/PageBanner.astro';
+import PageSection from '../components/PageSection.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import Tile from '../components/gallery/Tile.astro';
+import Lightbox from '../components/gallery/Lightbox.astro';
+import { banner, categories, gridItems } from '../components/gallery/content';
+import site from '../data/site.json';
+import { shareImage } from '../lib/images';
+
+/* Share image: a plain 1200 × 630 crop of a photo this page shows (chosen
+   on issue 12). Menu uses the roasting pit and About the belly rolls. */
+const og = await shareImage('whole-lechon-on-table.jpg');
+
+/* Filter chips change what shows, so they are not scroll-only chips
+   (DESIGN.md, section 5). */
+const chips = [
+  { key: 'all', label: 'All', n: gridItems.length },
+  ...categories.map((c) => ({ ...c, n: gridItems.filter((i) => i.cat === c.key).length })),
+];
+
+const description = `Photos and clips of our wood-fired whole lechon, lechon belly and dinuguan in ${site.location.label}.`;
+---
+
+<Base title={`Gallery — ${site.name}`} description={description} ogImage={og}>
+  <PageBanner
+    id="gallery"
+    {...banner}
+    band="ember"
+    backdrop="lechon-belly-in-foil.jpg"
+    backdropPosition="center 45%"
+    flames="page"
+    texture="weave"
+  />
+
+  <PageSection id="photos" ground="toasted" labelledby="photos-h">
+    <h2 class="h2 gal__h" id="photos-h">Photos and clips</h2>
+
+    <div data-filter-root>
+      <div class="gal__chips" role="group" aria-label="Show">
+        {chips.map((c, i) => (
+          <button type="button" class="gal__chip" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={c.key}>
+            {c.label} <span class="gal__n">({c.n})</span>
+          </button>
+        ))}
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+      <ul class="gal__grid" role="list">
+        {gridItems.map((item) => (
+          <li data-cat={item.cat}>
+            <Tile item={item} sizes="(min-width: 64em) 16rem, (min-width: 40em) 30vw, 46vw" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </PageSection>
+
+  <FinalCTA />
+  <Lightbox />
+</Base>
+
+<style>
+  .gal__h { text-align: center; }
+
+  /* The chips wrap onto a second line and never scroll sideways. */
+  .gal__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin: var(--space-6) auto var(--space-8);
+    max-width: 44rem;
+  }
+  .gal__chip {
+    min-height: var(--tap-min);
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+  }
+  .gal__n { font-weight: var(--weight-normal); color: var(--color-text-muted); }
+  /* The chosen chip: the gold fill of the site's selected states, never
+     the order red. */
+  .gal__chip[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-text-on-accent);
+  }
+  .gal__chip[aria-pressed='true'] .gal__n { color: inherit; }
+
+  /* Fixed columns (DESIGN.md, "Spacing and size"): 2, then 3, then 4. */
+  .gal__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+  @media (min-width: 40em) { .gal__grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); } }
+  @media (min-width: 64em) { .gal__grid { grid-template-columns: repeat(4, 1fr); } }
+  .gal__grid li[hidden] { display: none; }
+</style>
+
+<script>
+  /* Filter the grid by dish. The viewer steps only through the tiles that
+     show, so the filter also limits it. */
+  document.querySelectorAll<HTMLElement>('[data-filter-root]').forEach((root) => {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('li[data-cat]')];
+    const status = root.querySelector<HTMLElement>('[data-filter-status]')!;
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const key = chip.dataset.filter!;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        let n = 0;
+        items.forEach((li) => {
+          li.hidden = key !== 'all' && li.dataset.cat !== key;
+          if (!li.hidden) n++;
+        });
+        status.textContent = `Showing ${n} of ${items.length}`;
+      })
+    );
+  });
+</script>

@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 
 /**
  * Registry so data files can reference a photo by filename while components
@@ -25,4 +26,18 @@ export function img(filename: string): ImageMetadata {
     );
   }
   return found;
+}
+
+/** A page's share image (og:image): a plain 1200 × 630 crop of one of its
+ *  photos, by filename. Returns the built file's site path. */
+export async function shareImage(filename: string): Promise<string> {
+  const og = await getImage({
+    src: img(filename),
+    width: 1200,
+    height: 630,
+    fit: 'cover',
+    position: 'center',
+    format: 'jpg',
+  });
+  return og.src;
 }

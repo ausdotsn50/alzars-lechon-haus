@@ -17,6 +17,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Full-width layers inside a section (TextureLayer: 100vw) must never make
+   the page scroll sideways. `clip`, not `hidden`, so sticky still works. */
+main { overflow-x: clip; }
+
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 p { margin: 0; }
@@ -98,8 +102,9 @@ h1, h2, h3, h4 {
   clip-path: inset(0 -100vmax);
 }
 
-/* Section heading block: eyebrow + title, centred on the page axis like
-   the hero and menu. Body text and lists below stay left-aligned. */
+/* Section heading, alone or as a block (eyebrow + title), centred on the
+   page axis like the hero and menu. Body text and lists below stay
+   left-aligned. */
 .shead { text-align: center; margin-bottom: var(--space-8); }
 .shead .eyebrow { margin-bottom: var(--space-3); }
 
@@ -112,11 +117,16 @@ h1, h2, h3, h4 {
   max-width: var(--prose-max);
 }
 
-.eyebrow {
+/* Small caps: the eyebrow over a heading, and .label for row labels and
+   table heads (each sets its own color). */
+.eyebrow,
+.label {
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-weight: var(--weight-bold);
+}
+.eyebrow {
   color: var(--color-accent-text);
   margin: 0 0 var(--space-3);
 }
@@ -164,7 +174,9 @@ h1, h2, h3, h4 {
   color: var(--color-text-inverse);
   border-color: rgb(255 255 255 / 0.55);
 }
-.btn--sm { font-size: var(--text-sm); padding: var(--space-2) var(--space-4); min-height: 38px; }
+/* Smaller text and padding where space is tight (the header's Order
+   button down to 320 px). It keeps the .btn height: --tap-min. */
+.btn--compact { font-size: var(--text-sm); padding: var(--space-2) var(--space-4); }
 
 /* ---------- lead-time badge ----------
    The highest-value copy on the site. Sits near every order CTA. */
@@ -176,7 +188,7 @@ h1, h2, h3, h4 {
   background: var(--color-accent-soft);
   color: var(--color-text);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   padding: 0.4rem 0.85rem;
   border-radius: var(--radius-pill);
 }
@@ -197,7 +209,7 @@ h1, h2, h3, h4 {
   background: var(--color-accent-soft);
   color: var(--color-text);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   padding: 0.4rem var(--space-3);
   border-radius: var(--radius-sm);
   border-left: 3px solid var(--color-accent-strong);
@@ -229,39 +241,28 @@ h1, h2, h3, h4 {
   margin-left: 0.4rem;
 }
 
+/* ---------- disclosure row ----------
+   A <summary> with a + mark that turns to − while its <details> is open.
+   Each component places the mark itself (a flex item, or absolute). */
+.disclosure { cursor: pointer; list-style: none; }
+.disclosure::-webkit-details-marker { display: none; }
+.disclosure::after { content: '+'; font-size: var(--text-xl); line-height: 1; color: var(--color-accent-text); }
+details[open] > .disclosure::after { content: '−'; }
+
 /* ---------- photo mount ----------
    DESIGN.md correctness rule: food photos always sit on a white/cream
    card, never floated directly on --color-bg-inverse. */
 .photomount {
   margin: 0;
   background: var(--color-bg-alt);
-  padding: 0.6rem;
+  padding: var(--mount-pad);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
 }
 .photomount img { border-radius: calc(var(--radius-lg) - 6px); width: 100%; }
 .photomount--raised { border: 0; box-shadow: var(--shadow-lg); }
 
-/* ---------- wordmark ---------- */
-.wordmark {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--tracking-display);
-  text-transform: uppercase;
-  font-size: var(--text-sm);
-  line-height: 1.1;
-  text-decoration: none;
-}
-.wordmark span {
-  display: block;
-  font-size: 0.625rem;
-  letter-spacing: 0.2em;
-  color: var(--color-accent);
-  font-weight: var(--weight-bold);
-}
-
 /* ---------- prose ---------- */
 .prose { max-width: var(--prose-max); }
 .prose p + p { margin-top: var(--space-4); }
-.prose a { color: var(--color-accent-text); font-weight: 600; }
+.prose a { color: var(--color-accent-text); font-weight: var(--weight-semibold); }

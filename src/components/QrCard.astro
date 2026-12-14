@@ -1,0 +1,37 @@
+---
+/*
+ * The GCash QR on a white mount, with the masked account name under it and
+ * two actions: open it full size, and save it to the phone. The scan note
+ * says why: scanning it off the same screen may fail, so the customer saves
+ * it and picks it from the gallery in GCash. Contact page only.
+ */
+import site from '../data/site.json';
+
+/* Placeholder: the owner has not sent the QR yet (issue 14). Swap the file
+   in public/ when it arrives. */
+const qr = { src: '/gcash-qr-placeholder.svg', width: 600, height: 600 };
+const name = site.payment.qrAccountNameMasked;
+---
+
+<div class="qr">
+  <a class="photomount qr__code" href={qr.src} target="_blank" rel="noopener">
+    <img src={qr.src} width={qr.width} height={qr.height} alt={`GCash QR code for ${name}`} />
+  </a>
+  <p class="qr__name">
+    <span class="qr__label">Account name</span>
+    <strong>{name}</strong>
+  </p>
+  <div class="qr__acts">
+    <a class="btn btn--ghost" href={qr.src} target="_blank" rel="noopener">Open full size</a>
+    <a class="btn btn--ghost" href={qr.src} download="alzars-gcash-qr">Save QR</a>
+  </div>
+</div>
+
+<style>
+  .qr { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+  .qr__code { display: block; width: min(100%, 16rem); }
+  .qr__code img { display: block; width: 100%; height: auto; }
+  .qr__name { display: grid; }
+  .qr__label { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .qr__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+</style>

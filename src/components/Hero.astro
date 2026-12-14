@@ -69,7 +69,7 @@ const offers = ['lechon-belly', 'whole-lechon'].map((id) => {
       <li>{site.ordering.leadTime}</li>
       <li>{site.delivery.short}</li>
     </ul>
-    <a class="hero__link" href="/order">See all prices <span aria-hidden="true">→</span></a>
+    <a class="hero__link" href="/menu">See all prices <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -101,7 +101,7 @@ const offers = ['lechon-belly', 'whole-lechon'].map((id) => {
   /* ---- Phones: one centred column on the dish's axis ----
      Same content and hierarchy as desktop, stacked: dish, headline and
      description, then prices side by side, then the terms under a short
-     rule. Centred, like the dish and the header's wordmark above it. */
+     rule. Centred, like the dish and the header's logo above it. */
   .hero {
     --img-h: min(100vw, 56svh);
   }
@@ -202,15 +202,20 @@ const offers = ['lechon-belly', 'whole-lechon'].map((id) => {
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-border);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     color: var(--color-text);
     text-wrap: balance;
   }
   .hero__terms li { text-wrap: balance; }
 
+  /* A full tap target (--tap-min) without moving the text: the padding
+     grows the link's box and the matching negative margins give the space
+     back, so the line sits where it did. */
   .hero__link {
+    --pad: calc((var(--tap-min) - 1lh) / 2);
     display: inline-block;
-    margin-top: var(--space-4);
+    padding-block: var(--pad);
+    margin-block: calc(var(--space-4) - var(--pad)) calc(-1 * var(--pad));
     font-weight: var(--weight-bold);
     color: var(--color-brand);
     text-underline-offset: 4px;

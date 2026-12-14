@@ -38,6 +38,8 @@ const StepH = headingLevel === 'h2' ? 'h3' : 'h4';
 ---
 
 <section class:list={['section wrap', band && 'band--sunken']} id="order">
+  {/* The page can pass a texture layer (TextureLayer.astro). */}
+  <slot name="texture" />
   <header class="shead">
     <p class="eyebrow">How to order</p>
     <H class="h2">Four steps, all on Messenger</H>
@@ -163,7 +165,7 @@ const StepH = headingLevel === 'h2' ? 'h3' : 'h4';
     }
   }
 
-  .hto__lead { margin-top: var(--space-10, 2.5rem); text-align: center; }
+  .hto__lead { margin-top: var(--space-10); text-align: center; }
   /* The note fills the shared width, so its edges meet the steps'. */
   .hto__lead .leadtime { display: flex; text-wrap: balance; justify-content: center; }
   @media (min-width: 56em) {
