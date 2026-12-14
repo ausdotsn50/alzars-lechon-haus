@@ -61,5 +61,26 @@ const { title, description, ogImage, schema } = Astro.props as Props;
           .forEach((a) => a.removeAttribute('target'));
       }
     </script>
+
+    <script>
+      /* Issue 35: a link marked data-astro-prefetch loads its page early.
+         Astro's hover mode (astro.config.mjs) waits for a mouse hover or
+         keyboard focus, and a tap on a phone gives neither before the
+         click. So a touch on such a link starts the load too, in the short
+         time before the finger lifts. On Save-Data or 2G, prefetch() skips
+         the load here, and Astro's own tap mode loads it at the touch. */
+      import { prefetch } from 'astro:prefetch';
+
+      document.addEventListener(
+        'touchstart',
+        (e) => {
+          const link = e.target instanceof Element ? e.target.closest('a[data-astro-prefetch]') : null;
+          if (link instanceof HTMLAnchorElement && link.dataset.astroPrefetch !== 'false') {
+            prefetch(link.href);
+          }
+        },
+        { passive: true }
+      );
+    </script>
   </body>
 </html>
