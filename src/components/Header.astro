@@ -230,9 +230,8 @@ const isCurrent = (href: string) =>
 
   /* Phones: the order bar, fixed to the bottom of the screen. It sits
      outside the header, because the header slides away on scroll and a
-     fixed child would slide with it. The body gets the bar's height (44px
-     button, padding and rule) as bottom padding, so the bar never covers the
-     end of the footer. */
+     fixed child would slide with it. The body gets the bar's height as
+     bottom padding, so the bar never covers the end of the footer. */
   .orderbar {
     position: fixed;
     left: 0;
@@ -248,7 +247,13 @@ const isCurrent = (href: string) =>
   .orderbar .btn { width: 100%; text-decoration: none; }
   @media (width < 56em) {
     :global(body) {
-      padding-bottom: calc(var(--tap-min) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom, 0px));
+      /* The .btn is one line of text plus its padding and border, so it is
+         taller than --tap-min (issue 44). */
+      --orderbar-btn: max(
+        var(--tap-min),
+        calc(var(--text-base) * var(--leading-normal) + 2 * var(--btn-pad-y) + 2 * var(--btn-border))
+      );
+      padding-bottom: calc(var(--orderbar-btn) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom, 0px));
     }
   }
 

@@ -153,6 +153,12 @@
 
   /* ---- Touch targets — PH mobile-first audience ---- */
   --tap-min: 44px;
+
+  /* ---- Buttons ----
+     The .btn padding above and below the label, and its border. The phone
+     order bar reads them to give the body room for the bar (issue 44). */
+  --btn-pad-y: 0.7rem;
+  --btn-border: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
