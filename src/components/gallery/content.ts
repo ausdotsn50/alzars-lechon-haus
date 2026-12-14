@@ -2,7 +2,7 @@
  * What the Gallery page shows (issue 12; "What goes on each page", issue 4):
  * finished food and packaging photos from the owner's folder, the photos in
  * gallery.json, and the six approved clips (made smaller for the web, in
- * public/clips). No raw or prep shots. All text is placeholder.
+ * public/clips). No raw or prep shots, and no whole lechon with torn skin.
  *
  * Photos from the owner's folder were converted from HEIC, turned upright
  * and stripped of phone metadata: dinuguan-tray-with-chili,
@@ -41,7 +41,7 @@ export const categories: { key: Category; label: string }[] = [
 export const banner = {
   eyebrow: 'Gallery',
   title: 'Fresh from the pit',
-  text: 'Placeholder: photos and clips from our recent orders, from the coals to your table.',
+  text: 'Photos and clips from our recent orders, from the coals to your table.',
 };
 
 /* Alt text and crop for the gallery.json photos come from that file. */
@@ -64,23 +64,10 @@ export const photos: Photo[] = [
     alt: 'A whole lechon with a garnish on its head, laid out on foil on a long table.',
     cat: 'whole',
   },
-  {
-    kind: 'photo',
-    file: 'whole-lechon-spit-roast.jpg',
-    alt: 'A finished whole lechon held up on its spit over foil, seen head on.',
-    cat: 'whole',
-    position: 'center 30%',
-  },
   fromJson('whole-lechon-at-night-event.jpg', 'whole'),
   fromJson('lechon-on-spit-over-coals.jpg', 'whole'),
   // Lechon belly
   fromJson('lechon-belly-in-foil.jpg', 'belly'),
-  {
-    kind: 'photo',
-    file: 'lechon-belly-bilao-top-down.jpg',
-    alt: 'A sliced lechon belly roll on banana leaf in a woven bilao, seen from above.',
-    cat: 'belly',
-  },
   fromJson('lechon-belly-crackling-banana-leaf.jpg', 'belly'),
   {
     kind: 'photo',
@@ -130,13 +117,15 @@ export const photos: Photo[] = [
   },
 ];
 
+/* Each clip is muted and trimmed to its strongest few seconds (decided
+   2026-12-14). Whole lechon clips show only unbroken skin. */
 export const clips: Clip[] = [
-  { kind: 'clip', name: 'whole-lechon-glossy-skin-1', alt: 'Clip: the glossy skin of a whole lechon on its spit at night.', cat: 'whole' },
-  { kind: 'clip', name: 'whole-lechon-glossy-skin-2', alt: 'Clip: a close look along the shining skin of a whole lechon.', cat: 'whole' },
-  { kind: 'clip', name: 'whole-lechon-glossy-skin-3', alt: 'Clip: a whole lechon on its spit, the camera moving along its back.', cat: 'whole' },
-  { kind: 'clip', name: 'whole-lechon-skin-closeup', alt: 'Clip: the crackling skin of a whole lechon, very close.', cat: 'whole' },
-  { kind: 'clip', name: 'lechon-belly-on-coals', alt: 'Clip: lechon belly rolls turning over glowing coals, smoke rising.', cat: 'belly' },
-  { kind: 'clip', name: 'dinuguan-tray-closeup', alt: 'Clip: a close look over trays of dinuguan.', cat: 'dinuguan' },
+  { kind: 'clip', name: 'whole-lechon-glossy-skin-1', alt: 'Clip: the head and glossy skin of a whole lechon on its spit at night.', cat: 'whole' },
+  { kind: 'clip', name: 'whole-lechon-glossy-skin-2', alt: 'Clip: a close look along the shining back of a whole lechon.', cat: 'whole' },
+  { kind: 'clip', name: 'whole-lechon-glossy-skin-3', alt: 'Clip: a whole lechon turning on its spit at night.', cat: 'whole' },
+  { kind: 'clip', name: 'lechon-belly-on-coals', alt: 'Clip: lechon belly rolls roasting over glowing coals, flames and smoke rising.', cat: 'belly' },
+  { kind: 'clip', name: 'lechon-belly-rotisserie-over-coals', alt: 'Clip: a lechon belly roll turning slowly on a spit over red-hot coals.', cat: 'belly' },
+  { kind: 'clip', name: 'dinuguan-tray-closeup', alt: 'Clip: a close look over trays of dinuguan, pulling back to show them all.', cat: 'dinuguan' },
 ];
 
 /** Photos and clips together, by category, photos first in each. */

@@ -89,6 +89,11 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - A logo is never put beside text, because matching heights makes it too small to read. Center it above the text instead.
 - Do not add or pad text to make an image fit.
 
+### Group photos
+
+- A photo where every person must show, such as the family portrait, is never cropped beside text. It runs full width above its text, at most 48rem, in its own shape. (2026-12-14)
+- Photos with faces show only family members, the people in the family portrait. Crop anyone else out, or leave the photo out. (2026-12-14)
+
 ### Alignment
 
 - Groups that sit side by side are anchored to the top, level with the neighboring columns. Do not center them vertically.
