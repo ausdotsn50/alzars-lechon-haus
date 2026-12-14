@@ -8,4 +8,7 @@ export default defineConfig({
   output: 'static',
   integrations: [sitemap()],
   build: { inlineStylesheets: 'auto' },
+  // Issue 35: a link marked data-astro-prefetch loads its page when the
+  // visitor hovers over it or focuses it. Touch is in Base.astro.
+  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 });

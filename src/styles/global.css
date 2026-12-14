@@ -33,6 +33,15 @@ h1, h2, h3, h4 {
   margin: 0;
 }
 
+/* Page switches (issue 35, DESIGN.md section 5): the browser cross-fades
+   from one page to the next. Chrome, Edge and Safari 18.2 and later show
+   the fade. Firefox switches at once. The header and footer each carry a
+   view-transition-name, so they stay still during the fade. With reduced
+   motion, there is no fade. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
 /* Never remove the outline — DESIGN.md accessibility checklist. */
 :focus-visible {
   outline: 3px solid var(--color-focus);

@@ -85,6 +85,8 @@ function isScreenStylesheet(a) {
  * The style rules of a CSS text, as pageCssRules gives them. Comments,
  * statements such as @import, the inside of strings and keyframe steps are
  * not rules. A nested rule gets its parent's selector ('&' or a descendant).
+ * An at-rule block with declarations is a rule whose selector is its prelude
+ * ('@view-transition').
  */
 export function cssRules(css) {
   const rules = [];
@@ -118,9 +120,11 @@ export function cssRules(css) {
       buf = '';
     } else if (ch === '}') {
       const block = open.pop();
-      if (block?.selector) {
+      const decls = ((block?.decls ?? '') + buf).trim();
+      const selector = block?.selector ?? (block?.head.startsWith('@') && decls ? block.head : null);
+      if (selector) {
         const at = open.filter((b) => b.head.startsWith('@')).map((b) => b.head);
-        rules.push({ selector: block.selector, decls: (block.decls + buf).trim(), at });
+        rules.push({ selector, decls, at });
       }
       buf = '';
     } else {
@@ -242,4 +246,29 @@ export function sitemapUrls() {
   const index = locs(readDist('sitemap-index.xml'));
   const pages = index.flatMap((url) => locs(readDist(new URL(url).pathname)));
   return { index, pages };
+}
+
+/**
+ * The JavaScript text a built page runs: its inline scripts, the site's own
+ * script files it loads, and the site files those import.
+ */
+export function pageScripts(route) {
+  const { html } = loadPage(route);
+  const out = [];
+  const seen = new Set();
+  const load = (url) => {
+    if (url.origin !== new URL(SITE_URL).origin || seen.has(url.pathname)) return;
+    seen.add(url.pathname);
+    const js = readDist(decodeURIComponent(url.pathname));
+    out.push(js);
+    for (const m of js.matchAll(/\bimport\s*(?:[\w${},*\s]+from\s*)?["']([^"']+)["']/g)) {
+      load(new URL(m[1], url));
+    }
+  };
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const { src } = attrs(`<script ${m[1]}>`);
+    if (src) load(new URL(src, SITE_URL));
+    else out.push(m[2]);
+  }
+  return out;
 }
