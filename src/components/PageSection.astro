@@ -1,0 +1,38 @@
+---
+/*
+ * One section of an inner page, on cream or toasted cream (DESIGN.md,
+ * "Backgrounds and rhythm"). It is a `.wrap`: content is at most
+ * --content-max wide, and the ground runs to the page edges.
+ *
+ * When the page's PageBanner has texture="weave", the section carries the
+ * woven bilao (TextureLayer, tone-on-tone in its own cream) across the full
+ * width. The banner sets the texture for the whole page, so every section
+ * under it matches.
+ */
+import TextureLayer from './TextureLayer.astro';
+
+interface Props {
+  /** The section's id; also the prefix for its texture pattern. */
+  id: string;
+  /** The ground. Next to a dark band, use toasted. */
+  ground: 'cream' | 'toasted';
+  /** id of the section's heading. */
+  labelledby?: string;
+}
+const { id, ground, labelledby } = Astro.props as Props;
+---
+
+<section
+  class:list={['section wrap psec', ground === 'toasted' && 'band--sunken']}
+  id={id}
+  aria-labelledby={labelledby}
+>
+  <TextureLayer id={`${id}-w`} />
+  <slot />
+</section>
+
+<style>
+  /* Texture only where the page's banner asks for it. */
+  .psec > :global(.tex) { display: none; }
+  :global(main:has([data-page-texture='weave'])) .psec > :global(.tex) { display: block; }
+</style>
