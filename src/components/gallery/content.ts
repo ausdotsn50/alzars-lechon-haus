@@ -93,12 +93,6 @@ export const photos: Photo[] = [
   },
   {
     kind: 'photo',
-    file: 'whole-lechon-boxed.jpg',
-    alt: 'A whole lechon being set into its long cardboard box.',
-    cat: 'packed',
-  },
-  {
-    kind: 'photo',
     file: 'lechon-belly-in-box.jpg',
     alt: 'A lechon belly roll in a foil-lined cardboard box.',
     cat: 'packed',
