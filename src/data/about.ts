@@ -47,8 +47,8 @@ export interface PersonPhoto {
  */
 export const crewConsent = true;
 
-/* Behind the scenes: the work that goes into an order, chosen by the
-   family on 2026-12-14. Faces shown are family only (the people in the
+/* Behind the scenes: the work that goes into an order, five photos
+   chosen by the family on 2026-12-14. Faces shown are family only (the people in the
    family portrait); any other face is cropped out. Hands and bodies with
    no face may stay. */
 export const crew: PersonPhoto[] = [
@@ -65,19 +65,9 @@ export const crew: PersonPhoto[] = [
     position: '50% 35%',
   },
   {
-    image: 'seasoning-the-belly.jpg',
-    alt: 'Hands rubbing seasoning into a raw pork belly, beside a bowl of garlic, onion and bay leaves.',
-    position: '50% 15%',
-  },
-  {
     image: 'whole-lechon-spit-roast.jpg',
     alt: 'A whole lechon just off the fire, held up on its spit over foil.',
     position: '50% 35%',
-  },
-  {
-    image: 'lechon-belly-rolls-on-cardboard.jpg',
-    alt: 'Three roasted lechon belly rolls on one spit, resting on cardboard.',
-    position: '50% 60%',
   },
   {
     image: 'whole-lechon-boxed.jpg',
