@@ -1,0 +1,17 @@
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues for ausdotsn50/alzars-lechon-haus, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The repo uses the five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Deploys
+
+A merge to `main` deploys to the live site, https://alzars-lechon-haus.vercel.app. Every other branch gets a Vercel preview. A production build fails while placeholder content is in it: see `scripts/launch-gate.mjs`. Since 2026-12-14, production is pinned by an instant rollback, so a merge does not go live until someone runs `vercel promote <deployment-url>`.
