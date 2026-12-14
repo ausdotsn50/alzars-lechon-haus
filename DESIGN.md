@@ -108,6 +108,7 @@ Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carou
 - FAQ lists use the `Faq` component: `mode="accordion"` (Menu) or `mode="open"` (Contact), with entries named by their `faq.json` id. Only approved entries render. An extra last row, such as "Not sure what size?", goes in its `after` slot, so it keeps the row format. (2026-12-14, issue 17)
 - Filter chips wrap onto more lines and never scroll sideways. Each chip shows its count, and the chosen chip has the gold fill (`--color-accent`), never the order red. A full-screen viewer opened from a filtered grid steps only through the items that show. Example: the Gallery page. (2026-12-14, issue 18)
 - A clip shows only its poster and a round play mark until the visitor plays it. The page has no `<video>` element, so no clip data loads before then. (2026-12-14, issue 18)
+- A part that script folds, such as the Contact QR card behind its confirm tick, is in the built HTML and shows when no script runs. The script hides it; the markup never does. (2026-12-14, issue 20)
 - Do not hide a page's main content behind tabs or a swipe strip. Most visitors stay on the first tab or stop after a few cards. Show every item's title, as the About page's timeline does. (2026-12-13, issue 8)
 - Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons: do not use `.btn--sm` (38 px) for them.
 - Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.

@@ -50,11 +50,11 @@
     },
     {
       "label": "About",
-      "href": "/order"
+      "href": "/about"
     },
     {
       "label": "Contact",
-      "href": "/order"
+      "href": "/contact"
     }
   ],
   "messengerPrefill": {

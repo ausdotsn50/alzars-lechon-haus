@@ -1,0 +1,159 @@
+---
+/*
+ * Contact (issue 9, variant B "Confirm first"; built on issue 20).
+ * Grounds after the red banner: toasted, cream, toasted, then the deep red
+ * final call to action (DESIGN.md, "Backgrounds and rhythm"). Contact keeps
+ * the default share image (issue 6).
+ */
+import Base from '../layouts/Base.astro';
+import PageBanner from '../components/PageBanner.astro';
+import PageSection from '../components/PageSection.astro';
+import Faq from '../components/Faq.astro';
+import QrCard from '../components/QrCard.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import site from '../data/site.json';
+import { messengerFor } from '../lib/messenger';
+import iconMessenger from '@tabler/icons/outline/brand-messenger.svg?raw';
+import iconCalendar from '@tabler/icons/outline/calendar-event.svg?raw';
+import iconTruck from '@tabler/icons/outline/truck-delivery.svg?raw';
+
+const { contact, ordering, delivery, payment } = site;
+
+const description = `Order lechon in ${site.location.label} on ${site.ordering.channel}, by phone or on Facebook. \
+${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}.`;
+---
+
+<Base title={`Contact — ${site.name}`} description={description}>
+  <PageBanner
+    id="contact"
+    eyebrow="Contact"
+    title="Talk to us"
+    text="Placeholder: message us to order, ask a question or check a date."
+    band="ember"
+    backdrop="whole-lechon-wrapped-night.jpg"
+    backdropPosition="center 45%"
+    flames="page"
+    texture="weave"
+  />
+
+  <PageSection id="message" ground="toasted" labelledby="message-h">
+    <h2 class="h2 chead" id="message-h">Message us</h2>
+    <div class="acts">
+      <a class="btn btn--primary acts__main" href={messengerFor('order')} target="_blank" rel="noopener">
+        <span aria-hidden="true" set:html={iconMessenger} />Order via Messenger
+      </a>
+      <div class="acts__row">
+        <a class="btn btn--ghost" href={contact.phoneHref}>Call {contact.phone}</a>
+        <a class="btn btn--ghost" href={contact.facebookUrl} target="_blank" rel="noopener">Facebook page</a>
+      </div>
+    </div>
+    <ul class="facts" role="list">
+      <li class="fact">
+        <span class="fact__icon" aria-hidden="true" set:html={iconCalendar} />
+        <h3 class="fact__h">Lead time</h3>
+        <p>{ordering.leadTimeLong}</p>
+      </li>
+      <li class="fact">
+        <span class="fact__icon" aria-hidden="true" set:html={iconTruck} />
+        <h3 class="fact__h">Delivery</h3>
+        <p>{delivery.short}. {delivery.outsideNote}</p>
+      </li>
+    </ul>
+  </PageSection>
+
+  <PageSection id="gcash" ground="cream" labelledby="gcash-h">
+    <h2 class="h2 chead" id="gcash-h">Paying by GCash</h2>
+    <div class="pay" data-gate>
+      <p class="pay__lead">{payment.confirmFirst}</p>
+      {/* Hidden until the script runs. Without script the QR shows, so the
+          customer can still pay. */}
+      <label class="gate" hidden data-gate-box>
+        <input type="checkbox" />
+        <span>Alzar's confirmed my order and date in Messenger</span>
+      </label>
+      <div class="pay__qr" data-gate-body>
+        <QrCard />
+        <p>{payment.scanNote}</p>
+        <p>{payment.feesNote}</p>
+      </div>
+    </div>
+  </PageSection>
+
+  <PageSection id="faq" ground="toasted" labelledby="faq-h">
+    <h2 class="h2 chead" id="faq-h">Questions about ordering</h2>
+    <Faq ids={['lead-time', 'delivery-area', 'payment']} mode="open" />
+  </PageSection>
+
+  <FinalCTA />
+</Base>
+
+<style>
+  .chead { text-align: center; margin-bottom: var(--space-8); }
+
+  /* ---- Message us: one large Messenger button, then Call and Facebook ---- */
+  .acts { display: grid; gap: var(--space-3); max-width: 28rem; margin-inline: auto; }
+  .acts__main { min-height: 3.5rem; font-size: var(--text-lg); }
+  .acts__main :global(svg) { width: 1.4em; height: 1.4em; }
+  .acts__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .acts__row .btn { padding-inline: var(--space-3); }
+
+  /* ---- Lead time and Delivery: 1 column, 2 from 40em ---- */
+  .facts {
+    list-style: none;
+    margin: var(--space-12) auto 0;
+    padding: 0;
+    max-width: 52rem;
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 40em) { .facts { grid-template-columns: 1fr 1fr; } }
+  .fact {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .fact__icon { color: var(--color-brand); }
+  .fact__icon :global(svg) { width: 1.75rem; height: 1.75rem; }
+  .fact__h { font-size: var(--text-xl); font-weight: var(--weight-bold); }
+  .fact p { color: var(--color-text-muted); }
+
+  /* ---- Paying by GCash: confirm first, then the QR ---- */
+  .pay { max-width: var(--prose-max); margin-inline: auto; display: grid; gap: var(--space-6); text-align: center; }
+  .pay__lead { font-size: var(--text-lg); font-weight: 600; }
+  .gate {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    justify-self: center;
+    min-height: var(--tap-min);
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    text-align: left;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .gate[hidden] { display: none; }
+  .gate input { width: 1.5rem; height: 1.5rem; accent-color: var(--color-cta); flex: none; }
+  .pay__qr { display: grid; gap: var(--space-4); }
+  .pay__qr[hidden] { display: none; }
+  .pay__qr > p { color: var(--color-text-muted); }
+</style>
+
+<script>
+  /* With script, the QR waits behind the confirm tick, so the customer does
+     not pay for a date that is not confirmed. */
+  document.querySelectorAll<HTMLElement>('[data-gate]').forEach((root) => {
+    const box = root.querySelector<HTMLElement>('[data-gate-box]')!;
+    const input = box.querySelector('input')!;
+    const body = root.querySelector<HTMLElement>('[data-gate-body]')!;
+    box.hidden = false;
+    body.hidden = !input.checked;
+    input.addEventListener('change', () => (body.hidden = !input.checked));
+  });
+</script>
