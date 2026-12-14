@@ -7,6 +7,9 @@
  *              page never jumps (DESIGN.md, "Components"). The first row
  *              starts open. Menu uses it.
  *   open       every answer shows, with no control. Contact uses it.
+ *              The question is a plain row, not a heading: it is the
+ *              same row as an accordion summary, and a heading here would
+ *              be a third heading size (DESIGN.md, "Type").
  *
  * The `after` slot adds one last row in the same row format, such as
  * "Not sure what size?" and its Messenger Link (DESIGN.md: a new element
@@ -40,7 +43,7 @@ const items = ids.map((id) => {
       </details>
     ) : (
       <div class="faq__item">
-        <h3 class="faq__q">{f.q}</h3>
+        <p class="faq__q">{f.q}</p>
         <p class="faq__a">{f.a}</p>
       </div>
     )
@@ -55,7 +58,7 @@ const items = ids.map((id) => {
 <style>
   .faq { width: 100%; max-width: var(--prose-max); margin-inline: auto; border-top: 1px solid var(--color-border); }
   .faq__item { border-bottom: 1px solid var(--color-border); }
-  /* The question row: an open answer's h3 takes body type, as a summary. */
+  /* The question row, in body type: a summary, or an open answer's row. */
   .faq__q {
     display: flex;
     align-items: center;
@@ -71,7 +74,7 @@ const items = ids.map((id) => {
   summary.faq__q::-webkit-details-marker { display: none; }
   summary.faq__q::after { content: '+'; font-size: 1.4em; color: var(--color-accent-text); }
   details[open] > summary.faq__q::after { content: '−'; }
-  h3.faq__q { padding-bottom: var(--space-1); }
+  p.faq__q { padding-bottom: var(--space-1); line-height: var(--leading-tight); text-wrap: balance; }
   .faq__a { padding-bottom: var(--space-4); color: var(--color-text-muted); }
   .faq__after { flex-wrap: wrap; }
 </style>

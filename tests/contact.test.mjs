@@ -4,7 +4,7 @@
 // nav and footer links that lead to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allPages, attrs, distFileExists, loadPage, orderMessage, parsePage } from './site.mjs';
+import { allPages, attrs, distFileExists, loadPage, orderMessage, parsePage, textOf } from './site.mjs';
 
 /** The last <section> inside <main>, as its opening tag. */
 function lastMainSection(html) {
@@ -122,6 +122,16 @@ test('Contact answers the ordering questions, every answer open with no control'
   for (const q of ORDERING_QUESTIONS) assert.ok(text.includes(q), `missing question: ${q}`);
   const body = bodyBeforeFinal(html);
   assert.doesNotMatch(body, /<details\b/i, 'an answer sits behind a control');
+});
+
+/* Below the banner, headings take two sizes (DESIGN.md, "Type"). The open
+   questions are rows of the same FAQ list as the Menu accordion, whose
+   questions are not headings either, so none of them is a heading at a
+   third size. */
+test('Contact ordering questions are FAQ rows, not headings', () => {
+  const { html } = loadPage('/contact/');
+  const headings = [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)].map((m) => textOf(m[2]));
+  for (const q of ORDERING_QUESTIONS) assert.ok(!headings.includes(q), `question is a heading: ${q}`);
 });
 
 /* Blocked until the owner answers them (faq.json, issue #14): deposit,
