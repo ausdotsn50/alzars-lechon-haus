@@ -37,7 +37,7 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
   />
 
   <PageSection id="message" ground="toasted" labelledby="message-h">
-    <h2 class="h2 chead" id="message-h">Message us</h2>
+    <h2 class="h2 shead" id="message-h">Message us</h2>
     <div class="acts">
       <a class="btn btn--primary acts__main" href={messengerFor('order')} target="_blank" rel="noopener">
         <span aria-hidden="true" set:html={iconMessenger} />Order via Messenger
@@ -62,7 +62,7 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
   </PageSection>
 
   <PageSection id="gcash" ground="cream" labelledby="gcash-h">
-    <h2 class="h2 chead" id="gcash-h">Paying by GCash</h2>
+    <h2 class="h2 shead" id="gcash-h">Paying by GCash</h2>
     <div class="pay" data-gate>
       <p class="pay__lead">{payment.confirmFirst}</p>
       {/* Hidden until the script runs. Without script the QR shows, so the
@@ -80,7 +80,7 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
   </PageSection>
 
   <PageSection id="faq" ground="toasted" labelledby="faq-h">
-    <h2 class="h2 chead" id="faq-h">Questions about ordering</h2>
+    <h2 class="h2 shead" id="faq-h">Questions about ordering</h2>
     <Faq ids={['lead-time', 'delivery-area', 'payment']} mode="open" />
   </PageSection>
 
@@ -88,8 +88,6 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
 </Base>
 
 <style>
-  .chead { text-align: center; margin-bottom: var(--space-8); }
-
   /* ---- Message us: one large Messenger button, then Call and Facebook ---- */
   .acts { display: grid; gap: var(--space-3); max-width: 28rem; margin-inline: auto; }
   /* The main action stands a step taller than a plain button. */

@@ -102,8 +102,9 @@ h1, h2, h3, h4 {
   clip-path: inset(0 -100vmax);
 }
 
-/* Section heading block: eyebrow + title, centred on the page axis like
-   the hero and menu. Body text and lists below stay left-aligned. */
+/* Section heading, alone or as a block (eyebrow + title), centred on the
+   page axis like the hero and menu. Body text and lists below stay
+   left-aligned. */
 .shead { text-align: center; margin-bottom: var(--space-8); }
 .shead .eyebrow { margin-bottom: var(--space-3); }
 
@@ -116,11 +117,16 @@ h1, h2, h3, h4 {
   max-width: var(--prose-max);
 }
 
-.eyebrow {
+/* Small caps: the eyebrow over a heading, and .label for row labels and
+   table heads (each sets its own color). */
+.eyebrow,
+.label {
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-weight: var(--weight-bold);
+}
+.eyebrow {
   color: var(--color-accent-text);
   margin: 0 0 var(--space-3);
 }

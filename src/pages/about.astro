@@ -61,7 +61,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
   </PageSection>
 
   <PageSection id="crew" ground="cream" labelledby="crew-h">
-    <h2 class="h2 head" id="crew-h">The crew</h2>
+    <h2 class="h2 shead" id="crew-h">The crew</h2>
     <div class:list={['crew', crew.length === 2 && 'crew--two']}>
       {crew.map((p) => (
         <figure class="photomount crew__tile">
@@ -81,7 +81,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
   </PageSection>
 
   <PageSection id="roast" ground="toasted" labelledby="roast-h">
-    <h2 class="h2 head" id="roast-h">How we roast</h2>
+    <h2 class="h2 shead" id="roast-h">How we roast</h2>
     <ol class="line">
       {steps.map((s, i) => (
         <li class="line__item">
@@ -89,7 +89,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
           {/* Native details with no shared name: several steps stay open. */}
           <details class="step" open={i === 0}>
             <summary class="disclosure">
-              <span class="step__label">{s.label}</span>
+              <span class="label step__label">{s.label}</span>
               <span class="step__title">{s.title}</span>
             </summary>
             <div class="step__body">
@@ -149,8 +149,6 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
   .story__sign { display: grid; margin-top: var(--space-2); }
   .story__name { font-weight: var(--weight-bold); }
   .story__role { font-size: var(--text-sm); color: var(--color-text-muted); }
-
-  .head { text-align: center; margin-bottom: var(--space-8); }
 
   /* ---- The crew: 2 by 2 on phones, 4 in a row on desktop. Without
      consent, the two cleared photos sit side by side ---- */
@@ -221,13 +219,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
     top: 50%;
     transform: translateY(-50%);
   }
-  .step__label {
-    font-size: var(--text-xs);
-    font-weight: var(--weight-bold);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-accent-text);
-  }
+  .step__label { color: var(--color-accent-text); }
   /* A heading inside a section: --text-xl, below the section's --text-2xl. */
   .step__title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-bold); }
   .step__body { display: grid; gap: var(--space-3); padding-top: var(--space-3); color: var(--color-text-muted); }

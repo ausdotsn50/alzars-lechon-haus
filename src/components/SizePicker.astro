@@ -33,7 +33,7 @@ const products = menu.products as Product[];
 <section class="section wrap picker" aria-labelledby="picker-h">
   {/* The page can pass a texture layer (TextureLayer.astro). */}
   <slot name="texture" />
-  <header class="picker__head">
+  <header class="shead">
     <p class="eyebrow">Ano'ng gusto mo?</p>
     <h2 class="h2" id="picker-h">Two things, done properly</h2>
     <p class="picker__lede">Pick a size to see who it feeds and what it costs.</p>
@@ -119,7 +119,6 @@ const products = menu.products as Product[];
 </section>
 
 <style>
-  .picker__head { text-align: center; margin-bottom: var(--space-8); }
   .picker__lede {
     margin-top: var(--space-2);
     color: var(--color-text-muted);
