@@ -10,3 +10,6 @@ npm-debug.log*
 .claude/worktrees/
 .agents/
 skills-lock.json
+
+# Screenshots from npm run test:layout (CI uploads them with the run)
+layout-screenshots/

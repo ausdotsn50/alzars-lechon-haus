@@ -10,6 +10,7 @@
 // Add a check: create tests/<topic>.test.mjs, import what you need from
 // './site.mjs', and write `test(...)` blocks with node:test and node:assert.
 // `npm test` builds the site, then runs every tests/*.test.mjs file.
+// These checks cannot measure rendered sizes: tests/layout/ measures the pages in a browser.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
