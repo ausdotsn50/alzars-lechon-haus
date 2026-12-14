@@ -69,17 +69,16 @@ test('Our story: the heading leads, the family portrait follows it above the tex
   assert.doesNotMatch(decodeEntities(story), /<h[1-6][^>]*>[^<]*Almazan-Zartiga/i, 'the family name is a heading, not a signature');
 });
 
-/* Behind the scenes: the five photos the family chose (2026-12-14).
+/* Behind the scenes: the four photos the family chose (2026-12-14).
    Faces shown are family only. */
 const BEHIND_THE_SCENES = [
   'Father and son wrapping a whole lechon in yellow paper and cardboard for a fiesta.',
   'The father preparing pork bellies for New Year, with bundles of lemongrass on the table.',
   'A whole lechon just off the fire, held up on its spit over foil.',
-  'Laying a whole lechon into its long cardboard box.',
   'Strapping the box shut around a whole lechon for delivery.',
 ];
 
-test('Behind the scenes: it shows the five chosen photos and nothing else', () => {
+test('Behind the scenes: it shows the four chosen photos and nothing else', () => {
   const section = sectionByHeading(loadPage('/about/').html, 'Behind the scenes');
   assert.ok(section, 'no "Behind the scenes" section');
   const alts = parsePage(section).images.map((i) => i.alt);
