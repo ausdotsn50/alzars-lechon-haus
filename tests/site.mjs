@@ -59,28 +59,68 @@ export function distFiles() {
 /**
  * The CSS a browser applies to a page, as flat rules: { selector, decls, at },
  * where `at` lists the preludes of the at-rules around the rule
- * ('@container (width>=28rem)'). It reads the page's <style> blocks and its
- * linked stylesheets in dist/, so a rule counts wherever the build puts it.
+ * ('@container (width>=28em)'). It reads the page's <style> blocks and the
+ * site's own stylesheets that the page links for the screen, so a rule
+ * counts wherever the build puts it.
  */
 export function pageCssRules(route) {
   const html = readFileSync(pageFile(route), 'utf8');
   const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
   const linked = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map((m) => attrs(m[0]))
-    .filter((a) => a.rel === 'stylesheet' && a.href?.startsWith('/'))
-    .map((a) => readDist(a.href));
-  const css = [...inline, ...linked].join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    .filter(isScreenStylesheet)
+    .map((a) => readDist(decodeURIComponent(new URL(a.href, SITE_URL).pathname)));
+  return cssRules([...inline, ...linked].join('\n'));
+}
+
+/** True when a <link> loads one of the site's own stylesheets for the screen. */
+function isScreenStylesheet(a) {
+  const rels = (a.rel ?? '').toLowerCase().split(/\s+/);
+  if (!rels.includes('stylesheet') || !a.href) return false;
+  if (a.media && !/\b(?:all|screen)\b/i.test(a.media)) return false;
+  return new URL(a.href, SITE_URL).origin === new URL(SITE_URL).origin;
+}
+
+/**
+ * The style rules of a CSS text, as pageCssRules gives them. Comments,
+ * statements such as @import, the inside of strings and keyframe steps are
+ * not rules. A nested rule gets its parent's selector ('&' or a descendant).
+ */
+export function cssRules(css) {
   const rules = [];
-  const stack = [];
+  const open = []; // { head, selector, decls } of each open block
   let buf = '';
-  for (const ch of css) {
-    if (ch === '{') {
-      stack.push(buf.trim());
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i];
+    if (ch === '/' && css[i + 1] === '*') {
+      const end = css.indexOf('*/', i + 2);
+      i = end < 0 ? css.length : end + 1;
+    } else if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < css.length && css[j] !== ch) j += css[j] === '\\' ? 2 : 1;
+      buf += css.slice(i, j + 1);
+      i = j;
+    } else if (ch === ';' && buf.trim().startsWith('@')) {
+      buf = '';
+    } else if (ch === '{') {
+      // In a nested rule, the declarations before the selector are the parent's.
+      const cut = buf.lastIndexOf(';');
+      if (cut >= 0 && open.length) open.at(-1).decls += buf.slice(0, cut + 1);
+      const head = buf.slice(cut + 1).trim();
+      const parent = open.findLast((b) => b.selector);
+      let selector = null;
+      if (!head.startsWith('@') && !open.some((b) => /^@(?:-\w+-)?keyframes\b/.test(b.head))) {
+        if (!parent) selector = head;
+        else if (head.includes('&')) selector = head.replaceAll('&', parent.selector);
+        else selector = `${parent.selector} ${head}`;
+      }
+      open.push({ head, selector, decls: '' });
       buf = '';
     } else if (ch === '}') {
-      const head = stack.pop() ?? '';
-      if (!head.startsWith('@')) {
-        rules.push({ selector: head, decls: buf.trim(), at: stack.filter((s) => s.startsWith('@')) });
+      const block = open.pop();
+      if (block?.selector) {
+        const at = open.filter((b) => b.head.startsWith('@')).map((b) => b.head);
+        rules.push({ selector: block.selector, decls: (block.decls + buf).trim(), at });
       }
       buf = '';
     } else {

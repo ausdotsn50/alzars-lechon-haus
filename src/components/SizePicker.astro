@@ -10,8 +10,8 @@ import type { Product } from '../lib/types';
 /**
  * SizePicker — one card per product: photo, name and weight basis, a row
  * of size buttons, then the chosen size's price and pax and a single
- * Order button for exactly that size (Messenger, prefilled). Both cards
- * share one structure, so they line up whatever the size counts.
+ * Messenger Link (Order) for exactly that size, with its Order Message.
+ * Both cards share one structure, so they line up whatever the size counts.
  *
  * No script. Each size is a radio, its label (the button) and its panel,
  * as siblings in a grid: labels auto-place along row 1, every panel sits
@@ -182,7 +182,7 @@ const products = menu.products as Product[];
        2. price      24px Fraunces ink  — the answer, beside its pax
        3. body       16px muted         — blurb, pax
        4. labels     12px caps muted    — "Size (live weight)"
-     The selected size is an ink fill, so the Order button is the one red
+     The selected size is an ink fill, so the Messenger Link is the one red
      thing on the card. Spacing on an 8px rhythm: tight inside a group,
      24px between groups. */
   .pcard {

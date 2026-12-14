@@ -2,19 +2,19 @@ import site from '../data/site.json';
 import type { PrefillKey, Product, Size } from './types';
 
 /**
- * Builds an m.me link with a ?text= prefill.
+ * Builds a Messenger Link, with its Order Message in ?text=.
  *
- * SPEC.md §4: prefill via ?text= is not reliably honoured across Messenger
- * clients. When it is dropped the customer still lands in the right chat,
+ * SPEC.md §4: an Order Message in ?text= is not reliably honoured across
+ * Messenger clients. When it is dropped the customer still lands in the right chat,
  * which is a working outcome — so nothing in the UI may depend on the
- * prefilled text arriving. Button labels must stand on their own.
+ * Order Message arriving. Button labels must stand on their own.
  */
 export function messengerUrl(text?: string): string {
   if (!text) return site.contact.messengerBase;
   return `${site.contact.messengerBase}?text=${encodeURIComponent(text)}`;
 }
 
-/** Link for one of the canned prefills in site.json. */
+/** Messenger Link for one of the Order Messages in site.json. */
 export function messengerFor(key: PrefillKey): string {
   return messengerUrl(site.messengerPrefill[key]);
 }
