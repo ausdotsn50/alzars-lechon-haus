@@ -30,7 +30,7 @@ const isCurrent = (href: string) =>
     {/* The owner's color mark (logo-mark.png) on the cream. There is no
         text wordmark (DESIGN.md). The alt text names the business, so the
         home link keeps its name. */}
-    <a class="siteheader__brand" href="/">
+    <a class="siteheader__brand" href="/" data-astro-prefetch>
       <Image
         src={img('logo-mark.png')}
         alt={site.name}
@@ -56,7 +56,7 @@ const isCurrent = (href: string) =>
       <ul class="nav__list">
         {site.nav.map((item) => (
           <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} data-astro-prefetch>
               {item.label}
             </a>
           </li>
@@ -82,6 +82,8 @@ const isCurrent = (href: string) =>
     color: var(--color-text);
     border-bottom: 1px solid var(--color-border);
     transition: transform 220ms ease, box-shadow var(--transition);
+    /* Stays still while the page under it cross-fades (global.css). */
+    view-transition-name: site-header;
   }
   /* Scrolled away from the top: a soft shadow separates it from the cream
      content sliding under it. Hidden: slid up out of view. */

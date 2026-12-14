@@ -53,7 +53,7 @@ const contacts = [
     <div class="foot__brand">
       {/* The owner's white stacked logo (logo-stacked-white.png) on the
           red, centred above the blurb (DESIGN.md). */}
-      <a class="foot__mark" href="/">
+      <a class="foot__mark" href="/" data-astro-prefetch>
         <Image
           src={img('logo-stacked-white.png')}
           alt={site.name}
@@ -72,7 +72,7 @@ const contacts = [
       <ul class="foot__list foot__pages" role="list">
         {site.nav.map((item) => (
           <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} data-astro-prefetch>{item.label}</a>
           </li>
         ))}
       </ul>
@@ -108,6 +108,8 @@ const contacts = [
     background: var(--color-bg-inverse);
     color: var(--color-text-inverse);
     border-top: 1px solid var(--foot-rule);
+    /* Stays still while the page above it cross-fades (global.css). */
+    view-transition-name: site-footer;
   }
 
   .foot__in {

@@ -85,6 +85,8 @@ function isScreenStylesheet(a) {
  * The style rules of a CSS text, as pageCssRules gives them. Comments,
  * statements such as @import, the inside of strings and keyframe steps are
  * not rules. A nested rule gets its parent's selector ('&' or a descendant).
+ * An at-rule block with declarations is a rule whose selector is its prelude
+ * ('@view-transition').
  */
 export function cssRules(css) {
   const rules = [];
@@ -118,9 +120,13 @@ export function cssRules(css) {
       buf = '';
     } else if (ch === '}') {
       const block = open.pop();
-      if (block?.selector) {
+      const decls = ((block?.decls ?? '') + buf).trim();
+      // An at-rule that holds declarations (@view-transition, @font-face) is
+      // a rule too, with the at-rule's prelude as its selector.
+      const selector = block?.selector ?? (block?.head.startsWith('@') && decls ? block.head : null);
+      if (selector) {
         const at = open.filter((b) => b.head.startsWith('@')).map((b) => b.head);
-        rules.push({ selector: block.selector, decls: (block.decls + buf).trim(), at });
+        rules.push({ selector, decls, at });
       }
       buf = '';
     } else {
