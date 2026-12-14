@@ -285,12 +285,11 @@ const isCurrent = (href: string) =>
       box-shadow: none;
     }
     .nav__list { display: flex; gap: var(--space-6); }
-    /* Each link keeps the phone rule's 44px min-height, with the text
-       centered in it, so only the area that takes a click grows. The
-       44px box fits inside the header row, which the 48px logo sets, so
-       the header keeps its height (issue 45). */
+    /* Each link keeps the phone rule's flex box and 44px min-height, with
+       the text centered in it, so only the tap target grows. The 44px
+       Order button and the logo already set the header row, so the header
+       keeps its height (issue 45). */
     .nav a {
-      display: inline-flex;
       font-size: 0.9375rem;
       letter-spacing: 0.02em;
       border: 0;
