@@ -108,41 +108,43 @@ export interface Step {
   position?: string;
 }
 
-/* Behind the scenes has the family packing photo, so the Pack step shows the
-   lechon going into its box. */
+/* The four roast steps, with the photos the family chose (2026-12-14).
+   The Prep and Pack photos also appear in Behind the scenes. The Roast
+   photo is a still from the family's video of the belly in the pit. */
 export const steps: Step[] = [
   {
     id: 'prep',
     label: 'Prep',
     title: 'Seasoned the day before',
     text: 'We season each pork belly and whole pig with garlic and spices, stuff it with lemongrass, and let it rest overnight.',
-    image: 'lechon-belly-raw-marinated.jpg',
-    alt: 'Three raw pork bellies on a table, spread with garlic and spices, each with a bundle of lemongrass.',
-    position: '50% 40%',
+    image: 'new-year-belly-prep.jpg',
+    alt: 'The father pricking a pork belly before seasoning, with bundles of lemongrass beside it.',
+    position: '50% 10%',
   },
   {
     id: 'roast',
     label: 'Roast',
     title: 'Hours over the coals',
     text: 'The lechon turns on a spit over wood and charcoal for hours, until the skin is crisp and glassy.',
-    image: 'lechon-on-spit-over-coals.jpg',
-    alt: 'A whole lechon turning on a spit over glowing coals in a block-walled pit, smoke rising behind it.',
+    image: 'lechon-belly-roasting-in-pit.jpg',
+    alt: 'Lechon belly rolls on a spit, roasting over the flames of the pit.',
+    position: '50% 40%',
   },
   {
     id: 'ready',
     label: 'Ready',
     title: 'Off the spit, glossy and hot',
     text: 'When the skin crackles and the meat is cooked through, it comes off the spit and goes straight to packing.',
-    image: 'whole-lechon-at-night-event.jpg',
-    alt: 'A whole lechon on its spit at an evening celebration, skin shining under the lights.',
+    image: 'lechon-on-spit-over-coals.jpg',
+    alt: 'A whole lechon on its spit over glowing coals in a block-walled pit, its skin roasted gold.',
   },
   {
     id: 'pack',
     label: 'Pack',
     title: 'Packed for your table',
     text: 'We wrap it in paper, box it, and deliver it free within Allen on the date you booked.',
-    image: 'whole-lechon-boxed.jpg',
-    alt: 'A whole lechon, roasted a deep glossy brown, being laid into a long cardboard box.',
+    image: 'lechon-packed-for-delivery.jpg',
+    alt: 'Father and son wrapping a whole lechon in yellow paper and cardboard for delivery.',
     position: '50% 45%',
   },
 ];
