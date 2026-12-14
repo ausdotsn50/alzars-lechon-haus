@@ -78,7 +78,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 
 | Token | Role |
 |---|---|
-| `--radius-sm` (4 px) | Focus outline, small badges, header controls |
+| `--radius-sm` (4 px) | Focus outline, small badges |
 | `--radius-md` (10 px) | Size buttons and selectable tiles |
 | `--radius-lg` (18 px) | Cards and photo mounts |
 | `--radius-pill` | Buttons and chips |
@@ -120,6 +120,7 @@ Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carou
 - A part that script folds is in the built HTML. When no script runs, the part shows. Example: the Contact QR card behind its confirm tick. The script hides the part, but the markup never does. (2026-12-14, issue 20)
 - Do not hide a page's main content behind tabs or a swipe strip. Most visitors stay on the first tab or stop after a few cards. Show every item's title, as the About page's timeline does. (2026-12-13, issue 8)
 - Every link and button is at least 44 px tall (`--tap-min`). This includes every Messenger Link. Where space is tight, such as the header's Messenger Link, use `.btn--compact`: smaller text and padding, the same 44 px height. (2026-12-14, issue 14)
+- The phone menu button shows the bare three bars, with no outline or fill. Its tap target stays 44 px, and the bars line up with the content edge, as the header's Messenger Link does on the other side. Its focus ring sits inside the tap target, so it stays on the screen at 320 px. A tap shows no grey highlight. In Windows High Contrast mode, the bars use the system text color, so they stay visible. (2026-12-14, issue 27)
 - Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.
 - Buttons in one row have the same size, and each label stays on one line. If the labels do not fit side by side, the buttons stack, each at full width. Example: Call and Facebook page on the Contact page. (2026-12-14, issue 26)
 
