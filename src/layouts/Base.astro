@@ -67,7 +67,8 @@ const { title, description, ogImage, schema } = Astro.props as Props;
          Astro's hover mode (astro.config.mjs) waits for a mouse hover or
          keyboard focus, and a tap on a phone gives neither before the
          click. So a touch on such a link starts the load too, in the short
-         time before the finger lifts. */
+         time before the finger lifts. On Save-Data or 2G, prefetch() skips
+         the load here, and Astro's own tap mode loads it at the touch. */
       import { prefetch } from 'astro:prefetch';
 
       document.addEventListener(

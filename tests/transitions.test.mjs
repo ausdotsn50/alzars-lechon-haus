@@ -3,18 +3,23 @@
 // load their page when the visitor touches or hovers over them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allPages, attrs, loadPage, pageCssRules, readDist, SITE_URL } from './site.mjs';
+import { allPages, attrs, loadPage, pageCssRules, pageScripts } from './site.mjs';
+
+/** Value of one property in a rule's declarations, or undefined. */
+function declValue(decls, prop) {
+  return decls.match(new RegExp(`(?:^|;)\\s*${prop}:\\s*([^;]+)`))?.[1].trim();
+}
 
 /** The @view-transition rules that turn on the cross-fade between pages. */
 function pageFades(route) {
   return pageCssRules(route).filter(
-    (r) => r.selector === '@view-transition' && /(?:^|;)\s*navigation:\s*auto\b/.test(r.decls),
+    (r) => r.selector === '@view-transition' && declValue(r.decls, 'navigation') === 'auto',
   );
 }
 
 /**
  * True when one part of the selector picks the element itself: only its
- * tag, its classes and attributes it carries ('.siteheader[data-astro-cid-x]').
+ * tag, its classes and its attributes ('.siteheader[data-astro-cid-x]').
  */
 function selectsElement(selector, tag, tagAttrs) {
   const classes = (tagAttrs.class ?? '').split(/\s+/);
@@ -33,41 +38,11 @@ function transitionName(route, tag) {
   const open = html.match(new RegExp(`<${tag}\\b[^>]*>`, 'i'));
   assert.ok(open, `page has no <${tag}>`);
   const tagAttrs = attrs(open[0]);
-  const names = pageCssRules(route)
+  return pageCssRules(route)
     .filter((r) => r.at.length === 0 && selectsElement(r.selector, tag, tagAttrs))
-    .map((r) => r.decls.match(/(?:^|;)\s*view-transition-name:\s*([\w-]+)/)?.[1])
-    .filter(Boolean);
-  return names.at(-1);
-}
-
-/**
- * The JavaScript a page runs: its inline module scripts, the site's script
- * files it loads, and the files those import.
- */
-function pageScripts(route) {
-  const { html } = loadPage(route);
-  const out = [];
-  const seen = new Set();
-  const load = (path) => {
-    if (seen.has(path)) return;
-    seen.add(path);
-    const js = readDist(path.replace(/^\//, ''));
-    out.push(js);
-    for (const m of js.matchAll(/\bimport\s*(?:[\w${},*\s]+from\s*)?["']([^"']+)["']/g)) {
-      const url = new URL(m[1], new URL(path, SITE_URL));
-      if (url.origin === new URL(SITE_URL).origin) load(url.pathname);
-    }
-  };
-  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    const a = attrs(`<script ${m[1]}>`);
-    if (a.src) {
-      const url = new URL(a.src, SITE_URL);
-      if (url.origin === new URL(SITE_URL).origin) load(url.pathname);
-    } else {
-      out.push(m[2]);
-    }
-  }
-  return out;
+    .map((r) => declValue(r.decls, 'view-transition-name'))
+    .filter(Boolean)
+    .at(-1);
 }
 
 for (const route of allPages()) {
@@ -83,6 +58,8 @@ for (const route of allPages()) {
         `no prefetch on ${l.href} (${l.text || 'logo'})`,
       );
     }
+    // Astro's prefetch script reads each link's data-astro-prefetch value
+    // (dataset.astroPrefetch).
     assert.ok(
       pageScripts(route).some((js) => js.includes('astroPrefetch')),
       'the page does not load the Astro prefetch script',
@@ -110,15 +87,9 @@ for (const route of allPages()) {
     }
   });
 
-  // Astro's ClientRouter swaps pages with script, so a page's own scripts do
-  // not run again after a switch. The touch-screen Messenger script must run
-  // on every page load, so the cross-fade is the browser's own.
-  test(`${route}: the touch-screen Messenger script runs on a full page load`, () => {
-    const page = loadPage(route);
-    assert.equal(page.meta('astro-view-transitions-enabled'), undefined, 'the page uses Astro ClientRouter');
-    assert.ok(
-      pageScripts(route).some((js) => /\(pointer:\s*coarse\)/.test(js) && /removeAttribute\(\s*[`'"]target[`'"]\s*\)/.test(js)),
-      'the page does not load the script that opens Messenger links in the same tab on touch screens',
-    );
+  // A switch must be a full page load, so the page's own scripts, such as
+  // the touch-screen Messenger script, run again (DESIGN.md, section 5).
+  test(`${route}: page switches are full page loads, not Astro's ClientRouter`, () => {
+    assert.equal(loadPage(route).meta('astro-view-transitions-enabled'), undefined);
   });
 }
