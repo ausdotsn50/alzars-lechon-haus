@@ -244,16 +244,11 @@ const isCurrent = (href: string) =>
     /* Stays still while the page above it cross-fades. */
     view-transition-name: order-bar;
   }
-  .orderbar .btn { width: 100%; text-decoration: none; }
+  /* One line, so the button is --btn-h tall (issue 44). */
+  .orderbar .btn { width: 100%; text-decoration: none; white-space: nowrap; }
   @media (width < 56em) {
     :global(body) {
-      /* The .btn is one line of text plus its padding and border, so it is
-         taller than --tap-min (issue 44). */
-      --orderbar-btn: max(
-        var(--tap-min),
-        calc(var(--text-base) * var(--leading-normal) + 2 * var(--btn-pad-y) + 2 * var(--btn-border))
-      );
-      padding-bottom: calc(var(--orderbar-btn) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(var(--btn-h) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom, 0px));
     }
   }
 

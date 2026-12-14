@@ -151,6 +151,8 @@ h1, h2, h3, h4 {
   font-family: var(--font-body);
   font-weight: var(--weight-bold);
   font-size: var(--text-base);
+  /* --btn-h counts on this line height (issue 44). */
+  line-height: var(--leading-normal);
   min-height: var(--tap-min);
   padding: var(--btn-pad-y) 1.4rem;
   border-radius: var(--radius-pill);
