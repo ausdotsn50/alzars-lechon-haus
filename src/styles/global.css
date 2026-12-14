@@ -182,7 +182,7 @@ h1, h2, h3, h4 {
   background: var(--color-accent-soft);
   color: var(--color-text);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   padding: 0.4rem 0.85rem;
   border-radius: var(--radius-pill);
 }
@@ -203,7 +203,7 @@ h1, h2, h3, h4 {
   background: var(--color-accent-soft);
   color: var(--color-text);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   padding: 0.4rem var(--space-3);
   border-radius: var(--radius-sm);
   border-left: 3px solid var(--color-accent-strong);
@@ -241,7 +241,7 @@ h1, h2, h3, h4 {
 .photomount {
   margin: 0;
   background: var(--color-bg-alt);
-  padding: 0.6rem;
+  padding: var(--mount-pad);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
 }
@@ -251,4 +251,4 @@ h1, h2, h3, h4 {
 /* ---------- prose ---------- */
 .prose { max-width: var(--prose-max); }
 .prose p + p { margin-top: var(--space-4); }
-.prose a { color: var(--color-accent-text); font-weight: 600; }
+.prose a { color: var(--color-accent-text); font-weight: var(--weight-semibold); }

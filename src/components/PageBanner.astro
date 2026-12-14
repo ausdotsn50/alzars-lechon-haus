@@ -130,7 +130,7 @@ const tongue = (h: number) =>
 
   /* Embers, drawn flat like the flyer graphics: a row of flame tongues on
      the bottom edge. No sparks (DESIGN.md). */
-  .pbanner[data-band='ember'] { padding-bottom: calc(var(--section-y) + 2.5rem); }
+  .pbanner[data-band='ember'] { padding-bottom: calc(var(--section-y) + var(--space-10)); }
   .pbanner__ember { position: absolute; inset: 0; pointer-events: none; }
   .pbanner__flames { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; }
   .pbanner__back { fill: var(--color-accent); }

@@ -141,9 +141,9 @@ const photoFor: Record<string, { image: string; alt: string; position?: string }
     .prod__photo { position: relative; min-height: 18rem; }
     .prod__photo :global(img) {
       position: absolute;
-      inset: 0.6rem;
-      width: calc(100% - 1.2rem);
-      height: calc(100% - 1.2rem);
+      inset: var(--mount-pad);
+      width: calc(100% - 2 * var(--mount-pad));
+      height: calc(100% - 2 * var(--mount-pad));
       aspect-ratio: auto;
     }
   }

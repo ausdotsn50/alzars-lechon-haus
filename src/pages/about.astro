@@ -145,9 +145,9 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
     .story__photo { width: auto; justify-self: stretch; position: relative; }
     .story__photo :global(img) {
       position: absolute;
-      inset: 0.6rem;
-      width: calc(100% - 1.2rem);
-      height: calc(100% - 1.2rem);
+      inset: var(--mount-pad);
+      width: calc(100% - 2 * var(--mount-pad));
+      height: calc(100% - 2 * var(--mount-pad));
       aspect-ratio: auto;
       object-position: 50% 30%;
     }
@@ -218,7 +218,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
     display: grid;
     min-height: max(var(--dot), var(--tap-min));
     align-content: center;
-    padding-right: 2rem;
+    padding-right: var(--space-8);
     position: relative;
     cursor: pointer;
     list-style: none;

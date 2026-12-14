@@ -92,7 +92,8 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
 
   /* ---- Message us: one large Messenger button, then Call and Facebook ---- */
   .acts { display: grid; gap: var(--space-3); max-width: 28rem; margin-inline: auto; }
-  .acts__main { min-height: 3.5rem; font-size: var(--text-lg); }
+  /* The main action stands a step taller than a plain button. */
+  .acts__main { min-height: calc(var(--tap-min) + var(--space-3)); font-size: var(--text-lg); }
   .acts__main :global(svg) { width: 1.4em; height: 1.4em; }
   .acts__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
   .acts__row .btn { padding-inline: var(--space-3); }
@@ -123,7 +124,7 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
 
   /* ---- Paying by GCash: confirm first, then the QR ---- */
   .pay { max-width: var(--prose-max); margin-inline: auto; display: grid; gap: var(--space-6); text-align: center; }
-  .pay__lead { font-size: var(--text-lg); font-weight: 600; }
+  .pay__lead { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
   .gate {
     display: flex;
     align-items: center;
@@ -135,7 +136,7 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
     border-radius: var(--radius-md);
     background: var(--surface-2);
     text-align: left;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
   .gate[hidden] { display: none; }

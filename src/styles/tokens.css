@@ -102,6 +102,7 @@
 
   --weight-normal:  400;
   --weight-medium:  500;
+  --weight-semibold: 600;
   --weight-bold:    700;
   --weight-black:   800;
 
@@ -112,6 +113,7 @@
   --space-4:  1rem;
   --space-6:  1.5rem;
   --space-8:  2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
   --space-24: 6rem;
@@ -128,6 +130,11 @@
   --radius-md: 10px;
   --radius-lg: 18px;
   --radius-pill: 999px;
+
+  /* ---- Photo mount ----
+     The white frame of a .photomount: its padding, and the inset of a
+     photo placed out of flow inside one. */
+  --mount-pad: 0.6rem;
 
   /* ---- Elevation ---- */
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
