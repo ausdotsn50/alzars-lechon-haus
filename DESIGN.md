@@ -110,7 +110,7 @@ Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carou
 - A clip shows only its poster and a round play mark until the visitor plays it. The page has no `<video>` element, so no clip data loads before then. (2026-12-14, issue 18)
 - A part that script folds, such as the Contact QR card behind its confirm tick, is in the built HTML and shows when no script runs. The script hides it; the markup never does. (2026-12-14, issue 20)
 - Do not hide a page's main content behind tabs or a swipe strip. Most visitors stay on the first tab or stop after a few cards. Show every item's title, as the About page's timeline does. (2026-12-13, issue 8)
-- Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons: do not use `.btn--sm` (38 px) for them.
+- Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons. Where space is tight, such as the header's Order button, use `.btn--compact`: smaller text and padding, the same 44 px height. (2026-12-14, issue 14)
 - Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.
 
 ### Footer

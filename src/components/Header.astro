@@ -65,7 +65,7 @@ const isCurrent = (href: string) =>
     </nav>
 
     <div class="siteheader__cta">
-      <a class="btn btn--primary btn--sm" target="_blank" rel="noopener" href={messengerFor('generic')}>
+      <a class="btn btn--primary btn--compact" target="_blank" rel="noopener" href={messengerFor('generic')}>
         <span class="cta__long">Order via Messenger</span>
         <span class="cta__short">Order</span>
       </a>
@@ -191,9 +191,9 @@ const isCurrent = (href: string) =>
     grid-area: cta;
     justify-self: end;
   }
-  /* The compact size keeps the phone header on one row down to 320px,
-     but the button stays a full tap target (DESIGN.md: 44px). */
-  .siteheader__cta .btn { text-decoration: none; min-height: var(--tap-min); }
+  /* .btn--compact keeps the phone header on one row down to 320px, and the
+     button stays a full tap target (DESIGN.md: 44px). */
+  .siteheader__cta .btn { text-decoration: none; }
   .cta__long { display: none; }
 
   /* ---- Desktop: links | logo | Order ---- */
