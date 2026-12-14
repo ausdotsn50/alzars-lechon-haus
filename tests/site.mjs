@@ -1,10 +1,10 @@
 // Helpers for checks on the built site (the output of `astro build` in dist/).
 // The checks read only what a visitor or Facebook gets: pages, links,
 // metadata and files. They never import components or source data, so the
-// expected values in each check come from the spec, not from the code. The one
-// exception is the Messenger base address: it is the business's own Messenger
-// chat, set once in src/data/site.json, so the checks read it from there.
-// The font checks also read vercel.json, because the response headers that
+// expected values in each check come from the spec, not from the code. There
+// are two exceptions. The Messenger base address is the business's own
+// Messenger chat, set once in src/data/site.json, so the checks read it from
+// there. The font checks read vercel.json, because the response headers that
 // a visitor gets come from there and not from dist/.
 //
 // Add a check: create tests/<topic>.test.mjs, import what you need from
@@ -84,8 +84,8 @@ function pageCss(route) {
  * The @font-face rules a page applies, in source order, as
  * { family, style, src, ranges }: `src` is the first url() path and `ranges`
  * the unicode-range as [first, last] code point pairs (all of Unicode when
- * the rule has no unicode-range). It does not read data: URLs or wildcard
- * ranges such as U+4??, which the site does not use.
+ * the rule has no unicode-range). It does not read data: URLs, which the
+ * site does not use.
  */
 export function pageFontFaces(route) {
   const css = pageCss(route).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -98,7 +98,11 @@ export function pageFontFaces(route) {
     );
     const ranges = (decls['unicode-range'] ?? 'U+0-10FFFF').split(',').map((r) => {
       const [first, last = first] = r.trim().replace(/^U\+/i, '').split('-');
-      return [parseInt(first, 16), parseInt(last, 16)];
+      // A wildcard range such as U+?? (the minified U+0000-00FF) runs from
+      // its digits with every ? as 0 to its digits with every ? as F.
+      const range = [parseInt(first.replaceAll('?', '0'), 16), parseInt(last.replaceAll('?', 'F'), 16)];
+      if (range.some(Number.isNaN)) throw new Error(`unreadable unicode-range: ${r}`);
+      return range;
     });
     return {
       family: decls['font-family'].replace(/^['"]|['"]$/g, ''),
@@ -181,7 +185,9 @@ function cmapHas(cmap, cp) {
       for (let g = 0; g < t.readUInt32BE(12); g++) {
         const at = 16 + g * 12;
         const start = t.readUInt32BE(at);
-        if (cp >= start && cp <= t.readUInt32BE(at + 4)) return t.readUInt32BE(at + 8) + (cp - start) !== 0;
+        if (cp < start || cp > t.readUInt32BE(at + 4)) continue;
+        if (t.readUInt32BE(at + 8) + (cp - start) !== 0) return true;
+        break; // glyph 0 means "no glyph": try the next subtable
       }
     }
   }

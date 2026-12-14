@@ -29,14 +29,14 @@ const { title, description, ogImage, schema } = Astro.props as Props;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     {/* Fonts: self-hosted (src/styles/fonts.css, imported above), no Google
-        Fonts request. Preload only the three files the hero needs for
-        first paint — wordmark (display), tagline (display italic), body
-        copy — so text doesn't wait on a second render pass. These latin
-        files also carry ₱, so prices draw on the first paint too. The
-        latin-ext files load only for a character outside latin. */}
-    <link rel="preload" href="/fonts/fraunces-normal-latin.f1015ab7.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/fraunces-italic-latin.2c822a94.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-normal-latin.e856e086.woff2" as="font" type="font/woff2" crossorigin />
+        Fonts request. Preload only the three latin files that the first
+        paint needs: display, display italic and body. Then text does not
+        wait on a second render pass. These files also carry ₱, so prices
+        draw on the first paint too. The latin-ext files load only for a
+        character outside latin. */}
+    <link rel="preload" href="/fonts/fraunces-normal-latin.6aecb2c2.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fraunces-italic-latin.9f3dffc8.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-normal-latin.7a9894dc.woff2" as="font" type="font/woff2" crossorigin />
 
     <SEO title={title} description={description} ogImage={ogImage} schema={schema} />
   </head>

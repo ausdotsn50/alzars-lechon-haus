@@ -26,8 +26,10 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-test('vercel.json caches font files for a year, as immutable', () => {
-  assert.equal(vercelCacheControl('/fonts/inter-normal-latin.0123abcd.woff2'), YEAR_CACHE);
+test('vercel.json caches every font file in the build for a year, as immutable', () => {
+  const fonts = readdirSync(join(DIST, 'fonts'));
+  assert.ok(fonts.length > 0, 'no font files in dist/fonts');
+  for (const name of fonts) assert.equal(vercelCacheControl(`/fonts/${name}`), YEAR_CACHE, name);
 });
 
 test('vercel.json does not cache pages as immutable', () => {
