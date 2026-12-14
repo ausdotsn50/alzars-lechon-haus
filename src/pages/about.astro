@@ -13,7 +13,7 @@ import PageSection from '../components/PageSection.astro';
 import FinalCTA from '../components/FinalCTA.astro';
 import site from '../data/site.json';
 import { img } from '../lib/images';
-import { banner, story, crew as allCrew, crewConsent, steps } from '../data/about';
+import { banner, story, crew as allCrew, crewConsent, crewToShow, steps } from '../data/about';
 
 /* Share image: a plain 1200 × 630 crop of a photo this page shows. The
    Menu page already uses the roasting pit, so About uses its own (chosen
@@ -27,8 +27,8 @@ const og = await getImage({
   format: 'jpg',
 });
 
-/* Without the owner's consent, only the cleared photos show. */
-const crew = crewConsent ? allCrew : allCrew.filter((p) => p.image);
+/* Only tiles with their photo; the photos with faces only with consent. */
+const crew = crewToShow(allCrew, crewConsent);
 
 const description = `Who roasts your lechon in ${site.location.label}, and how we roast it over wood and charcoal.`;
 ---
@@ -72,23 +72,16 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
     <div class:list={['crew', crew.length === 2 && 'crew--two']}>
       {crew.map((p) => (
         <figure class="photomount crew__tile">
-          {p.image ? (
-            <Image
-              src={img(p.image)}
-              alt={p.alt}
-              widths={[480, 720]}
-              width={720}
-              sizes="(min-width: 56em) 16rem, 46vw"
-              format="webp"
-              loading="lazy"
-              style={p.position && `object-position: ${p.position}`}
-            />
-          ) : (
-            <div class="crew__wait" role="img" aria-label={`${p.alt} (photo to come)`}>
-              <span class="crew__waitTag">Waits for consent</span>
-              <span class="crew__waitFile">{p.waitsFor}</span>
-            </div>
-          )}
+          <Image
+            src={img(p.image!)}
+            alt={p.alt}
+            widths={[480, 720]}
+            width={720}
+            sizes="(min-width: 56em) 16rem, 46vw"
+            format="webp"
+            loading="lazy"
+            style={p.position && `object-position: ${p.position}`}
+          />
         </figure>
       ))}
     </div>
@@ -173,8 +166,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
     .crew { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
     .crew--two { grid-template-columns: repeat(2, 1fr); max-width: 44rem; margin-inline: auto; }
   }
-  .crew__tile :global(img),
-  .crew__wait {
+  .crew__tile :global(img) {
     display: block;
     width: 100%;
     height: auto;
@@ -182,19 +174,6 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
     object-fit: cover;
   }
   .crew--two .crew__tile :global(img) { aspect-ratio: 4 / 5; }
-  /* A dashed tile, plainly not a photo, while a photo waits for consent. */
-  .crew__wait {
-    display: grid;
-    place-content: center;
-    gap: var(--space-2);
-    padding: var(--space-3);
-    text-align: center;
-    border: 2px dashed var(--color-border-strong);
-    border-radius: calc(var(--radius-lg) - 6px);
-    background: var(--surface-2);
-  }
-  .crew__waitTag { font-weight: var(--weight-bold); font-size: var(--text-sm); }
-  .crew__waitFile { font-size: var(--text-xs); color: var(--color-text-muted); word-break: break-all; }
 
   /* ---- How we roast: a numbered timeline; any number of steps open ---- */
   .line {

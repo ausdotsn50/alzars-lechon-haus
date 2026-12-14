@@ -26,25 +26,28 @@ export const story = {
   },
 };
 
-/* A crew photo. One with `image` is cleared to show. One with `waitsFor`
-   shows faces and waits for the owner's consent: `waitsFor` names the
-   photo to add to src/assets/images once the owner agrees. */
+/* A crew photo. `image` names its file in src/assets/images; a tile
+   without one never renders. `hasFaces` marks a photo that shows faces:
+   it shows only with the owner's consent (`crewConsent`). */
 export interface PersonPhoto {
   image?: string;
   alt: string;
-  waitsFor?: string;
+  hasFaces?: boolean;
   position?: string;
 }
 
 /*
  * The consent switch. While false, the crew shows only the two cleared
- * photos, side by side, and no placeholder reaches the page (decided on
- * issue 19, 2026-12-14). Turn it on when the owner consents to the photos
- * with faces: the crew then shows all four tiles.
+ * photos, side by side (decided on issue 19, 2026-12-14). Setting it to
+ * true alone changes nothing on the page. To show all four tiles, once the
+ * owner consents to the photos with faces:
+ *   1. add the two photos to src/assets/images,
+ *   2. set `image` on the two `hasFaces` entries below to their file names,
+ *   3. set `crewConsent` to true.
  */
 export const crewConsent = false;
 
-/* Two cleared photos and two that wait for consent. */
+/* Two cleared photos and two with faces that wait for consent. */
 export const crew: PersonPhoto[] = [
   {
     image: 'lechon-packed-for-delivery.jpg',
@@ -56,9 +59,17 @@ export const crew: PersonPhoto[] = [
     alt: 'The crew beside three freshly roasted rolls of lechon belly.',
     position: '50% 45%',
   },
-  { alt: 'The family preparing lechon belly for New Year.', waitsFor: 'new-year_lechon-belly-prep_HAS-FACE.jpeg' },
-  { alt: 'The crew packing lechon for a fiesta.', waitsFor: 'fiesta_packaging-lechon_HAS-FACES.jpeg' },
+  // Photo to add: new-year_lechon-belly-prep_HAS-FACE.jpeg
+  { alt: 'The family preparing lechon belly for New Year.', hasFaces: true },
+  // Photo to add: fiesta_packaging-lechon_HAS-FACES.jpeg
+  { alt: 'The crew packing lechon for a fiesta.', hasFaces: true },
 ];
+
+/* The crew tiles that reach the page: every tile with its photo in the
+   build, and the photos with faces only with consent. */
+export function crewToShow(photos: PersonPhoto[], consent: boolean): PersonPhoto[] {
+  return photos.filter((p) => p.image && (consent || !p.hasFaces));
+}
 
 /* A step of the roast, in the "How we roast" timeline. */
 export interface Step {
