@@ -1,5 +1,11 @@
 {
   "buildCommand": "npm run build && node scripts/launch-gate.mjs",
+  "headers": [
+    {
+      "source": "/fonts/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ],
   "redirects": [
     { "source": "/order", "destination": "/contact", "permanent": true },
     { "source": "/order/", "destination": "/contact", "permanent": true }
