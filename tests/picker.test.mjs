@@ -74,8 +74,14 @@ function lengthPx(value, widthPx, vars) {
   return m[2] === 'vw' ? (n * widthPx) / 100 : m[2] === 'px' || !m[2] ? n : n * ROOT_PX;
 }
 
-/** Split a declaration value on spaces outside parentheses. */
-function words(value) {
+/** The rules whose selector is the class alone (Astro adds its scope attribute). */
+function ownRules(rules, cls) {
+  const own = new RegExp(`^\\.${cls}(\\[[\\w-]+\\])*$`);
+  return rules.filter((r) => r.selector.split(',').some((s) => own.test(s.trim())));
+}
+
+/** The parts of a declaration value, split on spaces outside parentheses. */
+function valueParts(value) {
   const out = [];
   let depth = 0;
   let cur = '';
@@ -97,13 +103,11 @@ function words(value) {
  * Later rules win, as they do in the browser for rules of equal weight.
  */
 function propsAt(rules, cls, widthPx) {
-  const own = new RegExp(`^\\.${cls}(\\[[\\w-]+\\])*$`);
   const out = {};
-  for (const r of rules) {
-    if (!r.selector.split(',').some((s) => own.test(s.trim()))) continue;
+  for (const r of ownRules(rules, cls)) {
     if (!r.at.every((at) => atRuleHolds(at, widthPx))) continue;
     for (const [, prop, value] of r.decls.matchAll(/(?:^|;)\s*([\w-]+):([^;]+)/g)) {
-      const parts = words(value);
+      const parts = valueParts(value);
       if (prop === 'padding') {
         const [top, right = top, , left = right] = parts;
         Object.assign(out, { 'padding-left': left, 'padding-right': right });
@@ -143,10 +147,13 @@ function chipsAt(rules, widthPx) {
     insidePx: chipPx - 2 * CHIP_BORDER_PX,
     labelPx: (LABEL_PX * fontPx) / LABEL_FONT_PX,
     fontPx,
-    look: { card, body, gap: sizes['column-gap'], font: chip['font-size'] },
+    spacing: { card, body, gap: sizes['column-gap'], font: chip['font-size'] },
   };
 }
 
+/* Up to 400px the card is as wide as the screen allows, so the chip width
+   follows from the screen width. Wider screens use the normal spacing,
+   which the next test holds, and the browser check in #32 measures them. */
 test('from 320px to 400px every whole lechon label fits its chip with 2px to spare', () => {
   const rules = pageCssRules('/');
   for (let w = 320; w <= 400; w++) {
@@ -164,20 +171,24 @@ test('from 340px up, the picker keeps its normal padding, gap and chip text', ()
   const normal = chipsAt(
     rules.filter((r) => r.at.length === 0),
     FITS_FROM_PX,
-  ).look;
+  ).spacing;
   for (let w = FITS_FROM_PX; w <= 1440; w += 10) {
-    assert.deepEqual(chipsAt(rules, w).look, normal, `at ${w}px the picker differs from its normal look`);
+    assert.deepEqual(chipsAt(rules, w).spacing, normal, `at ${w}px the picker differs from its normal look`);
   }
 });
 
 test('the size chips stay in one row and 44px tall at every width', () => {
   const rules = pageCssRules('/');
-  const of = (cls) =>
-    rules.filter((r) => r.selector.split(',').some((s) => new RegExp(`^\\.${cls}(\\[[\\w-]+\\])*$`).test(s.trim())));
-  for (const r of of('sizes').filter((r) => /grid-template-columns/.test(r.decls))) {
+  // One equal column per chip: the row has --n columns, and the page sets
+  // --n to the number of whole lechon sizes.
+  const row = loadPage('/').html.match(/<fieldset\b[^>]*\bclass="[^"]*\bsizes\b[^>]*>/)?.[0] ?? '';
+  assert.match(row, new RegExp(`--n:\\s*${WHOLE_LECHON_SIZES}\\b`), 'the whole lechon row is not 5 columns');
+  const columns = ownRules(rules, 'sizes').filter((r) => /grid-template-columns/.test(r.decls));
+  assert.ok(columns.some((r) => r.at.length === 0), 'the chip row sets no columns');
+  for (const r of columns) {
     assert.match(r.decls, /grid-template-columns:repeat\(var\(--n\),\s*minmax\(0,\s*1fr\)\)/, 'the chips are not one column each');
   }
-  const chip = of('sizes__btn');
+  const chip = ownRules(rules, 'sizes__btn');
   assert.ok(chip.some((r) => r.at.length === 0 && /min-height:var\(--tap-min\)/.test(r.decls)), 'no 44px minimum height');
   assert.ok(chip.some((r) => r.at.length === 0 && /white-space:nowrap/.test(r.decls)), 'the labels can wrap');
   for (const r of chip.filter((r) => r.at.length > 0)) {
