@@ -46,7 +46,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - Next to a dark band (a red banner, the final call to action), use toasted cream, not plain cream. The page then eases from dark to light and back. Example: the Menu page runs red, toasted, cream, toasted, deep red. (2026-12-13, issue 7)
 - Inside a toasted band the surface pair flips, so cards and buttons stay visible. Components use `--surface` and `--surface-2` for their own fills, not the raw background tokens.
 - Food photos always sit on cream or a white mount (`.photomount`), never directly on red. The red and the photos are close in hue.
-- If a section can lose its content, plan its fallback so the grounds keep their order. Example: the About page's Behind the scenes section keeps its three photos without faces if the family ever withdraws consent for the photos with faces. (2026-12-13, issue 8; updated 2026-12-14)
+- If a section can lose its content, plan its fallback so the grounds keep their order. Example: the About page's Behind the scenes section keeps its two photos without faces if the family ever withdraws consent for the photos with faces. (2026-12-13, issue 8; updated 2026-12-14)
 
 ### Banners
 

@@ -47,7 +47,7 @@ export interface PersonPhoto {
  */
 export const crewConsent = true;
 
-/* Behind the scenes: the work that goes into an order, five photos
+/* Behind the scenes: the work that goes into an order, four photos
    chosen by the family on 2026-12-14. Faces shown are family only (the people in the
    family portrait); any other face is cropped out. Hands and bodies with
    no face may stay. */
@@ -62,11 +62,6 @@ export const crew: PersonPhoto[] = [
     image: 'new-year-belly-prep.jpg',
     alt: 'The father preparing pork bellies for New Year, with bundles of lemongrass on the table.',
     hasFaces: true,
-    position: '50% 35%',
-  },
-  {
-    image: 'whole-lechon-spit-roast.jpg',
-    alt: 'A whole lechon just off the fire, held up on its spit over foil.',
     position: '50% 35%',
   },
   {
