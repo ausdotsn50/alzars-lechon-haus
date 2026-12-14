@@ -1,0 +1,171 @@
+---
+/*
+ * A full-screen viewer for the gallery tiles ([data-lb] links). It steps
+ * only through the tiles that show, so the Gallery filter also limits it.
+ * Clips play here, with sound. Previous and next by buttons, arrow keys or
+ * a swipe; Escape or the close button shuts it and returns focus to the
+ * tile. A clip's file is set only when the viewer shows it.
+ */
+---
+
+<dialog class="lb" aria-label="Photo viewer" data-lightbox>
+  <div class="lb__stage" data-stage></div>
+  <p class="lb__bar">
+    <span class="lb__count" data-count aria-live="polite"></span>
+  </p>
+  <button type="button" class="lb__btn lb__prev" data-go="-1" aria-label="Previous">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6l6 6" /></svg>
+  </button>
+  <button type="button" class="lb__btn lb__next" data-go="1" aria-label="Next">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg>
+  </button>
+  <button type="button" class="lb__btn lb__close" data-close aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</dialog>
+
+<style>
+  .lb {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+  }
+  .lb::backdrop { background: var(--color-text); }
+  .lb[open] { display: grid; grid-template-rows: 1fr auto; }
+  .lb__stage {
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: 4rem var(--gutter) 0;
+  }
+  .lb__stage img,
+  .lb__stage video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+  }
+  .lb__bar {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+    padding: var(--space-4) var(--gutter) var(--space-6);
+    text-align: center;
+    font-size: var(--text-sm);
+  }
+  .lb__btn {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-bg-inverse-deep);
+    color: var(--color-text-inverse);
+    cursor: pointer;
+  }
+  .lb__btn svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lb__close { top: var(--space-3); right: var(--space-3); }
+  /* Phones: previous and next sit under the photo, beside the count. */
+  .lb__prev, .lb__next { bottom: var(--space-4); }
+  .lb__prev { left: var(--gutter); }
+  .lb__next { right: var(--gutter); }
+  @media (min-width: 45em) {
+    .lb__prev, .lb__next { bottom: auto; top: 50%; transform: translateY(-50%); }
+    .lb__stage { padding-inline: calc(var(--tap-min) + 2 * var(--gutter)); }
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  if (dlg) {
+    const stage = dlg.querySelector<HTMLElement>('[data-stage]')!;
+    const count = dlg.querySelector<HTMLElement>('[data-count]')!;
+    let list: HTMLAnchorElement[] = [];
+    let i = 0;
+    let opener: HTMLAnchorElement | null = null;
+
+    /* Tiles that show now: not filtered out. */
+    const visible = () =>
+      [...document.querySelectorAll<HTMLAnchorElement>('[data-lb]')].filter(
+        (a) => a.offsetParent !== null || a.getClientRects().length > 0
+      );
+
+    const render = () => {
+      const a = list[i];
+      stage.replaceChildren();
+      if (a.dataset.kind === 'clip') {
+        const v = document.createElement('video');
+        v.src = a.href;
+        v.poster = a.dataset.poster ?? '';
+        v.controls = true;
+        v.playsInline = true;
+        v.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        v.setAttribute('aria-label', a.dataset.alt ?? '');
+        stage.append(v);
+      } else {
+        const im = document.createElement('img');
+        im.src = a.href;
+        im.alt = a.dataset.alt ?? '';
+        stage.append(im);
+      }
+      count.textContent = `${i + 1} of ${list.length}`;
+    };
+    const go = (n: number) => {
+      i = (i + n + list.length) % list.length;
+      render();
+    };
+
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-lb]');
+      if (!a || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      list = visible();
+      i = Math.max(0, list.indexOf(a));
+      opener = a;
+      render();
+      dlg.showModal();
+    });
+
+    dlg.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) =>
+      b.addEventListener('click', () => go(Number(b.dataset.go)))
+    );
+    dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => {
+      stage.replaceChildren();
+      opener?.focus();
+    });
+    /* Arrow keys step the viewer; the page behind does not get them. */
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.stopPropagation();
+        go(e.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    let x0: number | null = null;
+    stage.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) go(dx > 0 ? -1 : 1);
+      x0 = null;
+    });
+  }
+</script>
