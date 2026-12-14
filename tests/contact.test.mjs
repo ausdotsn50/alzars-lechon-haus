@@ -4,7 +4,7 @@
 // nav and footer links that lead to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allPages, attrs, distFileExists, loadPage, orderMessage, parsePage, textOf } from './site.mjs';
+import { allPages, attrs, distFileExists, loadPage, orderMessage, pageCssRules, parsePage, textOf } from './site.mjs';
 
 /** The last <section> inside <main>, as its opening tag. */
 function lastMainSection(html) {
@@ -37,6 +37,64 @@ test('the main Contact button carries the order Order Message', () => {
   assert.equal(main.text, 'Order via Messenger');
   assert.equal(orderMessage(main.href), ORDER);
   assert.equal(main.attrs.target, '_blank', 'desktop opens Messenger in a new tab');
+});
+
+/** A CSS length in px (1em = 1rem = 16px, the size the Contact page uses), or 0. */
+function lengthPx(value, unit) {
+  return Number(value) * (unit === 'px' ? 1 : 16);
+}
+
+/** The width a container query asks for, in px, or 0. */
+function containerMinPx(prelude) {
+  if (!prelude.startsWith('@container')) return 0;
+  const m = prelude.match(/(?:min-width:\s*|width\s*>=\s*)([\d.]+)(px|r?em)/);
+  return m ? lengthPx(m[1], m[2]) : 0;
+}
+
+const TWO_COLUMNS = /grid-template-columns:\s*1fr\s+1fr/;
+const ROW = String.raw`^\.acts__row\b\S*`;
+
+/* Issue #26: the Call and Facebook page buttons under the Messenger button
+   match in size, each label on one line. Two one-line buttons side by side
+   need a 431px row: two Call buttons, each 209.2px wide on one line with
+   the phone number (measured in Chrome 2026-12-14), plus the 12px gap, make
+   430.4px. Below that they stack. Only a container query counts: the row
+   is narrower than the screen, so a screen-width query does not tell
+   whether they fit. If the phone number or the button type changes,
+   measure again. */
+test('Contact Call and Facebook buttons stack until both fit on one line', () => {
+  const rules = pageCssRules('/contact/');
+  const columnRules = rules.filter(
+    (r) => new RegExp(`${ROW}$`).test(r.selector) && /grid-template-columns/.test(r.decls),
+  );
+  for (const r of columnRules.filter((r) => r.at.length === 0)) {
+    assert.doesNotMatch(r.decls, TWO_COLUMNS, 'two columns at every width');
+  }
+  const twoColumnRules = columnRules.filter((r) => TWO_COLUMNS.test(r.decls));
+  assert.ok(twoColumnRules.length > 0, 'the buttons never sit side by side');
+
+  // The query reads .acts, the block around the row, so .acts must be a
+  // size container, and the query must not ask for more than its max-width.
+  const acts = rules.filter((r) => /^\.acts(?![\w-])\S*$/.test(r.selector) && r.at.length === 0);
+  assert.ok(
+    acts.some((r) => /container-type:\s*(?:inline-size|size)\b/.test(r.decls)),
+    'the Message us block is not a size container, so the query never matches',
+  );
+  const maxWidth = acts.map((r) => r.decls.match(/max-width:\s*([\d.]+)(px|r?em)/)).find(Boolean);
+  assert.ok(maxWidth, 'the Message us block has no max-width');
+  const maxPx = lengthPx(maxWidth[1], maxWidth[2]);
+
+  for (const r of twoColumnRules) {
+    const fromPx = Math.max(0, ...r.at.map(containerMinPx));
+    assert.ok(fromPx >= 431, `two columns from a ${fromPx}px row, but the one-line buttons need 431px`);
+    assert.ok(fromPx <= maxPx, `two columns from a ${fromPx}px row, but the row is at most ${maxPx}px`);
+  }
+
+  const buttonRules = rules.filter((r) => new RegExp(`${ROW}\\s+\\.btn\\b`).test(r.selector));
+  assert.ok(
+    buttonRules.some((r) => r.at.length === 0 && /white-space:\s*nowrap/.test(r.decls)),
+    'the button labels can wrap',
+  );
 });
 
 /* The owner's GCash QR (sent 2026-12-14). */

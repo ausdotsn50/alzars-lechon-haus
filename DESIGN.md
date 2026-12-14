@@ -46,7 +46,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - Next to a dark band (a red banner, the final call to action), use toasted cream, not plain cream. The page then eases from dark to light and back. Example: the Menu page runs red, toasted, cream, toasted, deep red. (2026-12-13, issue 7)
 - Inside a toasted band the surface pair flips, so cards and buttons stay visible. Components use `--surface` and `--surface-2` for their own fills, not the raw background tokens.
 - Food photos always sit on cream or a white mount (`.photomount`), never directly on red. The red and the photos are close in hue.
-- If a section can lose its content, plan its fallback so the grounds keep their order. Example: the About page's Behind the scenes section keeps its two photos without faces if the family ever withdraws consent for the photos with faces. (2026-12-13, issue 8; updated 2026-12-14)
+- If a section can lose its content, plan its fallback so the grounds keep their order. Example: if the family ever withdraws consent for the photos with faces, the About page's Behind the scenes section keeps its two photos without faces. (2026-12-13, issue 8, updated 2026-12-14)
 
 ### Banners
 
@@ -61,7 +61,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 - An ember banner can draw its front flames in the ground of the section below it. That section then seems to rise into the band, which softens the change from the dark banner to the light page. The Menu banner does this. (2026-12-13, issue 7)
 - The sections below a textured banner carry texture too, so the banner does not stand apart. They carry the woven bilao, tone-on-tone in each section's own cream (darker cream at 8 to 16% strength), across the full width. (2026-12-13, issue 7)
 - The home page sections carry the same woven bilao. A red band, such as Occasions, carries the footer's darker-red weave. The hero stays plain, and the first weave fades in below it. (2026-12-13, issue 14)
-- Build an inner-page banner with the `PageBanner` component (`band`, `backdrop`, `flames`, `texture`), and each section below it with `PageSection` (`ground: 'cream' | 'toasted'`). With `texture="weave"` on the banner, every `PageSection` on the page carries the woven bilao. Do not copy the banner's flames or weave into a page. (2026-12-14, issue 17)
+- Build an inner-page banner with the `PageBanner` component (`band`, `backdrop`, `flames`, `texture`). Build each section below it with `PageSection` (`ground: 'cream' | 'toasted'`). With `texture="weave"` on the banner, every `PageSection` on the page carries the woven bilao. Do not copy the banner's flames or weave into a page. (2026-12-14, issue 17)
 - Draw the woven bilao with the `TextureLayer` component, as the first child of the section: `tone="cream"` on cream and toasted cream, `tone="red"` on red, `fadeTop` under a plain section. Do not copy the weave's SVG into a page. (2026-12-14, issue 16)
 - All graphics are flat print shapes, like the flyer. No glows and no gradients.
 
@@ -107,7 +107,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carousels and accordions. The review is on issue 8.
 
 - A heading leads its section. Nothing with weight sits above it: a name, a caption or a photo comes after the heading. A person's name under their story is a signature in body type, not display type. (2026-12-13, issue 8)
-- Sections that answer the same question sit next to each other. Example: the About page runs Our story, Behind the scenes, How we roast, so the two "who" sections are together and the roast photos lead into the order call. (2026-12-13, issue 8)
+- Sections that answer the same question sit next to each other. Example: the About page runs Our story, Behind the scenes, How we roast. The two "who" sections are together, and the roast photos lead into the order call. (2026-12-13, issue 8)
 
 ## 5. Components
 
@@ -117,10 +117,11 @@ Research basis: Nielsen Norman Group on visual hierarchy, proximity, tabs, carou
 - FAQ lists use the `Faq` component: `mode="accordion"` (Menu) or `mode="open"` (Contact), with entries named by their `faq.json` id. Only approved entries render. An extra last row, such as "Not sure what size?", goes in its `after` slot, so it keeps the row format. (2026-12-14, issue 17)
 - Filter chips wrap onto more lines and never scroll sideways. Each chip shows its count, and the chosen chip has the gold fill (`--color-accent`), never the order red. A full-screen viewer opened from a filtered grid steps only through the items that show. Example: the Gallery page. (2026-12-14, issue 18)
 - A clip shows only its poster and a round play mark until the visitor plays it. The page has no `<video>` element, so no clip data loads before then. (2026-12-14, issue 18)
-- A part that script folds, such as the Contact QR card behind its confirm tick, is in the built HTML and shows when no script runs. The script hides it; the markup never does. (2026-12-14, issue 20)
+- A part that script folds is in the built HTML. When no script runs, the part shows. Example: the Contact QR card behind its confirm tick. The script hides the part, but the markup never does. (2026-12-14, issue 20)
 - Do not hide a page's main content behind tabs or a swipe strip. Most visitors stay on the first tab or stop after a few cards. Show every item's title, as the About page's timeline does. (2026-12-13, issue 8)
-- Every link and button is at least 44 px tall (`--tap-min`). This includes order buttons. Where space is tight, such as the header's Order button, use `.btn--compact`: smaller text and padding, the same 44 px height. (2026-12-14, issue 14)
+- Every link and button is at least 44 px tall (`--tap-min`). This includes every Messenger Link. Where space is tight, such as the header's Messenger Link, use `.btn--compact`: smaller text and padding, the same 44 px height. (2026-12-14, issue 14)
 - Buttons use the `.btn` classes. Red (`.btn--primary`) on cream, gold (`.btn--onDark`) on red, outline (`.btn--ghost`) for the second action.
+- Buttons in one row have the same size, and each label stays on one line. If the labels do not fit side by side, the buttons stack, each at full width. Example: Call and Facebook page on the Contact page. (2026-12-14, issue 26)
 
 ### Footer
 

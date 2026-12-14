@@ -89,12 +89,27 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
 
 <style>
   /* ---- Message us: one large Messenger button, then Call and Facebook ---- */
-  .acts { display: grid; gap: var(--space-3); max-width: 28rem; margin-inline: auto; }
+  .acts {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 28em;
+    margin-inline: auto;
+    container-type: inline-size;
+  }
   /* The main action stands a step taller than a plain button. */
   .acts__main { min-height: calc(var(--tap-min) + var(--space-3)); font-size: var(--text-lg); }
   .acts__main :global(svg) { width: 1.4em; height: 1.4em; }
-  .acts__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-  .acts__row .btn { padding-inline: var(--space-3); }
+  /* Call and Facebook page match in size (issue 26). Each label stays on
+     one line, so the two buttons stack, full width, until the row is wide
+     enough for both side by side. tests/contact.test.mjs holds the width
+     they need. They fit only in the row at its full width, so the query
+     width is the .acts max-width. The query reads .acts, which is as wide
+     as the row, and both widths are in em of .acts, so they stay equal. */
+  .acts__row { display: grid; gap: var(--space-3); }
+  .acts__row .btn { padding-inline: var(--space-3); white-space: nowrap; }
+  @container (min-width: 28em) {
+    .acts__row { grid-template-columns: 1fr 1fr; }
+  }
 
   /* ---- Lead time and Delivery: 1 column, 2 from 40em ---- */
   .facts {

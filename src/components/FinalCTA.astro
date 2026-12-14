@@ -17,8 +17,8 @@ const {
   clear edge against it.
 
   Beside the pitch, a Messenger-style chat card previews the message the
-  button opens with (the "order" prefill from site.json), so tapping it
-  isn't a leap into the unknown. It's an illustration — the prefill isn't
+  button opens with (the "order" Order Message from site.json), so tapping it
+  isn't a leap into the unknown. It's an illustration — the Order Message isn't
   guaranteed to arrive (SPEC.md §4) — so it's hidden from assistive tech
   and nothing depends on it; the button label stands on its own.
 
@@ -192,8 +192,8 @@ const {
     border-bottom-left-radius: 0.3rem;
   }
 
-  /* A reply on its way. Bounces a few times and rests — nothing beside an
-     order button keeps moving. */
+  /* A reply on its way. Bounces a few times and rests — nothing beside a
+     Messenger Link keeps moving. */
   .chat__typing { display: flex; gap: 4px; padding: 0.8rem 0.9rem; }
   .chat__typing span {
     width: 6px;
