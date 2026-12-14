@@ -56,6 +56,40 @@ export function distFiles() {
   return readdirSync(DIST);
 }
 
+/**
+ * The CSS a browser applies to a page, as flat rules: { selector, decls, at },
+ * where `at` lists the preludes of the at-rules around the rule
+ * ('@container (width>=28rem)'). It reads the page's <style> blocks and its
+ * linked stylesheets in dist/, so a rule counts wherever the build puts it.
+ */
+export function pageCssRules(route) {
+  const html = readFileSync(pageFile(route), 'utf8');
+  const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
+  const linked = [...html.matchAll(/<link\b[^>]*>/gi)]
+    .map((m) => attrs(m[0]))
+    .filter((a) => a.rel === 'stylesheet' && a.href?.startsWith('/'))
+    .map((a) => readDist(a.href));
+  const css = [...inline, ...linked].join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [];
+  const stack = [];
+  let buf = '';
+  for (const ch of css) {
+    if (ch === '{') {
+      stack.push(buf.trim());
+      buf = '';
+    } else if (ch === '}') {
+      const head = stack.pop() ?? '';
+      if (!head.startsWith('@')) {
+        rules.push({ selector: head, decls: buf.trim(), at: stack.filter((s) => s.startsWith('@')) });
+      }
+      buf = '';
+    } else {
+      buf += ch;
+    }
+  }
+  return rules;
+}
+
 /** Route of every built page ('/', '/order/', …): each index.html in dist/. */
 export function allPages() {
   return readdirSync(DIST, { recursive: true })

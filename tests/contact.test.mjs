@@ -4,7 +4,7 @@
 // nav and footer links that lead to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allPages, attrs, distFileExists, loadPage, orderMessage, parsePage, textOf } from './site.mjs';
+import { allPages, attrs, distFileExists, loadPage, orderMessage, pageCssRules, parsePage, textOf } from './site.mjs';
 
 /** The last <section> inside <main>, as its opening tag. */
 function lastMainSection(html) {
@@ -39,60 +39,39 @@ test('the main Contact button carries the order Order Message', () => {
   assert.equal(main.attrs.target, '_blank', 'desktop opens Messenger in a new tab');
 });
 
-/**
- * The page's inline CSS as flat rules: each with its selector, its
- * declarations and the preludes of the at-rules around it.
- */
-function cssRules(html) {
-  const css = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
-  const rules = [];
-  const stack = [];
-  let buf = '';
-  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
-    if (ch === '{') {
-      stack.push(buf.trim());
-      buf = '';
-    } else if (ch === '}') {
-      const head = stack.pop() ?? '';
-      if (!head.startsWith('@')) {
-        rules.push({ selector: head, decls: buf.trim(), at: stack.filter((s) => s.startsWith('@')) });
-      }
-      buf = '';
-    } else {
-      buf += ch;
-    }
-  }
-  return rules;
-}
-
-/** The smallest width an at-rule prelude asks for, in px (1rem = 16px), or 0. */
-function minWidthPx(prelude) {
-  const m = prelude.match(/(?:min-width:\s*|width\s*>=\s*)([\d.]+)(px|r?em)/);
+/** The width a container query asks for, in px (1rem = 16px), or 0. */
+function containerMinPx(prelude) {
+  if (!prelude.startsWith('@container')) return 0;
+  const m = prelude.match(/(?:min-width:\s*|width\s*>=\s*)([\d.]+)(px|rem)/);
   if (!m) return 0;
   return Number(m[1]) * (m[2] === 'px' ? 1 : 16);
 }
 
 /* Issue #26: the Call and Facebook page buttons under the Messenger button
    match in size, each label on one line. Two one-line buttons side by side
-   need 431px (measured in Chrome 2026-12-14: the Call button is 209px wide
-   on one line, plus the 12px gap). Below that they stack. */
+   need 431px of row (measured in Chrome 2026-12-14: the Call button with
+   the phone number is 209px wide on one line, plus the 12px gap). Below that
+   they stack. Only a container query counts: the row is narrower than the
+   screen, so a screen-width query does not tell whether they fit. If the
+   phone number or the button type changes, measure again. */
 test('Contact Call and Facebook buttons stack until both fit on one line', () => {
-  const { html } = loadPage('/contact/');
-  const row = cssRules(html).filter((r) => /^\.acts__row\b[^ ]*$/.test(r.selector));
-  const cols = row.filter((r) => /grid-template-columns/.test(r.decls));
-  for (const r of cols.filter((r) => r.at.length === 0)) {
+  const rules = pageCssRules('/contact/');
+  const columnRules = rules.filter(
+    (r) => /^\.acts__row\b\S*$/.test(r.selector) && /grid-template-columns/.test(r.decls),
+  );
+  for (const r of columnRules.filter((r) => r.at.length === 0)) {
     assert.doesNotMatch(r.decls, /grid-template-columns:\s*1fr\s+1fr/, 'two columns at every width');
   }
-  const two = cols.filter((r) => /grid-template-columns:\s*1fr\s+1fr/.test(r.decls));
-  assert.ok(two.length > 0, 'the buttons never sit side by side');
-  for (const r of two) {
-    const need = Math.max(0, ...r.at.map(minWidthPx));
-    assert.ok(need >= 431, `two columns from ${need}px, but the one-line buttons need 431px`);
+  const twoColumnRules = columnRules.filter((r) => /grid-template-columns:\s*1fr\s+1fr/.test(r.decls));
+  assert.ok(twoColumnRules.length > 0, 'the buttons never sit side by side');
+  for (const r of twoColumnRules) {
+    const fromPx = Math.max(0, ...r.at.map(containerMinPx));
+    assert.ok(fromPx >= 431, `two columns from a ${fromPx}px row, but the one-line buttons need 431px`);
   }
 
-  const btns = cssRules(html).filter((r) => /^\.acts__row\b\S*\s+\.btn\b/.test(r.selector));
+  const buttonRules = rules.filter((r) => /^\.acts__row\b\S*\s+\.btn\b/.test(r.selector));
   assert.ok(
-    btns.some((r) => r.at.length === 0 && /white-space:\s*nowrap/.test(r.decls)),
+    buttonRules.some((r) => r.at.length === 0 && /white-space:\s*nowrap/.test(r.decls)),
     'the button labels can wrap',
   );
 });

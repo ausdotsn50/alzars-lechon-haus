@@ -103,7 +103,8 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
      one line, so the two buttons stack, full width, until the row is wide
      enough for both side by side. The one-line Call button is about 13rem
      wide, so two need about 27rem: only the row at its full 28rem. The
-     query reads .acts, which is as wide as the row. */
+     query reads .acts, which is as wide as the row. If you change the
+     .acts max-width, change the query width with it. */
   .acts__row { display: grid; gap: var(--space-3); }
   .acts__row .btn { padding-inline: var(--space-3); white-space: nowrap; }
   @container (min-width: 28rem) {
