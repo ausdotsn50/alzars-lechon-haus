@@ -15,7 +15,7 @@
         "position": "50% 30%"
       },
       "freebie": "Comes with free dinuguan",
-      "prefillKey": "whole",
+      "orderMessageKey": "whole",
       "sizes": [
         {
           "weightKg": 20,
@@ -70,7 +70,7 @@
       "image": "lechon-belly-in-foil.jpg",
       "imageAlt": "Lechon belly in a foil-lined box, its skin blistered into crisp golden bubbles.",
       "freebie": null,
-      "prefillKey": "belly",
+      "orderMessageKey": "belly",
       "sizes": [
         {
           "weightKg": 3,

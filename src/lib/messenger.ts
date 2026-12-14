@@ -1,5 +1,5 @@
 import site from '../data/site.json';
-import type { PrefillKey, Product, Size } from './types';
+import type { OrderMessageKey, Product, Size } from './types';
 
 /**
  * Builds a Messenger Link, with its Order Message in ?text=.
@@ -15,8 +15,8 @@ export function messengerUrl(text?: string): string {
 }
 
 /** Messenger Link for one of the Order Messages in site.json. */
-export function messengerFor(key: PrefillKey): string {
-  return messengerUrl(site.messengerPrefill[key]);
+export function messengerFor(key: OrderMessageKey): string {
+  return messengerUrl(site.orderMessages[key]);
 }
 
 /** Link for a specific size: names the product and size, with bracketed
