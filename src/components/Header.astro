@@ -16,8 +16,8 @@ const isCurrent = (href: string) =>
   is what the banderitas hang from.
 
   No lead-time caption under the button (owner's call, 2026-09-27), and
-  no sticky order bar on phones either (removed 2026-09-28): this Order
-  button is the one persistent CTA at every width.
+  no sticky order bar on phones either (removed 2026-09-28): this
+  Messenger Link is the one persistent CTA at every width.
 
   Phones: menu toggle left, logo centred, compact Order right.
 
@@ -117,27 +117,51 @@ const isCurrent = (href: string) =>
     .siteheader :global(.siteheader__logo) { height: 3rem; }
   }
 
+  /* Bare bars with no outline or fill (issue 27). The tap target stays 44px.
+     The negative margin is geometry, not spacing: it moves the button into
+     the gutter by the space beside the bars, so the bars start on the content
+     edge, where the Messenger Link ends on the other side. The tap highlight is
+     off, so a tap does not flash a grey box. */
   .navtoggle {
+    --bars-w: 18px;
     grid-area: toggle;
     justify-self: start;
     display: grid;
     place-items: center;
     width: var(--tap-min);
     height: var(--tap-min);
+    padding: 0;
+    margin-inline-start: calc((var(--bars-w) - var(--tap-min)) / 2);
     background: transparent;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
+    border: 0;
     color: var(--color-text);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
+  /* The button reaches into the gutter, which is 16px on a 320px screen. The
+     global ring (3px, 2px outside) would go off the screen there, so this one
+     sits inside the tap target. The -3px matches the global ring's width in
+     global.css: if that width changes, change this offset with it. */
+  .navtoggle:focus-visible { outline-offset: -3px; }
   .navtoggle__bars,
   .navtoggle__bars::before,
   .navtoggle__bars::after {
     display: block;
-    width: 18px;
+    width: var(--bars-w);
     height: 2px;
     background: currentColor;
     transition: var(--transition);
+  }
+  /* High Contrast mode replaces background colors, which would hide the bars.
+     The system text color keeps them on the screen. The open state's rule
+     below still clears the middle bar, so the X shows. */
+  @media (forced-colors: active) {
+    .navtoggle__bars,
+    .navtoggle__bars::before,
+    .navtoggle__bars::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
   .navtoggle__bars { position: relative; }
   .navtoggle__bars::before,
