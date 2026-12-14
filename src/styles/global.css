@@ -17,6 +17,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Full-width layers inside a section (TextureLayer: 100vw) must never make
+   the page scroll sideways. `clip`, not `hidden`, so sticky still works. */
+main { overflow-x: clip; }
+
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 p { margin: 0; }
@@ -241,25 +245,6 @@ h1, h2, h3, h4 {
 }
 .photomount img { border-radius: calc(var(--radius-lg) - 6px); width: 100%; }
 .photomount--raised { border: 0; box-shadow: var(--shadow-lg); }
-
-/* ---------- wordmark ---------- */
-.wordmark {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--tracking-display);
-  text-transform: uppercase;
-  font-size: var(--text-sm);
-  line-height: 1.1;
-  text-decoration: none;
-}
-.wordmark span {
-  display: block;
-  font-size: 0.625rem;
-  letter-spacing: 0.2em;
-  color: var(--color-accent);
-  font-weight: var(--weight-bold);
-}
 
 /* ---------- prose ---------- */
 .prose { max-width: var(--prose-max); }

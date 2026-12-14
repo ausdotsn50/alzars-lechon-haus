@@ -49,6 +49,15 @@ export function distFiles() {
   return readdirSync(DIST);
 }
 
+/** Route of every built page ('/', '/order/', …): each index.html in dist/. */
+export function allPages() {
+  return readdirSync(DIST, { recursive: true })
+    .map((f) => String(f).split('\\').join('/'))
+    .filter((f) => f === 'index.html' || f.endsWith('/index.html'))
+    .map((f) => '/' + f.slice(0, -'index.html'.length))
+    .sort();
+}
+
 /** Decode the HTML entities that Astro writes into attribute values. */
 export function decodeEntities(s) {
   return s
@@ -91,6 +100,8 @@ export function textOf(html) {
  *   ogImage       content of og:image
  *   links         every <a>: { href, text, attrs }
  *   linksIn(tag)  links inside the first <tag> element ('header', 'footer')
+ *   images        every <img>, as its attributes ({ src, alt, … })
+ *   imagesIn(tag) images inside the first <tag> element
  *   messengerLinks  links whose href starts with https://m.me/
  *   text          visible text of <body> (no scripts or styles)
  */
@@ -118,6 +129,8 @@ export function parsePage(html) {
     return m ? m[0] : '';
   };
 
+  const imagesFrom = (src) => [...src.matchAll(/<img\b[^>]*>/gi)].map((m) => attrs(m[0]));
+
   const links = linksFrom(html);
   const body = element('body');
 
@@ -127,6 +140,8 @@ export function parsePage(html) {
     ogImage: meta('og:image'),
     links,
     linksIn: (tag) => linksFrom(element(tag)),
+    images: imagesFrom(html),
+    imagesIn: (tag) => imagesFrom(element(tag)),
     messengerLinks: links.filter((l) => l.href?.startsWith('https://m.me/')),
     text: textOf(body || html),
   };

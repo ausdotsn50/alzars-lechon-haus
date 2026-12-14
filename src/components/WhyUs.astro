@@ -19,6 +19,8 @@ const points: { icon: IconName; h: string; p: string }[] = [
   the centred heading; text inside the cards stays left-aligned.
 */}
 <section class="section wrap band--sunken">
+  {/* The page can pass a texture layer (TextureLayer.astro). */}
+  <slot name="texture" />
   <header class="shead">
     <p class="eyebrow">Bakit Alzar's?</p>
     <h2 class="h2">Why people book us</h2>

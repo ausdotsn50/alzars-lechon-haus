@@ -2,7 +2,6 @@
 import site from '../data/site.json';
 import { messengerFor } from '../lib/messenger';
 import { Image } from 'astro:assets';
-import Confetti from './Confetti.astro';
 import { img } from '../lib/images';
 
 interface Props { heading?: string; body?: string }
@@ -13,9 +12,9 @@ const {
 ---
 
 {/*
-  The page's send-off: a full-bleed deep-red band scattered with confetti.
-  The hero owns the banderitas; this end of the page gets its own ornament
-  so the two don't repeat each other.
+  The page's send-off: a plain full-bleed deep-red band, with no confetti
+  and no sparks (DESIGN.md, 2026-12-13). The woven footer below keeps a
+  clear edge against it.
 
   Beside the pitch, a Messenger-style chat card previews the message the
   button opens with (the "order" prefill from site.json), so tapping it
@@ -27,7 +26,6 @@ const {
   button right, with the lead time right under the button (CLAUDE.md).
 */}
 <section class="section final" aria-labelledby="final-h">
-  <Confetti clear />
   <div class="wrap final__in">
     <div class="final__copy">
       <h2 class="final__h" id="final-h">{heading}</h2>
@@ -83,19 +81,8 @@ const {
     --final-gap: clamp(2rem, 8vw, 7rem);
     background: var(--color-bg-inverse-deep);
     color: var(--color-text-inverse);
-    /* Keep the confetti to the margins and the padding: the clear box is
-       the content column, plus a little air. */
-    /* Phones and tablets: the centred column is at most ~24rem wide (the
-       pitch's 34ch, the 22rem chat), so clear that plus 1rem of air. On a
-       phone that's the whole width; on a tablet the side margins open up
-       for confetti instead of sitting bare. */
-    --confetti-clear-x: min(50% - var(--gutter) + 0.25rem, 13rem);
-    --confetti-clear-y: calc(var(--section-y) - 0.5rem);
   }
-  /* Above the confetti. */
   .final__in {
-    position: relative;
-    z-index: 1;
     display: grid;
     justify-items: center;
     gap: var(--space-8);
@@ -225,10 +212,6 @@ const {
 
   /* ---- Desktop: pitch | chat ---- */
   @media (min-width: 56em) {
-    /* The two columns and their gap, as laid out below. */
-    .final {
-      --confetti-clear-x: calc(min(50% - var(--gutter), (52rem + var(--final-gap)) / 2) + 1rem);
-    }
     /* Two sized columns, centred as a pair, so the pitch and the chat
        stay close instead of pinned to opposite edges of the page. */
     .final__in {
