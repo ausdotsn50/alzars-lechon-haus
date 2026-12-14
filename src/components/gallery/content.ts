@@ -19,7 +19,8 @@ export interface Photo {
   file: string;
   alt: string;
   cat: Category;
-  focus?: string;
+  /** CSS object-position of the square crop. */
+  position?: string;
 }
 export interface Clip {
   kind: 'clip';
@@ -43,14 +44,15 @@ export const banner = {
   text: 'Placeholder: photos and clips from our recent orders, from the coals to your table.',
 };
 
-/* Alt text for the gallery.json photos comes from that file. */
-const g = (file: string) => gallery.items.find((i) => i.file === file)!;
+/* Alt text and crop for the gallery.json photos come from that file. */
+const galleryEntry = (file: string) =>
+  gallery.items.find((i) => i.file === file)! as { alt: string; position?: string };
 const fromJson = (file: string, cat: Category): Photo => ({
   kind: 'photo',
   file,
-  alt: g(file).alt,
+  alt: galleryEntry(file).alt,
   cat,
-  focus: (g(file) as { focus?: string }).focus,
+  position: galleryEntry(file).position,
 });
 
 export const photos: Photo[] = [
@@ -67,7 +69,7 @@ export const photos: Photo[] = [
     file: 'whole-lechon-spit-roast.jpg',
     alt: 'A finished whole lechon held up on its spit over foil, seen head on.',
     cat: 'whole',
-    focus: 'center 30%',
+    position: 'center 30%',
   },
   fromJson('whole-lechon-at-night-event.jpg', 'whole'),
   fromJson('lechon-on-spit-over-coals.jpg', 'whole'),
@@ -138,7 +140,7 @@ export const clips: Clip[] = [
 ];
 
 /** Photos and clips together, by category, photos first in each. */
-export const all: Item[] = categories.flatMap((c) => [
+export const gridItems: Item[] = categories.flatMap((c) => [
   ...photos.filter((p) => p.cat === c.key),
   ...clips.filter((p) => p.cat === c.key),
 ]);

@@ -43,7 +43,7 @@ const poster = item.kind === 'clip' ? `/clips/${item.name}.jpg` : undefined;
       format="webp"
       loading="lazy"
       class="gTile__media"
-      style={item.focus && `object-position: ${item.focus}`}
+      style={item.kind === 'photo' && item.position && `object-position: ${item.position}`}
     />
   ) : (
     <img class="gTile__media" src={poster} alt={item.alt} loading="lazy" decoding="async" />

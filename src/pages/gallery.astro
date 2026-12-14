@@ -11,7 +11,7 @@ import PageSection from '../components/PageSection.astro';
 import FinalCTA from '../components/FinalCTA.astro';
 import Tile from '../components/gallery/Tile.astro';
 import Lightbox from '../components/gallery/Lightbox.astro';
-import { all, banner, categories } from '../components/gallery/content';
+import { banner, categories, gridItems } from '../components/gallery/content';
 import site from '../data/site.json';
 import { shareImage } from '../lib/images';
 
@@ -22,8 +22,8 @@ const og = await shareImage('whole-lechon-on-table.jpg');
 /* Filter chips change what shows, so they are not scroll-only chips
    (DESIGN.md, section 5). */
 const chips = [
-  { key: 'all', label: 'All', n: all.length },
-  ...categories.map((c) => ({ ...c, n: all.filter((i) => i.cat === c.key).length })),
+  { key: 'all', label: 'All', n: gridItems.length },
+  ...categories.map((c) => ({ ...c, n: gridItems.filter((i) => i.cat === c.key).length })),
 ];
 
 const description = `Photos and clips of our wood-fired whole lechon, lechon belly and dinuguan in ${site.location.label}.`;
@@ -54,7 +54,7 @@ const description = `Photos and clips of our wood-fired whole lechon, lechon bel
       <p class="visually-hidden" aria-live="polite" data-filter-status></p>
 
       <ul class="gal__grid" role="list">
-        {all.map((item) => (
+        {gridItems.map((item) => (
           <li data-cat={item.cat}>
             <Tile item={item} sizes="(min-width: 64em) 16rem, (min-width: 40em) 30vw, 46vw" />
           </li>

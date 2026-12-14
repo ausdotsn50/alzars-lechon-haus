@@ -22,7 +22,7 @@ const occasions: { label: string; icon: IconName }[] = [
    repeating for as many photos as there are; you swipe through it, or use
    the arrows on devices with a mouse. A photo with no occasion has no tag;
    in `astro dev` only it shows a dashed "Occasion?" placeholder. */
-const items = gallery.items as { file: string; alt: string; occasion: string | null; focus?: string }[];
+const items = gallery.items as { file: string; alt: string; occasion: string | null; position?: string }[];
 const showPlaceholders = import.meta.env.DEV;
 const isLarge = (i: number) => i % 4 === 0;
 ---
@@ -56,7 +56,7 @@ const isLarge = (i: number) => i % 4 === 0;
               format="webp"
               loading="lazy"
               class="tile__img"
-              style={s.focus ? `object-position: ${s.focus}` : undefined}
+              style={s.position ? `object-position: ${s.position}` : undefined}
             />
             {s.occasion ? (
               <span class="tile__tag">{s.occasion}</span>

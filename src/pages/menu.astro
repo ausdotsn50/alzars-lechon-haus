@@ -22,24 +22,17 @@ import type { Product } from '../lib/types';
    (chosen on issue 7). */
 const og = await shareImage('lechon-pit-roasting.jpg');
 
-const products = menu.products as Product[];
 const whole = product('whole-lechon');
 const belly = product('lechon-belly');
 const description = `Prices for whole lechon (from ${peso(startingPrice(whole.sizes))}) and lechon belly \
 (from ${peso(startingPrice(belly.sizes))}) in ${site.location.label}. Order on Messenger.`;
 
-/* The banner already uses the roasting-pit photo, so the whole lechon
-   section shows the finished lechon on the spit instead. The home page
-   keeps menu.json's photo. */
-const photoFor: Record<string, { image: string; alt: string; position?: string }> = {
-  'whole-lechon': {
-    image: 'whole-lechon-spit-roast.jpg',
-    alt: 'Close view of a finished whole lechon on the spit, its skin roasted a deep glossy amber.',
-    /* Portrait photo: in the wide phone frame, keep the head and skin in
-       view rather than the foil below. */
-    position: '50% 30%',
-  },
-};
+/* Each product's photo on this page: its menuPhoto (menu.json) if it has
+   one, else the photo the home page shows. */
+const products = (menu.products as Product[]).map((p) => ({
+  ...p,
+  photo: p.menuPhoto ?? { image: p.image, alt: p.imageAlt, position: undefined },
+}));
 ---
 
 <Base title={`Menu — ${site.name}`} description={description} ogImage={og}>
@@ -60,9 +53,9 @@ const photoFor: Record<string, { image: string; alt: string; position?: string }
       <div class:list={['prod', i % 2 === 1 && 'prod--flip']}>
         <figure class="photomount prod__photo">
           <Image
-            src={img(photoFor[p.id]?.image ?? p.image)}
-            alt={photoFor[p.id]?.alt ?? p.imageAlt}
-            style={photoFor[p.id]?.position && `object-position: ${photoFor[p.id]!.position}`}
+            src={img(p.photo.image)}
+            alt={p.photo.alt}
+            style={p.photo.position && `object-position: ${p.photo.position}`}
             widths={[480, 720, 960]}
             width={960}
             sizes="(min-width: 56em) 30rem, 92vw"

@@ -9,6 +9,11 @@
       "description": "Whole pig, slow-roasted over wood coals until the skin crackles. Priced by live weight and roasted fresh for your date.",
       "image": "lechon-pit-roasting.jpg",
       "imageAlt": "A whole lechon on a metal spit over glowing wood coals in a block-walled pit, smoke drifting up.",
+      "menuPhoto": {
+        "image": "whole-lechon-spit-roast.jpg",
+        "alt": "Close view of a finished whole lechon on the spit, its skin roasted a deep glossy amber.",
+        "position": "50% 30%"
+      },
       "freebie": "Comes with free dinuguan",
       "prefillKey": "whole",
       "sizes": [
