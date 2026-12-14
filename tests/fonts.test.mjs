@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { allPages, attrs, DIST, fontHasChar, loadPage, pageFontFaces, SITE_URL } from './site.mjs';
+import { allPages, DIST, distFileExists, fontHasChar, linkTags, loadPage, pageFontFaces, SITE_URL } from './site.mjs';
 
 const YEAR_CACHE = 'public, max-age=31536000, immutable';
 
@@ -13,7 +13,7 @@ function vercelCacheControl(path) {
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   let value;
   for (const rule of config.headers ?? []) {
-    // Vercel sources are path patterns; '(.*)' is the only wildcard used here.
+    // Vercel sources are path patterns. '(.*)' is the only wildcard used here.
     const pattern = new RegExp('^' + rule.source.split('(.*)').map(escapeRegExp).join('.*') + '$');
     if (!pattern.test(path)) continue;
     const header = rule.headers.find((h) => h.key.toLowerCase() === 'cache-control');
@@ -52,8 +52,7 @@ const PESO = '\u20B1';
 
 /** Site paths of the fonts a page preloads. */
 function preloadedFonts(html) {
-  return [...html.matchAll(/<link\b[^>]*>/gi)]
-    .map((m) => attrs(m[0]))
+  return linkTags(html)
     .filter((a) => a.rel === 'preload' && a.as === 'font')
     .map((a) => new URL(a.href, SITE_URL).pathname);
 }
@@ -89,5 +88,14 @@ for (const route of pesoPages) {
       assert.ok(preloaded.includes(face.src), `${family} draws ${PESO} from ${face.src}, which is not preloaded`);
       assert.ok(fontHasChar(face.src, PESO), `${face.src} has no ${PESO} glyph`);
     }
+  });
+}
+
+// A renamed font must not leave a preload behind that points at the old name.
+for (const route of allPages()) {
+  test(`${route}: every preloaded font exists in the build`, () => {
+    const preloaded = preloadedFonts(loadPage(route).html);
+    assert.ok(preloaded.length > 0, 'the page preloads no font');
+    for (const path of preloaded) assert.ok(distFileExists(path), `preload of a missing font: ${path}`);
   });
 }

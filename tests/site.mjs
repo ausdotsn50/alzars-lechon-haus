@@ -4,6 +4,8 @@
 // expected values in each check come from the spec, not from the code. The one
 // exception is the Messenger base address: it is the business's own Messenger
 // chat, set once in src/data/site.json, so the checks read it from there.
+// The font checks also read vercel.json, because the response headers that
+// a visitor gets come from there and not from dist/.
 //
 // Add a check: create tests/<topic>.test.mjs, import what you need from
 // './site.mjs', and write `test(...)` blocks with node:test and node:assert.
@@ -72,8 +74,7 @@ export function pageCssRules(route) {
 function pageCss(route) {
   const html = readFileSync(pageFile(route), 'utf8');
   const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
-  const linked = [...html.matchAll(/<link\b[^>]*>/gi)]
-    .map((m) => attrs(m[0]))
+  const linked = linkTags(html)
     .filter(isScreenStylesheet)
     .map((a) => readDist(decodeURIComponent(new URL(a.href, SITE_URL).pathname)));
   return [...inline, ...linked].join('\n');
@@ -83,7 +84,8 @@ function pageCss(route) {
  * The @font-face rules a page applies, in source order, as
  * { family, style, src, ranges }: `src` is the first url() path and `ranges`
  * the unicode-range as [first, last] code point pairs (all of Unicode when
- * the rule has no unicode-range).
+ * the rule has no unicode-range). It does not read data: URLs or wildcard
+ * ranges such as U+4??, which the site does not use.
  */
 export function pageFontFaces(route) {
   const css = pageCss(route).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -101,7 +103,7 @@ export function pageFontFaces(route) {
     return {
       family: decls['font-family'].replace(/^['"]|['"]$/g, ''),
       style: decls['font-style'] ?? 'normal',
-      src: decls.src.match(/url\(\s*['"]?([^'")]+)/)[1],
+      src: new URL(decls.src.match(/url\(\s*['"]?([^'")]+)/)[1], SITE_URL).pathname,
       ranges,
     };
   });
@@ -178,11 +180,17 @@ function cmapHas(cmap, cp) {
     } else if (format === 12) {
       for (let g = 0; g < t.readUInt32BE(12); g++) {
         const at = 16 + g * 12;
-        if (cp >= t.readUInt32BE(at) && cp <= t.readUInt32BE(at + 4)) return true;
+        const start = t.readUInt32BE(at);
+        if (cp >= start && cp <= t.readUInt32BE(at + 4)) return t.readUInt32BE(at + 8) + (cp - start) !== 0;
       }
     }
   }
   return false;
+}
+
+/** Attributes of every <link> tag in an HTML text. */
+export function linkTags(html) {
+  return [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => attrs(m[0]));
 }
 
 /** True when a <link> loads one of the site's own stylesheets for the screen. */
