@@ -317,5 +317,10 @@ const products = menu.products as Product[];
     color: var(--color-text-muted);
     text-wrap: balance;
   }
-  .picker__note a { color: var(--color-brand); }
+  /* An inline link: the padding makes it a full tap target (--tap-min)
+     without moving the line, like "More photos" on the home page. */
+  .picker__note a {
+    color: var(--color-brand);
+    padding-block: calc((var(--tap-min) - 1.2em) / 2);
+  }
 </style>
