@@ -61,7 +61,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
   </PageSection>
 
   <PageSection id="crew" ground="cream" labelledby="crew-h">
-    <h2 class="h2 shead" id="crew-h">The crew</h2>
+    <h2 class="h2 shead" id="crew-h">Behind the scenes</h2>
     <div class:list={['crew', crew.length === 2 && 'crew--two']}>
       {crew.map((p) => (
         <figure class="photomount crew__tile">
@@ -135,12 +135,21 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
   .story__name { font-weight: var(--weight-bold); }
   .story__role { font-size: var(--text-sm); color: var(--color-text-muted); }
 
-  /* ---- The crew: 2 by 2 on phones, 4 in a row on desktop. With two
-     photos, they sit side by side ---- */
-  .crew { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  /* ---- Behind the scenes: 2 in a row on phones, 4 on desktop. A last
+     row that is not full is centered (DESIGN.md, "Tile grids"). Two
+     photos alone sit side by side, taller ---- */
+  .crew {
+    --cols: 2;
+    --gap: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .crew__tile { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); }
   @media (min-width: 56em) {
-    .crew { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
-    .crew--two { grid-template-columns: repeat(2, 1fr); max-width: 44rem; margin-inline: auto; }
+    .crew { --cols: 4; --gap: var(--space-6); }
+    .crew--two { --cols: 2; max-width: 44rem; margin-inline: auto; }
   }
   .crew__tile :global(img) {
     display: block;

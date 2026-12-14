@@ -15,9 +15,10 @@ export const banner = {
 export const story = {
   heading: 'Our story',
   paragraphs: [
-    "Alzar's Lechon Haus started at Christmas 2025. We are the Almazan-Zartiga family, and the name joins our two surnames: ALmazan and ZARtiga.",
-    'We did not start from an old family recipe. We wanted a simple business that could bring in some income for the family, so we roasted lechon the way it is done here: over wood and charcoal, fresh for each order.',
-    'A year later, we roast for suki who come back for their handaan, big and small. Thank you for letting our lechon be part of yours.',
+    "Alzar's Lechon Haus is a local, family-owned lechon business in Allen, Northern Samar. It was started by the Almazan-Zartiga family, from the same town, during Christmas 2025.",
+    'We wanted a simple business that could bring in some income for the family, so we roasted lechon the way it is done here: over wood and charcoal, fresh for each order.',
+    'Since then, we have served lechon for Christmas, New Year, birthdays and fiestas in barangays all around Allen, Victoria and nearby towns. Today, we continue to roast every order the same way.',
+    'To our suki and to every family who has trusted us with their handaan: thank you for making us part of your celebrations.',
   ],
   /* The family portrait runs the full width above the text, in its own
      landscape shape, so all six of us show on every screen. */
@@ -46,9 +47,10 @@ export interface PersonPhoto {
  */
 export const crewConsent = true;
 
-/* The crew: photos of family members at work. Only family members appear
-   (the people in the family portrait); anyone else is cropped out or the
-   photo is left out (decided 2026-12-14). */
+/* Behind the scenes: the work that goes into an order, chosen by the
+   family on 2026-12-14. Faces shown are family only (the people in the
+   family portrait); any other face is cropped out. Hands and bodies with
+   no face may stay. */
 export const crew: PersonPhoto[] = [
   {
     image: 'lechon-packed-for-delivery.jpg',
@@ -62,9 +64,34 @@ export const crew: PersonPhoto[] = [
     hasFaces: true,
     position: '50% 35%',
   },
+  {
+    image: 'seasoning-the-belly.jpg',
+    alt: 'Hands rubbing seasoning into a raw pork belly, beside a bowl of garlic, onion and bay leaves.',
+    position: '50% 15%',
+  },
+  {
+    image: 'whole-lechon-spit-roast.jpg',
+    alt: 'A whole lechon just off the fire, held up on its spit over foil.',
+    position: '50% 35%',
+  },
+  {
+    image: 'lechon-belly-rolls-on-cardboard.jpg',
+    alt: 'Three roasted lechon belly rolls on one spit, resting on cardboard.',
+    position: '50% 60%',
+  },
+  {
+    image: 'whole-lechon-boxed.jpg',
+    alt: 'Laying a whole lechon into its long cardboard box.',
+    position: '50% 45%',
+  },
+  {
+    image: 'strapping-the-box.jpg',
+    alt: 'Strapping the box shut around a whole lechon for delivery.',
+    position: '50% 40%',
+  },
 ];
 
-/* The crew tiles that reach the page: every tile with its photo in the
+/* The Behind the scenes tiles that reach the page: every tile with its photo in the
    build, and the photos with faces only with consent. */
 export function crewToShow(photos: PersonPhoto[], consent: boolean): PersonPhoto[] {
   return photos.filter((p) => p.image && (consent || !p.hasFaces));
@@ -81,7 +108,7 @@ export interface Step {
   position?: string;
 }
 
-/* The crew takes the family packing photo, so the Pack step shows the
+/* Behind the scenes has the family packing photo, so the Pack step shows the
    lechon going into its box. */
 export const steps: Step[] = [
   {
