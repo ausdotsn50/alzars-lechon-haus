@@ -166,7 +166,7 @@ export const px = (n) => `${Math.round(n * 100) / 100}px`;
  */
 export function assertNoFailures(route, found) {
   const lines = failureLines(route, found);
-  assert.equal(lines.length, 0, '\n' + lines.join('\n'));
+  if (lines.length) assert.fail(lines.join('\n'));
 }
 
 /** The failure lines for assertNoFailures. */

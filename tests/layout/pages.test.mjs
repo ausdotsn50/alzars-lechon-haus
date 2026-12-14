@@ -14,7 +14,7 @@
 //    visitor taps.
 // 4. Nothing hides under the header at the top of the page. On phones, the
 //    page ends above the order bar (DESIGN.md, issue #40).
-import { describe, test } from 'node:test';
+import { test } from 'node:test';
 import { assertNoFailures, PAGES, widths, withTab } from './browser.mjs';
 
 const TAP_MIN_PX = 44;
@@ -233,12 +233,10 @@ for (const route of PAGES) {
   // The four rules share one sweep, which runs at the first test that
   // needs it. A test the name pattern skips does not start it.
   let swept;
-  describe(route, () => {
-    for (const [rule, title] of Object.entries(RULES)) {
-      test(title, async () => {
-        swept ??= sweep(route);
-        assertNoFailures(route, (await swept)[rule]);
-      });
-    }
-  });
+  for (const [rule, title] of Object.entries(RULES)) {
+    test(`${route}: ${title}`, async () => {
+      swept ??= sweep(route);
+      assertNoFailures(route, (await swept)[rule]);
+    });
+  }
 }

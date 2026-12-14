@@ -9,7 +9,9 @@
 //
 // Build the site first (`npm run test:layout` does). The server and the
 // browser stop when the run ends, also when a check fails or the run is
-// stopped with Ctrl-C.
+// stopped with Ctrl-C. The output is one line for each test, then every
+// failure line (./reporter.mjs). If the server or Chrome stops before it
+// is ready, the run prints its output.
 //
 // Environment:
 //   CHROME   path of the Chrome binary, when it is not in the usual place
@@ -55,23 +57,40 @@ function freePort() {
   });
 }
 
-/** Wait until the check returns a value. Throw after the time limit, or when the child stops first. */
+/**
+ * Wait until the check returns a value. Throw after the time limit, or
+ * when the child stops first, with the child's last output in the error.
+ */
 async function waitFor(what, child, check, ms = 30_000) {
   const end = Date.now() + ms;
+  const fail = (why) => new Error(`${what} ${why}. Its output:\n${child.output.trim() || '(none)'}`);
   while (Date.now() < end) {
-    if (child.exitCode !== null) throw new Error(`${what} stopped with code ${child.exitCode}`);
+    if (child.exitCode !== null) throw fail(`stopped with code ${child.exitCode}`);
     const value = await check().catch(() => undefined);
     if (value) return value;
     await sleep(100);
   }
-  throw new Error(`timed out waiting for ${what}`);
+  throw fail('timed out');
 }
 
 const children = new Set();
 
-/** Start a child process that the runner stops at the end. */
+/** The most output the runner keeps from a server or browser, in characters. */
+const OUTPUT_KEPT = 20_000;
+
+/**
+ * Start a child process that the runner stops at the end. Its stdout and
+ * stderr go to `child.output` (the last 20,000 characters), not to the
+ * terminal: Chrome writes a lot of log noise.
+ */
 function start(cmd, args) {
-  const child = spawn(cmd, args, { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
+  const child = spawn(cmd, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.output = '';
+  const keep = (chunk) => {
+    child.output = (child.output + chunk).slice(-OUTPUT_KEPT);
+  };
+  child.stdout.on('data', keep);
+  child.stderr.on('data', keep);
   children.add(child);
   child.on('exit', () => children.delete(child));
   return child;
@@ -97,7 +116,8 @@ const profile = mkdtempSync(join(tmpdir(), 'layout-chrome-'));
 /** Stop the server, the browser and the test run, and remove Chrome's temporary profile. */
 async function cleanUp() {
   await Promise.all([...children].map(stop));
-  rmSync(profile, { recursive: true, force: true });
+  // Chrome's helper processes can still write to the profile for a moment.
+  rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
 // A stop signal cleans up too, then exits with the usual code for the
@@ -146,7 +166,20 @@ try {
     .filter((f) => f.endsWith('.test.mjs'))
     .sort()
     .map((f) => join(HERE, f));
-  const run = spawn(process.execPath, ['--test', '--test-concurrency=1', '--test-timeout=300000', ...process.argv.slice(2), ...files], {
+  // --test-force-exit: a test file ends when its tests are done, even if it
+  // still holds a tab connection open. Without it, a test that never closes
+  // its tab keeps the run waiting forever.
+  const args = [
+    '--test',
+    '--test-concurrency=1',
+    '--test-timeout=300000',
+    '--test-force-exit',
+    `--test-reporter=${join(HERE, 'reporter.mjs')}`,
+    '--test-reporter-destination=stdout',
+    ...process.argv.slice(2),
+    ...files,
+  ];
+  const run = spawn(process.execPath, args, {
     cwd: ROOT,
     stdio: 'inherit',
     env: { ...process.env, LAYOUT_BASE: base, LAYOUT_CDP_PORT: cdpPort, LAYOUT_SHOTS: SHOTS },
