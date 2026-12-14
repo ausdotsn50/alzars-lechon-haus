@@ -174,8 +174,8 @@ h1, h2, h3, h4 {
   color: var(--color-text-inverse);
   border-color: rgb(255 255 255 / 0.55);
 }
-/* Smaller text and padding where space is tight (the header's Order
-   button down to 320 px). It keeps the .btn height: --tap-min. */
+/* Smaller text and padding where space is tight (the desktop header's
+   Order button). It keeps the .btn height: --tap-min. */
 .btn--compact { font-size: var(--text-sm); padding: var(--space-2) var(--space-4); }
 
 /* ---------- lead-time badge ----------
