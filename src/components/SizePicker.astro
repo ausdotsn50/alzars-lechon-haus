@@ -272,10 +272,10 @@ const products = menu.products as Product[];
     outline-offset: 2px;
   }
 
-  /* Compact chips (issue #42). Below 340px, five chips with "kg" do not
-     fit in one row with the normal spacing. The card, its body and the
-     row give up side room instead: the chips stay in one row, 44px tall,
-     with their text size and "kg". From 340px up, nothing changes. */
+  /* Compact size buttons (issue #42). Below 340px, five buttons with "kg"
+     do not fit in one row with the normal spacing. The card, its body and
+     the row give up side room instead: the buttons stay in one row, 44px
+     tall, with their text size and "kg". From 340px up, nothing changes. */
   @media (max-width: 21.249em) {
     .pcard { padding-inline: var(--space-2); }
     .pcard__body { padding-inline: var(--space-2); }

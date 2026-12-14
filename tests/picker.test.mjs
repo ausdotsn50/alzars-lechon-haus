@@ -13,6 +13,10 @@ import { loadPage, pageCssRules } from './site.mjs';
    type changes, measure again. */
 const LABEL_PX = 41.03;
 const LABEL_FONT_PX = 15;
+
+/* Smaller chip text comes from the type scale, never below --text-xs
+   (DESIGN.md, issue #42). */
+const SMALLEST_FONT = 'var(--text-xs)';
 const SPARE_PX = 2;
 const CHIP_BORDER_PX = 1;
 const WHOLE_LECHON_SIZES = 5;
@@ -35,18 +39,30 @@ test('the whole lechon picker has 5 size chips, each with "kg"', () => {
   for (const label of labels) assert.match(label, /^\d+ kg$/);
 });
 
-/** True when every width feature of an at-rule prelude holds at the width. */
+/**
+ * True when an at-rule holds on a screen of the given width. A media query
+ * list holds when one of its queries holds, and a query holds when all its
+ * width features hold. Any other media feature throws, because the width
+ * alone cannot say whether it holds: measure that case in a browser (#32).
+ */
 function atRuleHolds(prelude, widthPx) {
   if (prelude.startsWith('@supports')) return true;
-  if (!prelude.startsWith('@media')) return false;
-  const features = [...prelude.matchAll(/\(([^()]*)\)/g)].map((m) => m[1].replace(/\s+/g, ''));
-  return features.every((f) => {
-    const m = f.match(/^(?:(min-width|max-width):|width(<=|>=|<|>))([\d.]+)(px|r?em)$/);
-    if (!m) return false; // prefers-*, hover, forced-colors: not a plain visit
-    const px = Number(m[3]) * (m[4] === 'px' ? 1 : ROOT_PX);
-    const op = m[1] === 'min-width' ? '>=' : m[1] === 'max-width' ? '<=' : m[2];
-    return { '<=': widthPx <= px, '>=': widthPx >= px, '<': widthPx < px, '>': widthPx > px }[op];
-  });
+  if (!prelude.startsWith('@media')) throw new Error(`cannot judge "${prelude}" from the width`);
+  return prelude
+    .slice('@media'.length)
+    .split(',')
+    .some((query) => {
+      const rest = query.replace(/\([^()]*\)|\b(?:only|screen|all|and)\b/g, '').trim();
+      if (rest) throw new Error(`cannot judge "${prelude}" from the width`);
+      return [...query.matchAll(/\(([^()]*)\)/g)].every(([, feature]) => {
+        const f = feature.replace(/\s+/g, '');
+        const m = f.match(/^(?:(min-width|max-width):|width(<=|>=|<|>))([\d.]+)(px|r?em)$/);
+        if (!m) throw new Error(`cannot judge "${prelude}" from the width`);
+        const px = Number(m[3]) * (m[4] === 'px' ? 1 : ROOT_PX);
+        const op = m[1] === 'min-width' ? '>=' : m[1] === 'max-width' ? '<=' : m[2];
+        return { '<=': widthPx <= px, '>=': widthPx >= px, '<': widthPx < px, '>': widthPx > px }[op];
+      });
+    });
 }
 
 /** The site's tokens (custom properties on :root) for a plain visit. */
@@ -58,7 +74,7 @@ function tokens(rules) {
   return out;
 }
 
-/** A CSS length in px at the viewport width: px, rem, em, vw, var() and clamp(). */
+/** A CSS length in px at the viewport width: px, rem, vw, var() and clamp(). */
 function lengthPx(value, widthPx, vars) {
   const v = value.trim();
   const ref = v.match(/^var\((--[\w-]+)(?:,(.*))?\)$/);
@@ -68,16 +84,37 @@ function lengthPx(value, widthPx, vars) {
     const [lo, mid, hi] = clamp.slice(1).map((x) => lengthPx(x, widthPx, vars));
     return Math.min(Math.max(mid, lo), hi);
   }
-  const m = v.match(/^(-?[\d.]+)(px|rem|em|vw)?$/);
+  const m = v.match(/^(-?[\d.]+)(px|rem|vw)?$/);
   if (!m) throw new Error(`cannot read the length "${value}"`);
   const n = Number(m[1]);
   return m[2] === 'vw' ? (n * widthPx) / 100 : m[2] === 'px' || !m[2] ? n : n * ROOT_PX;
 }
 
-/** The rules whose selector is the class alone (Astro adds its scope attribute). */
+/**
+ * The rules that style the class itself: each selector whose last part is
+ * the class (Astro adds its scope attribute), such as `.pcard` or
+ * `.picker .pcard`. A part with a pseudo-class, such as `:hover`, is a state
+ * and does not count. Each rule carries the specificity of its matching
+ * selector as `weight`.
+ */
 function ownRules(rules, cls) {
-  const own = new RegExp(`^\\.${cls}(\\[[\\w-]+\\])*$`);
-  return rules.filter((r) => r.selector.split(',').some((s) => own.test(s.trim())));
+  const own = new RegExp(`(?:^|[\\s>+~])\\.${cls}(\\[[\\w-]+\\])*$`);
+  return rules.flatMap((r) => {
+    const matching = r.selector.split(',').map((s) => s.trim()).filter((s) => own.test(s));
+    return matching.length ? [{ ...r, weight: Math.max(...matching.map(specificity)) }] : [];
+  });
+}
+
+/** A selector's specificity as one number: ids, then classes, attributes and pseudo-classes, then types. */
+function specificity(selector) {
+  const count = (re, text = selector) => (text.match(re) ?? []).length;
+  const types = count(/(?:^|[\s>+~])[a-z][\w-]*/gi, selector.replace(/\[[^\]]*\]|\([^)]*\)/g, ''));
+  return count(/#[\w-]+/g) * 1e6 + count(/\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+/g) * 1e3 + types;
+}
+
+/** The declarations of a rule as [property, value] pairs. */
+function declarations(decls) {
+  return [...decls.matchAll(/(?:^|;)\s*([\w-]+)\s*:([^;]+)/g)].map(([, prop, value]) => [prop, value.trim()]);
 }
 
 /** The parts of a declaration value, split on spaces outside parentheses. */
@@ -99,14 +136,14 @@ function valueParts(value) {
 
 /**
  * The value of each property a class gets at a viewport width, from the
- * rules whose selector is that class alone (Astro adds its scope attribute).
- * Later rules win, as they do in the browser for rules of equal weight.
+ * rules that style the class itself. As in the browser, the rule with the
+ * higher specificity wins, and between equal ones the later rule wins.
  */
 function propsAt(rules, cls, widthPx) {
   const out = {};
-  for (const r of ownRules(rules, cls)) {
-    if (!r.at.every((at) => atRuleHolds(at, widthPx))) continue;
-    for (const [, prop, value] of r.decls.matchAll(/(?:^|;)\s*([\w-]+):([^;]+)/g)) {
+  const applied = ownRules(rules, cls).filter((r) => r.at.every((at) => atRuleHolds(at, widthPx)));
+  for (const r of applied.sort((a, b) => a.weight - b.weight)) {
+    for (const [prop, value] of declarations(r.decls)) {
       const parts = valueParts(value);
       if (prop === 'padding') {
         const [top, right = top, , left = right] = parts;
@@ -116,7 +153,7 @@ function propsAt(rules, cls, widthPx) {
         Object.assign(out, { 'padding-left': start, 'padding-right': end });
       } else if (prop === 'gap') {
         out['column-gap'] = parts[1] ?? parts[0];
-      } else out[prop] = value.trim();
+      } else out[prop] = value;
     }
   }
   return out;
@@ -147,7 +184,9 @@ function chipsAt(rules, widthPx) {
     insidePx: chipPx - 2 * CHIP_BORDER_PX,
     labelPx: (LABEL_PX * fontPx) / LABEL_FONT_PX,
     fontPx,
-    spacing: { card, body, gap: sizes['column-gap'], font: chip['font-size'] },
+    smallestFontPx: px(SMALLEST_FONT),
+    font: chip['font-size'],
+    pickerStyle: { card, body, gap: sizes['column-gap'], font: chip['font-size'] },
   };
 }
 
@@ -157,8 +196,9 @@ function chipsAt(rules, widthPx) {
 test('from 320px to 400px every whole lechon label fits its chip with 2px to spare', () => {
   const rules = pageCssRules('/');
   for (let w = 320; w <= 400; w++) {
-    const { insidePx, labelPx, fontPx } = chipsAt(rules, w);
-    assert.ok(fontPx >= 12, `at ${w}px the chip text is ${fontPx}px, below 12px`);
+    const { insidePx, labelPx, fontPx, smallestFontPx, font } = chipsAt(rules, w);
+    assert.match(font, /^var\(--text-[\w-]+\)$/, `at ${w}px the chip text size ${font} is not a type scale token`);
+    assert.ok(fontPx >= smallestFontPx, `at ${w}px the chip text is ${fontPx}px, below --text-xs (${smallestFontPx}px)`);
     assert.ok(
       insidePx >= labelPx + SPARE_PX,
       `at ${w}px "25 kg" is ${labelPx.toFixed(2)}px wide in a ${insidePx.toFixed(2)}px chip`,
@@ -171,9 +211,9 @@ test('from 340px up, the picker keeps its normal padding, gap and chip text', ()
   const normal = chipsAt(
     rules.filter((r) => r.at.length === 0),
     FITS_FROM_PX,
-  ).spacing;
+  ).pickerStyle;
   for (let w = FITS_FROM_PX; w <= 1440; w += 10) {
-    assert.deepEqual(chipsAt(rules, w).spacing, normal, `at ${w}px the picker differs from its normal look`);
+    assert.deepEqual(chipsAt(rules, w).pickerStyle, normal, `at ${w}px the picker differs from its normal look`);
   }
 });
 
@@ -186,12 +226,14 @@ test('the size chips stay in one row and 44px tall at every width', () => {
   const columns = ownRules(rules, 'sizes').filter((r) => /grid-template-columns/.test(r.decls));
   assert.ok(columns.some((r) => r.at.length === 0), 'the chip row sets no columns');
   for (const r of columns) {
-    assert.match(r.decls, /grid-template-columns:repeat\(var\(--n\),\s*minmax\(0,\s*1fr\)\)/, 'the chips are not one column each');
+    assert.match(r.decls, /grid-template-columns:\s*repeat\(var\(--n\),\s*minmax\(0,\s*1fr\)\)/, 'the chips are not one column each');
   }
   const chip = ownRules(rules, 'sizes__btn');
-  assert.ok(chip.some((r) => r.at.length === 0 && /min-height:var\(--tap-min\)/.test(r.decls)), 'no 44px minimum height');
-  assert.ok(chip.some((r) => r.at.length === 0 && /white-space:nowrap/.test(r.decls)), 'the labels can wrap');
-  for (const r of chip.filter((r) => r.at.length > 0)) {
-    assert.doesNotMatch(r.decls, /min-height|white-space|grid-row/, `${r.at.join(' ')} changes a chip's row or height`);
-  }
+  const base = chip.filter((r) => r.at.length === 0).flatMap((r) => declarations(r.decls));
+  assert.ok(base.some(([p, v]) => p === 'min-height' && v === 'var(--tap-min)'), 'no 44px minimum height');
+  assert.ok(base.some(([p, v]) => p === 'white-space' && v === 'nowrap'), 'the labels can wrap');
+  // Only the one base rule sets a chip's row, height or wrapping.
+  const ROW_OR_HEIGHT = /^(?:(?:min-|max-)?(?:height|block-size)|white-space|grid-(?:row|area)(?:-start|-end)?)$/;
+  const setters = chip.filter((r) => declarations(r.decls).some(([p]) => ROW_OR_HEIGHT.test(p)));
+  assert.equal(setters.length, 1, `${setters.length} rules set a chip's row, height or wrapping: ${setters.map((r) => r.selector).join(' | ')}`);
 });
