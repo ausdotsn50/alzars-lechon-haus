@@ -68,7 +68,7 @@ const contacts = [
     </div>
 
     <nav aria-labelledby="foot-pages">
-      <h2 class="foot__h" id="foot-pages">Pages</h2>
+      <h2 class="visually-hidden" id="foot-pages">Pages</h2>
       <ul class="foot__list foot__pages" role="list">
         {site.nav.map((item) => (
           <li>
@@ -79,7 +79,7 @@ const contacts = [
     </nav>
 
     <div>
-      <h2 class="foot__h" id="foot-contact">Contact</h2>
+      <h2 class="visually-hidden" id="foot-contact">Contact</h2>
       <ul class="foot__list foot__contact" role="list" aria-labelledby="foot-contact">
         {contacts.map((c) => (
           <li>
@@ -130,9 +130,9 @@ const contacts = [
     margin: var(--space-4) auto 0;
   }
 
-  /* Column labels are kept for screen readers only: the rows explain
-     themselves. */
-  .foot__h,
+  /* Column labels (.visually-hidden) are kept for screen readers only: the
+     rows explain themselves. Contact labels hide the same way on phones,
+     where the contacts are icon buttons, and show from tablet width up. */
   .foot__label {
     position: absolute;
     width: 1px;

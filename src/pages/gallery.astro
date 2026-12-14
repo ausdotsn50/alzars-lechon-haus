@@ -5,7 +5,6 @@
  * after the red banner: one toasted, woven section, then the deep red final
  * call to action (DESIGN.md, "Backgrounds and rhythm").
  */
-import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageBanner from '../components/PageBanner.astro';
 import PageSection from '../components/PageSection.astro';
@@ -14,18 +13,11 @@ import Tile from '../components/gallery/Tile.astro';
 import Lightbox from '../components/gallery/Lightbox.astro';
 import { all, banner, categories } from '../components/gallery/content';
 import site from '../data/site.json';
-import { img } from '../lib/images';
+import { shareImage } from '../lib/images';
 
 /* Share image: a plain 1200 × 630 crop of a photo this page shows (chosen
    on issue 12). Menu uses the roasting pit and About the belly rolls. */
-const og = await getImage({
-  src: img('whole-lechon-on-table.jpg'),
-  width: 1200,
-  height: 630,
-  fit: 'cover',
-  position: 'center',
-  format: 'jpg',
-});
+const og = await shareImage('whole-lechon-on-table.jpg');
 
 /* Filter chips change what shows, so they are not scroll-only chips
    (DESIGN.md, section 5). */
@@ -37,7 +29,7 @@ const chips = [
 const description = `Photos and clips of our wood-fired whole lechon, lechon belly and dinuguan in ${site.location.label}.`;
 ---
 
-<Base title={`Gallery — ${site.name}`} description={description} ogImage={og.src}>
+<Base title={`Gallery — ${site.name}`} description={description} ogImage={og}>
   <PageBanner
     id="gallery"
     {...banner}

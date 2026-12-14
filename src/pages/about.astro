@@ -6,26 +6,19 @@
  * (DESIGN.md, "Backgrounds and rhythm"). All text is placeholder until the
  * owner's copy exists.
  */
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageBanner from '../components/PageBanner.astro';
 import PageSection from '../components/PageSection.astro';
 import FinalCTA from '../components/FinalCTA.astro';
 import site from '../data/site.json';
-import { img } from '../lib/images';
+import { img, shareImage } from '../lib/images';
 import { banner, story, crew as allCrew, crewConsent, crewToShow, steps } from '../data/about';
 
 /* Share image: a plain 1200 × 630 crop of a photo this page shows. The
    Menu page already uses the roasting pit, so About uses its own (chosen
    on issue 8). */
-const og = await getImage({
-  src: img('lechon-belly-rolls-on-cardboard.jpg'),
-  width: 1200,
-  height: 630,
-  fit: 'cover',
-  position: 'center',
-  format: 'jpg',
-});
+const og = await shareImage('lechon-belly-rolls-on-cardboard.jpg');
 
 /* Only tiles with their photo; the photos with faces only with consent. */
 const crew = crewToShow(allCrew, crewConsent);
@@ -33,7 +26,7 @@ const crew = crewToShow(allCrew, crewConsent);
 const description = `Who roasts your lechon in ${site.location.label}, and how we roast it over wood and charcoal.`;
 ---
 
-<Base title={`About — ${site.name}`} description={description} ogImage={og.src}>
+<Base title={`About — ${site.name}`} description={description} ogImage={og}>
   <PageBanner
     id="about"
     {...banner}

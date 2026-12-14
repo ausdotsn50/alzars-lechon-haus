@@ -5,7 +5,7 @@
  * Grounds after the red banner: toasted, cream, toasted, then the deep red
  * final call to action (DESIGN.md, "Backgrounds and rhythm").
  */
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageBanner from '../components/PageBanner.astro';
 import PageSection from '../components/PageSection.astro';
@@ -13,21 +13,14 @@ import Faq from '../components/Faq.astro';
 import FinalCTA from '../components/FinalCTA.astro';
 import menu from '../data/menu.json';
 import site from '../data/site.json';
-import { img } from '../lib/images';
+import { img, shareImage } from '../lib/images';
 import { peso, startingPrice, product } from '../lib/format';
 import { messengerFor, messengerForSize } from '../lib/messenger';
 import type { Product } from '../lib/types';
 
 /* Share image: a plain 1200 × 630 crop of the banner's roasting-pit photo
    (chosen on issue 7). */
-const og = await getImage({
-  src: img('lechon-pit-roasting.jpg'),
-  width: 1200,
-  height: 630,
-  fit: 'cover',
-  position: 'center',
-  format: 'jpg',
-});
+const og = await shareImage('lechon-pit-roasting.jpg');
 
 const products = menu.products as Product[];
 const whole = product('whole-lechon');
@@ -49,7 +42,7 @@ const photoFor: Record<string, { image: string; alt: string; position?: string }
 };
 ---
 
-<Base title={`Menu — ${site.name}`} description={description} ogImage={og.src}>
+<Base title={`Menu — ${site.name}`} description={description} ogImage={og}>
   <PageBanner
     id="menu"
     eyebrow="Menu"
