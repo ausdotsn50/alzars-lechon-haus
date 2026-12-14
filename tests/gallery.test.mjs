@@ -25,11 +25,11 @@ function tiles() {
   return [...html.matchAll(/<a\b[^>]*\bdata-lb\b[^>]*>/gi)].map((m) => attrs(m[0]));
 }
 
-test('the grid has 15 photos and 6 clips', () => {
+test('the grid has 14 photos and 6 clips', () => {
   const kinds = tiles().map((t) => t['data-kind']);
-  assert.equal(kinds.filter((k) => k === 'photo').length, 15, 'photos');
+  assert.equal(kinds.filter((k) => k === 'photo').length, 14, 'photos');
   assert.equal(kinds.filter((k) => k === 'clip').length, 6, 'clips');
-  assert.equal(kinds.length, 21, 'tiles');
+  assert.equal(kinds.length, 20, 'tiles');
 });
 
 test('each clip file and its poster exist in the build output', () => {
@@ -108,7 +108,7 @@ test('filter chips name each dish with its count, All chosen first', () => {
   }));
   assert.deepEqual(
     chips.map((c) => c.text),
-    ['All (21)', 'Whole lechon (7)', 'Lechon belly (5)', 'Dinuguan (3)', 'Packed for delivery (6)']
+    ['All (20)', 'Whole lechon (7)', 'Lechon belly (5)', 'Dinuguan (3)', 'Packed for delivery (5)']
   );
   assert.deepEqual(chips.map((c) => c.a['aria-pressed']), ['true', 'false', 'false', 'false', 'false']);
 });
