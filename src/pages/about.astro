@@ -95,7 +95,7 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
           <span class="line__n" aria-hidden="true">{i + 1}</span>
           {/* Native details with no shared name: several steps stay open. */}
           <details class="step" open={i === 0}>
-            <summary>
+            <summary class="disclosure">
               <span class="step__label">{s.label}</span>
               <span class="step__title">{s.title}</span>
             </summary>
@@ -220,20 +220,14 @@ const description = `Who roasts your lechon in ${site.location.label}, and how w
     align-content: center;
     padding-right: var(--space-8);
     position: relative;
-    cursor: pointer;
-    list-style: none;
   }
-  .step summary::-webkit-details-marker { display: none; }
+  /* The + / − mark (.disclosure) sits at the right, centred on the row. */
   .step summary::after {
-    content: '+';
     position: absolute;
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 1.4em;
-    color: var(--color-accent-text);
   }
-  .step[open] summary::after { content: '−'; }
   .step__label {
     font-size: var(--text-xs);
     font-weight: var(--weight-bold);

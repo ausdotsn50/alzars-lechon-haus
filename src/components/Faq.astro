@@ -38,7 +38,7 @@ const items = ids.map((id) => {
   {items.map((f, i) =>
     mode === 'accordion' ? (
       <details class="faq__item" open={i === 0}>
-        <summary class="faq__q">{f.q}</summary>
+        <summary class="faq__q disclosure">{f.q}</summary>
         <p class="faq__a">{f.a}</p>
       </details>
     ) : (
@@ -70,10 +70,9 @@ const items = ids.map((id) => {
     font-size: var(--text-base);
     font-weight: var(--weight-semibold);
   }
-  summary.faq__q { cursor: pointer; list-style: none; }
-  summary.faq__q::-webkit-details-marker { display: none; }
-  summary.faq__q::after { content: '+'; font-size: 1.4em; color: var(--color-accent-text); }
-  details[open] > summary.faq__q::after { content: '−'; }
+  /* An accordion row: the mark (.disclosure) does not set its height. One
+     line of question is a tap target plus a step of air. */
+  summary.faq__q { min-height: calc(var(--tap-min) + var(--space-4)); }
   p.faq__q { padding-bottom: var(--space-1); line-height: var(--leading-tight); text-wrap: balance; }
   .faq__a { padding-bottom: var(--space-4); color: var(--color-text-muted); }
   .faq__after { flex-wrap: wrap; }

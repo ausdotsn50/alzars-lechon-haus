@@ -235,6 +235,14 @@ h1, h2, h3, h4 {
   margin-left: 0.4rem;
 }
 
+/* ---------- disclosure row ----------
+   A <summary> with a + mark that turns to − while its <details> is open.
+   Each component places the mark itself (a flex item, or absolute). */
+.disclosure { cursor: pointer; list-style: none; }
+.disclosure::-webkit-details-marker { display: none; }
+.disclosure::after { content: '+'; font-size: var(--text-xl); line-height: 1; color: var(--color-accent-text); }
+details[open] > .disclosure::after { content: '−'; }
+
 /* ---------- photo mount ----------
    DESIGN.md correctness rule: food photos always sit on a white/cream
    card, never floated directly on --color-bg-inverse. */
