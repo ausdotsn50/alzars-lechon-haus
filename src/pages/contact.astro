@@ -101,8 +101,8 @@ ${site.ordering.leadTime}. ${site.delivery.short}. Pay by ${site.payment.method}
   .acts__main :global(svg) { width: 1.4em; height: 1.4em; }
   /* Call and Facebook page match in size (issue 26). Each label stays on
      one line, so the two buttons stack, full width, until the row is wide
-     enough for both side by side. tests/contact.test.mjs holds the width
-     they need. They fit only in the row at its full width, so the query
+     enough for both side by side. tests/layout/contact.test.mjs measures
+     them. They fit only in the row at its full width, so the query
      width is the .acts max-width. The query reads .acts, which is as wide
      as the row, and both widths are in em of .acts, so they stay equal. */
   .acts__row { display: grid; gap: var(--space-3); }

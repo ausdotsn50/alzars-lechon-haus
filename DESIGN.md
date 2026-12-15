@@ -69,6 +69,7 @@ There is no text wordmark. The text "Alzar's Lechon Haus" in the header was only
 
 ### Spacing and size
 
+- Every page works at every width from 320 px to 1440 px: it never scrolls sideways, no text spills out of its box, every link and button is at least 44 px tall, and nothing hides under the header or the order bar. `npm run test:layout` proves it in headless Chrome. For every UI change, run it and look through its screenshots in `layout-screenshots/`. (2026-12-15, issue 32)
 - Use the spacing tokens (`--space-*`, `--section-y`, `--gutter`) only. Do not invent in-between values.
 - Content is at most `--content-max` (68rem) wide. Running text is at most `--prose-max` (38rem) wide.
 - Grids use a fixed number of columns at each breakpoint, for example 2, then 3, then 5. Do not use auto-fill. Fixed counts keep rows even, with no tile alone on a row.

@@ -21,5 +21,16 @@ jobs:
         run: npm run check
       - name: Build and test
         run: npm test
+      # Headless Chrome measures every page from 320px to 1440px (issue #32).
+      # GitHub's ubuntu-latest has Chrome.
+      - name: Layout check (headless Chrome)
+        run: npm run test:layout
+      - name: Upload the layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: layout-screenshots
+          path: layout-screenshots/
+          if-no-files-found: ignore
       - name: Launch gate (no placeholder content)
         run: npm run gate
