@@ -1,13 +1,13 @@
 import site from '../data/site.json';
-import type { PrefillKey, Product, Size } from './types';
+import type { OrderMessageKey, Product, Size } from './types';
 
 /**
  * Builds a Messenger Link, with its Order Message in ?text=.
  *
- * SPEC.md §4: an Order Message in ?text= is not reliably honoured across
- * Messenger clients. When it is dropped the customer still lands in the right chat,
- * which is a working outcome — so nothing in the UI may depend on the
- * Order Message arriving. Button labels must stand on their own.
+ * Some Messenger clients drop an Order Message in ?text=. When a client drops
+ * it, the customer still lands in the right chat, which is a working outcome.
+ * So the UI must not depend on the Order Message arriving. Button labels must
+ * stand on their own.
  */
 export function messengerUrl(text?: string): string {
   if (!text) return site.contact.messengerBase;
@@ -15,8 +15,8 @@ export function messengerUrl(text?: string): string {
 }
 
 /** Messenger Link for one of the Order Messages in site.json. */
-export function messengerFor(key: PrefillKey): string {
-  return messengerUrl(site.messengerPrefill[key]);
+export function messengerFor(key: OrderMessageKey): string {
+  return messengerUrl(site.orderMessages[key]);
 }
 
 /** Link for a specific size: names the product and size, with bracketed

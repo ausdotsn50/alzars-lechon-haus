@@ -57,7 +57,7 @@
       "href": "/contact"
     }
   ],
-  "messengerPrefill": {
+  "orderMessages": {
     "generic": "Hi Alzar's Lechon Haus! I want to make an order.\n\nType: [whole lechon or lechon belly]\nDate: [date of your event]\nHeadcount: [number of guests]",
     "whole": "Hi Alzar's Lechon Haus! I'm interested in a whole lechon. Can you help me pick a size?",
     "belly": "Hi Alzar's Lechon Haus! I'm interested in lechon belly. Can you help me pick a size?",

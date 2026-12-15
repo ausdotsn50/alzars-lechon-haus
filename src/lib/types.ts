@@ -25,7 +25,7 @@ export interface Product {
    *  and skin in the wide phone frame, not the foil below). */
   menuPhoto?: { image: string; alt: string; position?: string };
   freebie: string | null;
-  prefillKey: PrefillKey;
+  orderMessageKey: OrderMessageKey;
   sizes: Size[];
 }
 
@@ -35,7 +35,7 @@ export interface Menu {
   currencySymbol: string;
 }
 
-export type PrefillKey = 'generic' | 'whole' | 'belly' | 'sizing' | 'order';
+export type OrderMessageKey = 'generic' | 'whole' | 'belly' | 'sizing' | 'order';
 
 export interface NavItem {
   label: string;
@@ -78,7 +78,7 @@ export interface Site {
     feesNote: string;
   };
   nav: NavItem[];
-  messengerPrefill: Record<PrefillKey, string>;
+  orderMessages: Record<OrderMessageKey, string>;
   seo: {
     siteUrl: string;
     siteUrlIsProvisional: boolean;
