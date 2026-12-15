@@ -18,9 +18,9 @@ const {
 
   Beside the pitch, a Messenger-style chat card previews the message the
   button opens with (the "order" Order Message from site.json), so tapping it
-  isn't a leap into the unknown. It's an illustration — the Order Message isn't
-  guaranteed to arrive (SPEC.md §4) — so it's hidden from assistive tech
-  and nothing depends on it; the button label stands on its own.
+  is not a leap into the unknown. The card is only an illustration, because
+  some Messenger clients drop the Order Message. So screen readers skip it,
+  nothing depends on it, and the button label stands on its own.
 
   Phones and tablets: one centred column. Desktop (56em, as the header): the pitch left, the chat and its
   button right, with the lead time right under the button (CLAUDE.md).
