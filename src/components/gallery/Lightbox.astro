@@ -38,14 +38,19 @@
   }
   .lb::backdrop { background: var(--color-text); }
   .lb[open] { display: grid; grid-template-rows: 1fr auto; }
+  /* minmax(0, 1fr): an auto row grows to the full height of the photo or
+     clip, and then the 100% limit below does not shrink it. */
   .lb__stage {
     min-height: 0;
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     padding: var(--space-16) var(--gutter) 0;
   }
-  .lb__stage img,
-  .lb__stage video {
+  /* :global, because the script makes these elements, so they do not have
+     the attribute that Astro adds to this component's own markup. */
+  .lb__stage :global(img),
+  .lb__stage :global(video) {
     max-width: 100%;
     max-height: 100%;
     width: auto;
@@ -159,8 +164,15 @@
         go(e.key === 'ArrowLeft' ? -1 : 1);
       }
     });
+    /* The bottom strip of a clip holds its controls. A drag there moves the
+       progress bar, so it must not also count as a swipe. Chrome keeps these
+       touches to itself, but not every browser has to. */
+    const CONTROLS_PX = 80;
+    const onControls = (e: TouchEvent) =>
+      e.target instanceof HTMLVideoElement &&
+      e.touches[0].clientY > e.target.getBoundingClientRect().bottom - CONTROLS_PX;
     let x0: number | null = null;
-    stage.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    stage.addEventListener('touchstart', (e) => (x0 = onControls(e) ? null : e.touches[0].clientX), { passive: true });
     stage.addEventListener('touchend', (e) => {
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0;
